@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Ninja - Think & Type</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6, #EC4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-button {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            border: none;
+            color: white;
+            padding: 0.875rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .nav-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Game Area */
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3a 100%);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(59, 130, 246, 0.2), inset 0 0 100px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Ninja character at bottom */
+        .ninja-character {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            z-index: 5;
+            filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.5));
+            transition: transform 0.1s ease;
+        }
+        .ninja-character.slash-left {
+            animation: slashLeft 0.2s ease;
+        }
+        .ninja-character.slash-right {
+            animation: slashRight 0.2s ease;
+        }
+        @keyframes slashLeft {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(-30deg) scale(1.2); }
+        }
+        @keyframes slashRight {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(30deg) scale(1.2); }
+        }
+        
+        /* Falling Words */
+        .falling-word {
+            position: absolute;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            padding: 0.5rem 1.25rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(139, 92, 246, 0.4));
+            border-radius: 2rem;
+            border: 2px solid rgba(59, 130, 246, 0.6);
+            animation: fall linear forwards, glow 2s ease-in-out infinite;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(5px);
+        }
+        .falling-word.targeted {
+            border-color: #F59E0B;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.4), rgba(234, 88, 12, 0.4));
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.6);
+            transform: scale(1.1);
+        }
+        .falling-word.sliced {
+            animation: slice 0.4s ease-out forwards;
+        }
+        @keyframes fall {
+            from { top: -60px; }
+            to { top: 100%; }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(139, 92, 246, 0.5); }
+        }
+        @keyframes slice {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+            30% { transform: scale(1.4) rotate(15deg); opacity: 1; filter: brightness(2); }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; filter: brightness(3); }
+        }
+        
+        /* Slash Effect */
+        .slash-effect {
+            position: absolute;
+            width: 120px;
+            height: 5px;
+            background: linear-gradient(90deg, transparent, #EF4444, #fff, #EF4444, transparent);
+            transform-origin: center;
+            animation: slash 0.3s ease-out forwards;
+            pointer-events: none;
+            border-radius: 5px;
+        }
+        @keyframes slash {
+            0% { transform: scaleX(0) rotate(-45deg); opacity: 1; }
+            100% { transform: scaleX(1.5) rotate(-45deg); opacity: 0; }
+        }
+        
+        /* Particles on slice */
+        .slice-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particle 0.6s ease-out forwards;
+        }
+        @keyframes particle {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+        }
+        
+        /* Score Popup */
+        .score-popup {
+            position: absolute;
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #10B981;
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.8);
+            animation: float-up 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 10;
+        }
+        @keyframes float-up {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-80px) scale(1.5); opacity: 0; }
+        }
+        
+        /* Combo Popup */
+        .combo-popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: bold;
+            color: #F59E0B;
+            text-shadow: 0 0 30px rgba(245, 158, 11, 0.8);
+            animation: comboBurst 0.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 20;
+        }
+        @keyframes comboBurst {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+        
+        /* Input Area */
+        #word-input {
+            width: 350px;
+            padding: 1rem 1.5rem;
+            font-size: 1.5rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            border-radius: 2rem;
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        #word-input:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        #word-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem 2rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        .stat {
+            text-align: center;
+            min-width: 80px;
+        }
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .lives {
+            display: flex;
+            gap: 0.25rem;
+            justify-content: center;
+        }
+        .life {
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .life.lost {
+            filter: grayscale(1);
+            opacity: 0.5;
+        }
+        
+        /* Game Overlay */
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .game-overlay.hidden {
+            display: none;
+        }
+        
+        /* Button container for game over */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        /* Shortcut hint */
+        .shortcut-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Level up animation */
+        .level-up {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #10B981;
+            text-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+            animation: levelUp 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 25;
+        }
+        @keyframes levelUp {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            30% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="../index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+            <div class="flex gap-4">
+                <a href="../games.html" class="nav-button btn-secondary">Back to Games</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-4">
+        <h1 class="text-4xl font-bold text-center mb-6 gradient-text">⚔️ Typing Ninja ⚔️</h1>
+        
+        <div class="max-w-4xl mx-auto">
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">Score</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="combo">0x</div>
+                    <div class="stat-label">Combo</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="level">1</div>
+                    <div class="stat-label">Level</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="words-sliced">0</div>
+                    <div class="stat-label">Sliced</div>
+                </div>
+                <div class="stat">
+                    <div class="lives" id="lives">
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                        <span class="life">❤️</span>
+                    </div>
+                    <div class="stat-label">Lives</div>
+                </div>
+            </div>
+            
+            <div id="game-area">
+                <!-- Ninja Character -->
+                <div class="ninja-character" id="ninja">🥷</div>
+                
+                <!-- Shortcut Hint -->
+                <div class="shortcut-hint">Shift+Enter to restart</div>
+                
+                <!-- Start Overlay -->
+                <div class="game-overlay" id="start-overlay">
+                    <h2 class="text-4xl font-bold mb-4 gradient-text">⚔️ Typing Ninja ⚔️</h2>
+                    <p class="text-xl mb-2 text-gray-300">Slice words by typing them before they fall!</p>
+                    <p class="text-gray-500 mb-8">Build combos for massive points. Don't let words escape!</p>
+                    <button class="nav-button" id="start-btn">🎮 Start Game</button>
+                </div>
+                
+                <!-- Game Over Overlay -->
+                <div class="game-overlay hidden" id="gameover-overlay">
+                    <h2 class="text-4xl font-bold mb-6 text-red-500">💀 Game Over 💀</h2>
+                    <div class="text-center mb-6">
+                        <p class="text-2xl mb-2">Final Score: <span class="text-blue-400 font-bold" id="final-score">0</span></p>
+                        <p class="text-xl">Level: <span class="text-purple-400" id="final-level">1</span> | Words Sliced: <span class="text-green-400" id="final-words">0</span></p>
+                        <p class="text-xl">Best Combo: <span class="text-yellow-400" id="final-combo">0</span>x</p>
+                    </div>
+                    <div class="button-group">
+                        <button class="nav-button" id="restart-btn">🔄 Play Again</button>
+                        <a href="../games.html" class="nav-button btn-secondary">🎮 All Games</a>
+                    </div>
+                    <p class="text-gray-500 text-sm mt-4">Press Shift+Enter to restart quickly</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-6">
+                <input type="text" id="word-input" placeholder="Type to slice words..." autocomplete="off" disabled>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Word lists by difficulty
+        const easyWords = ['cat', 'dog', 'run', 'jump', 'fast', 'slow', 'big', 'small', 'hot', 'cold'];
+        const mediumWords = ['ninja', 'sword', 'slice', 'type', 'speed', 'quick', 'sharp', 'blade', 'master', 'skill', 'focus', 'strike', 'power', 'swift', 'agile'];
+        const hardWords = ['stealth', 'shadow', 'lightning', 'thunder', 'dragon', 'warrior', 'champion', 'incredible', 'unstoppable', 'legendary'];
+
+        function getWords() {
+            if (level <= 2) return easyWords;
+            if (level <= 5) return [...easyWords, ...mediumWords];
+            return [...mediumWords, ...hardWords];
+        }
+
+        // Game state
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let level = 1;
+        let lives = 3;
+        let wordsSliced = 0;
+        let isGameRunning = false;
+        let fallingWords = [];
+        let spawnTimer = null;
+
+        // DOM Elements
+        const gameArea = document.getElementById('game-area');
+        const ninja = document.getElementById('ninja');
+        const wordInput = document.getElementById('word-input');
+        const scoreDisplay = document.getElementById('score');
+        const comboDisplay = document.getElementById('combo');
+        const levelDisplay = document.getElementById('level');
+        const wordsSlicedDisplay = document.getElementById('words-sliced');
+        const livesDisplay = document.getElementById('lives');
+        const startOverlay = document.getElementById('start-overlay');
+        const gameoverOverlay = document.getElementById('gameover-overlay');
+
+        function getSpawnInterval() {
+            return Math.max(600, 2000 - (level * 180));
+        }
+
+        function getFallDuration() {
+            return Math.max(2.5, 7 - (level * 0.4));
+        }
+
+        function spawnWord() {
+            if (!isGameRunning) return;
+
+            const words = getWords();
+            const word = words[Math.floor(Math.random() * words.length)];
+            const wordEl = document.createElement('div');
+            wordEl.className = 'falling-word';
+            wordEl.textContent = word;
+            wordEl.dataset.word = word;
+            
+            const maxX = gameArea.clientWidth - 160;
+            wordEl.style.left = `${20 + Math.random() * maxX}px`;
+            wordEl.style.animationDuration = `${getFallDuration()}s`;
+            
+            gameArea.appendChild(wordEl);
+            fallingWords.push(wordEl);
+
+            // Word reaches bottom
+            const fallDuration = getFallDuration() * 1000;
+            setTimeout(() => {
+                if (wordEl.parentNode && !wordEl.classList.contains('sliced')) {
+                    wordEl.remove();
+                    fallingWords = fallingWords.filter(w => w !== wordEl);
+                    loseLife();
+                }
+            }, fallDuration);
+        }
+
+        function showSlashEffect(x, y) {
+            const slash = document.createElement('div');
+            slash.className = 'slash-effect';
+            slash.style.left = `${x - 60}px`;
+            slash.style.top = `${y}px`;
+            slash.style.transform = `rotate(${-30 + Math.random() * 60}deg)`;
+            gameArea.appendChild(slash);
+            setTimeout(() => slash.remove(), 300);
+
+            // Create particles
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'slice-particle';
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                particle.style.background = ['#EF4444', '#F59E0B', '#fff'][Math.floor(Math.random() * 3)];
+                const angle = (i / 8) * Math.PI * 2;
+                const dist = 30 + Math.random() * 50;
+                particle.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                gameArea.appendChild(particle);
+                setTimeout(() => particle.remove(), 600);
+            }
+        }
+
+        function showScorePopup(x, y, points) {
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = `+${points}`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            gameArea.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function showComboPopup() {
+            if (combo >= 5 && combo % 5 === 0) {
+                const popup = document.createElement('div');
+                popup.className = 'combo-popup';
+                popup.textContent = `🔥 ${combo}x COMBO! 🔥`;
+                gameArea.appendChild(popup);
+                setTimeout(() => popup.remove(), 500);
+            }
+        }
+
+        function showLevelUp() {
+            const popup = document.createElement('div');
+            popup.className = 'level-up';
+            popup.textContent = `⬆️ LEVEL ${level}! ⬆️`;
+            gameArea.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function animateNinja() {
+            ninja.classList.remove('slash-left', 'slash-right');
+            void ninja.offsetWidth; // Trigger reflow
+            ninja.classList.add(Math.random() > 0.5 ? 'slash-left' : 'slash-right');
+        }
+
+        function sliceWord(wordEl) {
+            const rect = wordEl.getBoundingClientRect();
+            const gameRect = gameArea.getBoundingClientRect();
+            const x = rect.left - gameRect.left + rect.width / 2;
+            const y = rect.top - gameRect.top + rect.height / 2;
+
+            animateNinja();
+            showSlashEffect(x, y);
+            wordEl.classList.add('sliced');
+            
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+            wordsSliced++;
+            
+            const basePoints = 10 + (level * 2);
+            const comboBonus = combo * 5;
+            const points = basePoints + comboBonus;
+            score += points;
+            
+            showScorePopup(x, y, points);
+            showComboPopup();
+            
+            scoreDisplay.textContent = score;
+            comboDisplay.textContent = `${combo}x`;
+            wordsSlicedDisplay.textContent = wordsSliced;
+
+            // Level up every 150 points
+            const newLevel = Math.floor(score / 150) + 1;
+            if (newLevel > level) {
+                level = newLevel;
+                levelDisplay.textContent = level;
+                showLevelUp();
+                
+                // Restart spawn timer with new interval
+                clearInterval(spawnTimer);
+                spawnTimer = setInterval(spawnWord, getSpawnInterval());
+            }
+
+            setTimeout(() => {
+                wordEl.remove();
+                fallingWords = fallingWords.filter(w => w !== wordEl);
+            }, 400);
+        }
+
+        function loseLife() {
+            combo = 0;
+            comboDisplay.textContent = '0x';
+            lives--;
+            updateLivesDisplay();
+            
+            if (lives <= 0) {
+                endGame();
+            }
+        }
+
+        function updateLivesDisplay() {
+            const hearts = livesDisplay.querySelectorAll('.life');
+            hearts.forEach((heart, i) => {
+                if (i >= lives) {
+                    heart.textContent = '🖤';
+                    heart.classList.add('lost');
+                } else {
+                    heart.textContent = '❤️';
+                    heart.classList.remove('lost');
+                }
+            });
+        }
+
+        function startGame() {
+            isGameRunning = true;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            level = 1;
+            lives = 3;
+            wordsSliced = 0;
+            fallingWords.forEach(w => w.remove());
+            fallingWords = [];
+            
+            scoreDisplay.textContent = '0';
+            comboDisplay.textContent = '0x';
+            levelDisplay.textContent = '1';
+            wordsSlicedDisplay.textContent = '0';
+            
+            livesDisplay.innerHTML = '<span class="life">❤️</span><span class="life">❤️</span><span class="life">❤️</span>';
+            
+            startOverlay.classList.add('hidden');
+            gameoverOverlay.classList.add('hidden');
+            wordInput.disabled = false;
+            wordInput.value = '';
+            wordInput.focus();
+
+            spawnTimer = setInterval(spawnWord, getSpawnInterval());
+            spawnWord();
+        }
+
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(spawnTimer);
+            wordInput.disabled = true;
+            
+            fallingWords.forEach(w => w.remove());
+            fallingWords = [];
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-level').textContent = level;
+            document.getElementById('final-words').textContent = wordsSliced;
+            document.getElementById('final-combo').textContent = maxCombo;
+            
+            gameoverOverlay.classList.remove('hidden');
+        }
+
+        // Input handling
+        wordInput.addEventListener('input', () => {
+            if (!isGameRunning) return;
+            
+            const typed = wordInput.value.toLowerCase().trim();
+            
+            const matchingWord = fallingWords.find(w => 
+                w.dataset.word.toLowerCase() === typed
+            );
+
+            if (matchingWord) {
+                sliceWord(matchingWord);
+                wordInput.value = '';
+                fallingWords.forEach(w => w.classList.remove('targeted'));
+            } else {
+                fallingWords.forEach(w => {
+                    if (w.dataset.word.toLowerCase().startsWith(typed) && typed.length > 0) {
+                        w.classList.add('targeted');
+                    } else {
+                        w.classList.remove('targeted');
+                    }
+                });
+            }
+        });
+
+        // Event listeners
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+
+        // Shift+Enter shortcut to restart
+        document.addEventListener('keydown', (e) => {
+            if (e.shiftKey && e.key === 'Enter') {
+                e.preventDefault();
+                startGame();
+            }
+        });
+    </script>
+</body>
+</html>

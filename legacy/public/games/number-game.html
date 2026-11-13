@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Typing Game - Think & Type</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        .gradient-text {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .game-container {
+            position: relative;
+            height: 600px;
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            overflow: hidden;
+        }
+        .number {
+            position: absolute;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            user-select: none;
+            animation: fall linear;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        .number.correct {
+            animation: pop 0.3s ease-out;
+        }
+        .score-popup {
+            position: absolute;
+            color: #10B981;
+            font-weight: bold;
+            animation: scoreFloat 1s ease-out;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        @keyframes fall {
+            from { transform: translateY(-100px); }
+            to { transform: translateY(600px); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        @keyframes scoreFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-25px) scale(1.2); opacity: 0.8; }
+            100% { transform: translateY(-50px) scale(1); opacity: 0; }
+        }
+        .combo-text {
+            position: absolute;
+            color: #F59E0B;
+            font-weight: bold;
+            animation: comboFloat 1s ease-out;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+        @keyframes comboFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-25px) scale(1.2); opacity: 0.8; }
+            100% { transform: translateY(-50px) scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-gray-900/80 backdrop-blur-md z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+                <div class="space-x-6">
+                    <a href="index.html#features" class="hover:text-blue-400 transition-colors">Features</a>
+                    <a href="practice.html" class="hover:text-blue-400 transition-colors">Practice</a>
+                    <a href="typing-game.html" class="hover:text-blue-400 transition-colors">Games</a>
+                    <a href="#login" class="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Game Section -->
+    <section class="pt-32 pb-20 px-6">
+        <div class="container mx-auto max-w-6xl">
+            <div class="bg-gray-800/50 rounded-xl p-8 backdrop-blur-sm">
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold">Number Typing Challenge</h1>
+                    <div class="flex space-x-8">
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400">Score</div>
+                            <div id="score" class="text-2xl font-bold">0</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400">Time</div>
+                            <div id="timer" class="text-2xl font-bold">60s</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400">Combo</div>
+                            <div id="combo" class="text-2xl font-bold">0x</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-container rounded-lg mb-8" id="game-container">
+                    <!-- Numbers will be added here -->
+                </div>
+
+                <div class="text-center">
+                    <input type="text" id="number-input" class="bg-gray-700 text-white text-2xl text-center p-4 rounded-lg w-48 mb-4" placeholder="Type number..." autocomplete="off">
+                    <br>
+                    <button id="start-game" class="bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-all hover:scale-105">
+                        Start Game
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const comboDisplay = document.getElementById('combo');
+        const startButton = document.getElementById('start-game');
+
+        let score = 0;
+        let timeLeft = 60;
+        let gameTimer = null;
+        let spawnTimer = null;
+        let isGameRunning = false;
+        let combo = 0;
+        let lastNumber = null;
+        let numbers = [];
+        const numberInput = document.getElementById('number-input');
+
+        function createNumber() {
+            const number = document.createElement('div');
+            const value = Math.floor(Math.random() * 100);
+            
+            number.className = 'number';
+            number.textContent = value;
+            number.dataset.value = value;
+            
+            // Random position
+            const maxX = gameContainer.clientWidth - 50;
+            number.style.left = `${Math.random() * maxX}px`;
+            
+            // Random speed (3-7 seconds)
+            const duration = 3 + Math.random() * 4;
+            number.style.animationDuration = `${duration}s`;
+            
+            gameContainer.appendChild(number);
+            numbers.push(number);
+            
+            // Remove number if it reaches bottom
+            setTimeout(() => {
+                if (number.parentNode === gameContainer) {
+                    number.remove();
+                    numbers = numbers.filter(n => n !== number);
+                    combo = 0;
+                    comboDisplay.textContent = '0x';
+                }
+            }, duration * 1000);
+        }
+
+        function showScorePopup(x, y, points) {
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = `+${points}`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            gameContainer.appendChild(popup);
+            
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function showComboPopup(x, y, combo) {
+            const popup = document.createElement('div');
+            popup.className = 'combo-text';
+            popup.textContent = `${combo}x Combo!`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            gameContainer.appendChild(popup);
+            
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function startGame() {
+            if (isGameRunning) return;
+            
+            isGameRunning = true;
+            score = 0;
+            combo = 0;
+            timeLeft = 60;
+            scoreDisplay.textContent = '0';
+            comboDisplay.textContent = '0x';
+            timerDisplay.textContent = '60s';
+            startButton.disabled = true;
+            
+            // Clear existing numbers
+            numbers.forEach(number => number.remove());
+            numbers = [];
+            
+            // Start timer
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = `${timeLeft}s`;
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+            
+            // Add new number every 1.5 seconds
+            spawnTimer = setInterval(() => {
+                if (isGameRunning) {
+                    createNumber();
+                }
+            }, 1500);
+            
+            // Focus input
+            numberInput.value = '';
+            numberInput.focus();
+        }
+
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(gameTimer);
+            clearInterval(spawnTimer);
+            startButton.disabled = false;
+            
+            // Clear all numbers
+            numbers.forEach(number => number.remove());
+            numbers = [];
+            
+            // Store results
+            const results = {
+                score,
+                combo,
+                timePlayed: 60 - timeLeft,
+                numbersTyped: score / 10
+            };
+            
+            localStorage.setItem('numberGameResults', JSON.stringify(results));
+            
+            // Show final score
+            alert(`Game Over!\nFinal Score: ${score}\nHighest Combo: ${combo}x\nNumbers Typed: ${score / 10}`);
+        }
+
+        // Handle input field for typing numbers
+        numberInput.addEventListener('input', (e) => {
+            if (!isGameRunning) return;
+            
+            const typedNumber = parseInt(e.target.value);
+            if (isNaN(typedNumber)) return;
+            
+            const targetNumber = numbers.find(number => 
+                parseInt(number.dataset.value) === typedNumber
+            );
+            
+            if (targetNumber) {
+                const rect = targetNumber.getBoundingClientRect();
+                const gameRect = gameContainer.getBoundingClientRect();
+                
+                // Calculate positions relative to game container
+                const numberX = rect.left - gameRect.left + rect.width / 2;
+                const numberY = rect.top - gameRect.top + rect.height / 2;
+                
+                // Update combo
+                combo++;
+                if (combo > 1) {
+                    showComboPopup(numberX, numberY - 30, combo);
+                }
+                
+                // Update score (base points * combo multiplier)
+                const points = 10 * combo;
+                score += points;
+                scoreDisplay.textContent = score;
+                comboDisplay.textContent = `${combo}x`;
+                
+                // Show score popup
+                showScorePopup(numberX, numberY, points);
+                
+                // Remove the number with animation
+                targetNumber.classList.add('correct');
+                setTimeout(() => {
+                    targetNumber.remove();
+                    numbers = numbers.filter(n => n !== targetNumber);
+                }, 300);
+                
+                // Clear input
+                e.target.value = '';
+            }
+        });
+        
+        // Reset combo on wrong input or when input is cleared
+        numberInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                numberInput.value = '';
+                combo = 0;
+                comboDisplay.textContent = '0x';
+            }
+        });
+
+        startButton.addEventListener('click', startGame);
+
+        // Shift+Enter shortcut to restart
+        document.addEventListener('keydown', (e) => {
+            if (e.shiftKey && e.key === 'Enter') {
+                e.preventDefault();
+                startGame();
+            }
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Enchanted Forest - Think & Type</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .typing-area {
+            background-color: #2d3748;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        .story-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            white-space: pre-wrap;
+            padding: 2rem;
+            border-radius: 10px;
+            background-color: #2d3748;
+            min-height: 200px;
+            color: #ffffff;
+        }
+        .story-text.read-mode {
+            color: #ffffff;
+        }
+        .story-text.type-mode {
+            color: #4B5563;
+        }
+        .story-text span {
+            position: relative;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        .story-text span.current {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #ffffff;
+        }
+        .story-text span.correct {
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        .story-text span.incorrect {
+            color: #EF4444;
+            text-decoration: underline;
+        }
+        .story-text span.typed {
+            color: #4B5563;
+        }
+        .choice-container {
+            margin-top: 2rem;
+            display: none;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            background-color: #2d3748;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+        .choice-title {
+            color: #ffffff;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+        .choice-button {
+            display: block;
+            width: 100%;
+            padding: 0.6rem 1rem;
+            margin: 0.4rem 0;
+            background-color: #4B5563;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        .choice-button:hover {
+            background-color: #3B82F6;
+            transform: translateX(3px);
+        }
+        .story-part {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .story-part.active {
+            display: block;
+            opacity: 1;
+        }
+        .input-area {
+            display: none;
+        }
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            transition: width 0.3s ease;
+        }
+        .mode-selection {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .mode-button {
+            padding: 0.75rem 1.5rem;
+            margin: 0 0.5rem;
+            background-color: #4B5563;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .mode-button.active {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #A0AEC0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="bg-gray-900 p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="../learn.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+            <div class="space-x-4">
+                <a href="../login.html" class="nav-button">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-4xl font-bold text-center mb-12 gradient-text">The Enchanted Forest</h1>
+        
+        <div class="mode-selection">
+            <button class="mode-button active" onclick="setMode('read')">Read Only</button>
+            <button class="mode-button" onclick="setMode('type')">Type and Read</button>
+        </div>
+
+        <div class="typing-area">
+            <div class="story-text read-mode" id="storyText" tabindex="0" contenteditable="false">
+                <div class="story-part active" id="part1">
+                    <p>In the heart of the ancient kingdom of Eldara, there lay a forest unlike any other. The Enchanted Forest, as it was known, was a place where magic flowed as freely as the streams that wound through its depths. The trees, centuries old, stood as silent guardians, their leaves shimmering with an ethereal glow that cast dancing shadows upon the forest floor.</p>
+
+                    <p>It was here that young Elara, a village girl with a heart full of curiosity, found herself one misty morning. She had heard tales of the forest's wonders from the village elders, stories of magical creatures and hidden treasures. But it was the legend of the Forest Guardian that had captured her imagination most of all.</p>
+
+                    <p>As Elara stepped beneath the canopy of ancient oaks, the air around her seemed to hum with energy. The path before her, worn smooth by countless footsteps, led deeper into the forest's embrace. Sunlight filtered through the leaves above, creating patterns of gold and emerald upon the moss-covered ground.</p>
+
+                    <p>Suddenly, she heard a rustling in the bushes ahead. What should she do?</p>
+                </div>
+
+                <div class="story-part" id="part2a">
+                    <p>Elara cautiously approached the rustling bushes, her heart pounding with excitement. As she drew closer, a small, glowing creature emerged. It was a forest sprite, no taller than Elara's knee, with wings that sparkled like morning dew. The sprite hovered before her, its eyes twinkling with ancient wisdom.</p>
+
+                    <p>"Welcome, child of the village," the sprite said in a voice like wind chimes. "I am Lumi, keeper of the forest's light. What brings you to our realm?"</p>
+
+                    <p>Elara knelt down to meet the sprite's gaze. "I've come to learn about the Forest Guardian," she said. "The elders say it protects the forest and all who live within it."</p>
+
+                    <p>Lumi's wings fluttered with excitement. "Ah, the Guardian! It has been many years since a human has sought its wisdom. But the path is not without challenges. Are you prepared for what lies ahead?"</p>
+
+                    <p>How should Elara respond?</p>
+                </div>
+
+                <div class="story-part" id="part2b">
+                    <p>Elara decided to stay hidden and observe. From her hiding spot, she watched as a group of forest sprites danced in a circle, their tiny lights creating beautiful patterns in the air. One of them, slightly larger than the others, seemed to notice her presence.</p>
+
+                    <p>The sprite floated towards her hiding spot. "I can see you there, child," it said in a gentle voice. "There's no need to hide. We mean you no harm."</p>
+
+                    <p>Elara slowly emerged from her hiding place. "I'm sorry," she said. "I didn't mean to spy. I'm just... curious about the forest."</p>
+
+                    <p>The sprite smiled. "Curiosity is a gift, not a fault. I am Lumi, keeper of the forest's light. What brings you to our realm?"</p>
+
+                    <p>What should Elara tell Lumi?</p>
+                </div>
+
+                <div class="story-part" id="part3a">
+                    <p>"I am ready for whatever the forest has to teach me," Elara said with determination.</p>
+
+                    <p>Lumi's eyes sparkled with approval. "Your courage is admirable. The path to the Forest Guardian is not easy, but your heart is pure. Come, I will guide you."</p>
+
+                    <p>With a smile that lit up the surrounding trees, Lumi began to lead Elara deeper into the forest. The path they followed was lined with flowers that bloomed in colors Elara had never seen before. Butterflies with wings of crystal danced around them, leaving trails of sparkling dust in their wake.</p>
+
+                    <p>As they walked, Lumi shared stories of the forest's history. "Long ago, when the first trees took root here, the Forest Guardian was born from the magic of the land itself. It watches over us all, ensuring that the balance of nature is maintained."</p>
+
+                    <p>They came to a fork in the path. Which way should they go?</p>
+                </div>
+
+                <div class="story-part" id="part3b">
+                    <p>"I'm not sure if I'm ready," Elara admitted. "The forest seems so vast and mysterious."</p>
+
+                    <p>Lumi's expression softened. "Wisdom comes from knowing one's limits. Let me show you something that might help you decide."</p>
+
+                    <p>The sprite led Elara to a small clearing where a pool of water reflected the stars, even though it was daytime. "Look into the pool," Lumi said. "It will show you what you need to see."</p>
+
+                    <p>As Elara gazed into the water, she saw images of the forest's wonders and challenges. What did she see that made her change her mind?</p>
+                </div>
+
+                <div class="story-part" id="part4a">
+                    <p>They chose the path that glowed with a soft blue light. As they ventured deeper, the trees seemed to bend and sway in greeting, their branches reaching out like welcoming arms. Small creatures peeked out from their hiding places, their eyes filled with curiosity at the sight of the human visitor.</p>
+
+                    <p>Finally, they came to a clearing where the trees formed a perfect circle. In the center stood a magnificent oak, its trunk wider than Elara could wrap her arms around. The tree's bark glowed with a soft, pulsing light, and its leaves shimmered like stars.</p>
+
+                    <p>"This is the Heart Tree," Lumi explained. "It is here that the Forest Guardian reveals itself to those who are worthy."</p>
+
+                    <p>Elara approached the tree, her heart beating with anticipation. As she placed her hand upon its trunk, the light within the tree grew brighter. The air around her seemed to shimmer and dance, and then, slowly, a figure began to take shape.</p>
+
+                    <p>The Forest Guardian emerged from the tree, a being of pure light and energy. It stood tall and majestic, its form shifting between that of a great stag and a wise old man. Its eyes held the wisdom of centuries, and its presence filled the clearing with a sense of peace and wonder.</p>
+
+                    <p>"Welcome, Elara," the Guardian spoke, its voice like the rustling of leaves and the flowing of streams. "I have been waiting for you."</p>
+
+                    <p>Elara bowed her head in respect. "I have come to learn from you," she said. "To understand the magic of the forest and how to protect it."</p>
+
+                    <p>The Guardian smiled, and the entire forest seemed to brighten with its joy. "The forest has chosen you, Elara. Your heart is pure, and your spirit is strong. I will teach you the ancient ways, the secrets of the trees and the songs of the wind."</p>
+
+                    <p>And so, under the watchful eyes of the Forest Guardian and with Lumi as her guide, Elara began her journey of learning. She would discover the true magic of the forest, not just in its wonders and creatures, but in the harmony that existed between all living things.</p>
+
+                    <p>As the sun began to set, casting long shadows through the trees, Elara knew that this was only the beginning of her adventure. The Enchanted Forest had welcomed her, and she would spend many days exploring its mysteries and learning its secrets.</p>
+
+                    <p>For in the heart of the forest, where magic and nature intertwined, a new guardian was being born. And Elara, with her curious heart and brave spirit, was ready to embrace her destiny.</p>
+                </div>
+
+                <div class="story-part" id="part4b">
+                    <p>They chose the path that sparkled with golden light. As they walked, the air grew warmer and filled with the sweet scent of flowers. The trees here were different, their leaves changing colors with every passing moment.</p>
+
+                    <p>Suddenly, they came upon a group of forest creatures having a celebration. Music filled the air, and the creatures danced in circles of light. A wise old owl approached them.</p>
+
+                    <p>"Welcome, travelers," the owl hooted. "I am Elder Hoot, keeper of the forest's songs. What brings you to our celebration?"</p>
+
+                    <p>Lumi explained their quest to find the Forest Guardian. The owl's eyes twinkled with wisdom. "The Guardian's path is not always straight," he said. "Sometimes, we must learn from the forest's joy before we can understand its wisdom."</p>
+
+                    <p>What should they do next?</p>
+                </div>
+            </div>
+
+            <div class="choice-container" id="choiceContainer">
+                <div class="choice-title">The Enchanted Forest</div>
+                <button class="choice-button" onclick="makeChoice(1)">Approach the rustling bushes cautiously</button>
+                <button class="choice-button" onclick="makeChoice(2)">Stay hidden and observe</button>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+            
+            <div class="stats">
+                <span>Accuracy: <span id="accuracy">0%</span></span>
+                <span>Speed: <span id="speed">0 WPM</span></span>
+                <span>Time: <span id="time">0:00</span></span>
+                <span>Errors: <span id="errors">0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Think & Type. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentMode = 'read';
+        let startTime;
+        let currentText = '';
+        let typingTimer;
+        let wpm = 0;
+        let accuracy = 0;
+        let errorCount = 0;
+        let totalKeystrokes = 0;
+        let currentWordIndex = 0;
+        let words = [];
+        let storyCompleted = false;
+        let currentPart = 1;
+        let storyPath = [];
+
+        // Initialize the story when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show the first part and choices
+            const firstPart = document.getElementById('part1');
+            if (firstPart) {
+                firstPart.classList.add('active');
+                firstPart.style.opacity = '1';
+            }
+            
+            const choiceContainer = document.getElementById('choiceContainer');
+            if (choiceContainer) {
+                choiceContainer.style.display = 'block';
+            }
+            
+            // Set initial mode
+            setMode('read');
+        });
+
+        function setMode(mode) {
+            currentMode = mode;
+            const storyText = document.getElementById('storyText');
+            const choiceContainer = document.getElementById('choiceContainer');
+            
+            // Update mode buttons
+            document.querySelectorAll('.mode-button').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(mode));
+            });
+            
+            if (mode === 'type') {
+                storyText.classList.remove('read-mode');
+                storyText.classList.add('type-mode');
+                storyText.contentEditable = true;
+                storyText.focus();
+                if (choiceContainer) {
+                    choiceContainer.style.display = 'none';
+                }
+                initializeTyping();
+            } else {
+                storyText.classList.remove('type-mode');
+                storyText.classList.add('read-mode');
+                storyText.contentEditable = false;
+                if (choiceContainer) {
+                    choiceContainer.style.display = 'block';
+                }
+                resetTyping();
+            }
+        }
+
+        function initializeTyping() {
+            const storyText = document.getElementById('storyText');
+            currentText = storyText.textContent;
+            words = currentText.split(/\s+/);
+            currentWordIndex = 0;
+            startTime = new Date();
+            errorCount = 0;
+            totalKeystrokes = 0;
+            updateStats();
+            
+            // Add event listeners for typing
+            storyText.addEventListener('keydown', handleKeyDown);
+            storyText.addEventListener('input', handleInput);
+        }
+
+        function handleKeyDown(e) {
+            if (currentMode !== 'type') return;
+            
+            if (e.key === 'Backspace') {
+                e.preventDefault();
+                if (currentWordIndex > 0) {
+                    currentWordIndex--;
+                    updateWordHighlight();
+                }
+            }
+        }
+
+        function handleInput(e) {
+            if (currentMode !== 'type') return;
+            
+            const input = e.target.textContent;
+            const currentWord = words[currentWordIndex];
+            
+            if (input.endsWith(' ')) {
+                if (input.trim() === currentWord) {
+                    // Correct word
+                    errorCount = 0;
+                } else {
+                    // Incorrect word
+                    errorCount++;
+                }
+                currentWordIndex++;
+                updateWordHighlight();
+                updateStats();
+
+                // Check if story is completed
+                if (currentWordIndex >= words.length) {
+                    completeStory();
+                }
+            }
+        }
+
+        function updateWordHighlight() {
+            const storyText = document.getElementById('storyText');
+            let html = '';
+            
+            words.forEach((word, index) => {
+                if (index < currentWordIndex) {
+                    html += `<span class="correct">${word}</span> `;
+                } else if (index === currentWordIndex) {
+                    html += `<span class="current">${word}</span> `;
+                } else {
+                    html += `<span class="typed">${word}</span> `;
+                }
+            });
+            
+            storyText.innerHTML = html;
+        }
+
+        function updateStats() {
+            const now = new Date();
+            const timeElapsed = (now - startTime) / 1000;
+            const minutes = timeElapsed / 60;
+            
+            // Calculate WPM
+            wpm = Math.round((currentWordIndex / minutes) || 0);
+            
+            // Calculate accuracy
+            accuracy = Math.round(((totalKeystrokes - errorCount) / totalKeystrokes) * 100) || 0;
+            
+            // Update progress
+            const progress = (currentWordIndex / words.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            // Update stats display
+            document.getElementById('speed').textContent = `${wpm} WPM`;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+            document.getElementById('time').textContent = formatTime(timeElapsed);
+            document.getElementById('errors').textContent = errorCount;
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function resetTyping() {
+            const storyText = document.getElementById('storyText');
+            storyText.innerHTML = currentText;
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('speed').textContent = '0 WPM';
+            document.getElementById('accuracy').textContent = '0%';
+            document.getElementById('time').textContent = '0:00';
+            document.getElementById('errors').textContent = '0';
+        }
+
+        function completeStory() {
+            if (!storyCompleted) {
+                storyCompleted = true;
+                const completedStories = JSON.parse(localStorage.getItem('completedStories') || '[]');
+                if (!completedStories.includes('enchanted-forest')) {
+                    completedStories.push('enchanted-forest');
+                    localStorage.setItem('completedStories', JSON.stringify(completedStories));
+                }
+                
+                // Show completion message
+                const completionMessage = document.createElement('div');
+                completionMessage.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-800 p-8 rounded-lg shadow-lg z-50';
+                completionMessage.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-4 text-center">Story Completed!</h2>
+                    <p class="text-center mb-4">Great job! You've completed The Enchanted Forest story.</p>
+                    <div class="flex justify-center space-x-4">
+                        <a href="../learn.html" class="nav-button">Back to Lessons</a>
+                        <a href="./story-space-adventure.html" class="nav-button">Next Story</a>
+                    </div>
+                `;
+                document.body.appendChild(completionMessage);
+            }
+        }
+
+        function makeChoice(choice) {
+            storyPath.push(choice);
+            currentPart++;
+            
+            // Hide all parts
+            document.querySelectorAll('.story-part').forEach(part => {
+                part.classList.remove('active');
+                part.style.opacity = '0';
+            });
+            
+            // Show the next part based on the choice
+            const nextPart = document.getElementById(`part${currentPart}${choice === 1 ? 'a' : 'b'}`);
+            if (nextPart) {
+                nextPart.classList.add('active');
+                nextPart.style.opacity = '1';
+                
+                // Update choices if they exist
+                const choiceContainer = document.getElementById('choiceContainer');
+                const lastParagraph = nextPart.querySelector('p:last-child');
+                if (lastParagraph && lastParagraph.textContent.includes('What should')) {
+                    if (choiceContainer) {
+                        choiceContainer.style.display = 'block';
+                    }
+                    updateChoices(currentPart, choice);
+                } else {
+                    if (choiceContainer) {
+                        choiceContainer.style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        function updateChoices(part, choice) {
+            const choiceContainer = document.getElementById('choiceContainer');
+            if (!choiceContainer) return;
+            
+            choiceContainer.innerHTML = `
+                <div class="choice-title">The Enchanted Forest</div>
+            `;
+            
+            if (part === 2) {
+                choiceContainer.innerHTML += `
+                    <button class="choice-button" onclick="makeChoice(1)">Declare readiness for the journey</button>
+                    <button class="choice-button" onclick="makeChoice(2)">Express uncertainty</button>
+                `;
+            } else if (part === 3) {
+                choiceContainer.innerHTML += `
+                    <button class="choice-button" onclick="makeChoice(1)">Take the glowing blue path</button>
+                    <button class="choice-button" onclick="makeChoice(2)">Follow the golden light</button>
+                `;
+            }
+        }
+    </script>
+</body>
+</html> 

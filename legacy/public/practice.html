@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice - Think & Type</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/practice.css">
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/themes.js" defer></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-gray-900/80 backdrop-blur-md z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+                <div class="flex items-center space-x-4">
+                    <a href="practice.html" class="hover:text-blue-400 transition-colors">Practice</a>
+                    <a href="games.html" class="hover:text-blue-400 transition-colors">Games</a>
+                    <a href="leaderboard.html" class="hover:text-blue-400 transition-colors">Leaderboard</a>
+                    <a href="profile.html" class="hover:text-blue-400 transition-colors">Profile</a>
+                    <a href="login.html" class="nav-button">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Practice Section -->
+    <section class="pt-32 pb-20 px-6">
+        <div class="container mx-auto max-w-4xl">
+            <div class="bg-gray-800/50 rounded-xl p-8 backdrop-blur-sm">
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold">Typing Practice</h1>
+                    <div class="flex space-x-4">
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400">WPM</div>
+                            <div id="wpm" class="text-2xl font-bold">0</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400">Accuracy</div>
+                            <div id="accuracy" class="text-2xl font-bold">100%</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400">Time</div>
+                            <div id="timer" class="text-2xl font-bold">60s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6 options-row">
+                    <select id="difficulty" class="bg-gray-700 text-white px-4 py-2 rounded-lg">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                    <select id="timer-select" class="bg-gray-700 text-white px-4 py-2 rounded-lg">
+                        <option value="15">15 seconds</option>
+                        <option value="30">30 seconds</option>
+                        <option value="60" selected>60 seconds</option>
+                        <option value="120">120 seconds</option>
+                        <option value="custom">Customize</option>
+                    </select>
+                    <input type="number" id="custom-timer" class="custom-timer-input bg-gray-700 text-white px-4 py-2 rounded-lg w-24" placeholder="Seconds" min="1" max="3600">
+                    
+                    <div class="toggle-container" id="punctuation-container">
+                        <span class="text-sm text-gray-400">Punctuation</span>
+                        <div class="toggle-switch" id="punctuation-toggle"></div>
+                    </div>
+                    
+                    <button id="newText" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        New Text
+                    </button>
+                </div>
+
+                <div id="typing-area" class="typing-area text-xl bg-gray-900/50 p-6 rounded-lg mb-8 min-h-[200px] text-gray" tabindex="0">
+                    <!-- Text will be inserted here -->
+                </div>
+
+                <div id="results" class="hidden mb-8 p-4 bg-gray-900/50 rounded-lg">
+                    <h3 class="text-xl font-semibold mb-2">Results</h3>
+                    <div id="incorrect-words" class="text-red-400"></div>
+                </div>
+                
+                <!-- Caps Lock Warning -->
+                <div id="caps-warning" class="hidden fixed top-20 right-6 bg-red-500/90 text-white px-4 py-3 rounded-lg shadow-xl z-50 animate__animated animate__fadeInRight">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">⚠️</span>
+                        <span class="font-bold">CAPS LOCK IS ON</span>
+                    </div>
+                </div>
+                
+                <div class="text-center text-gray-500 text-sm space-y-1">
+                    <p>💡 Just start typing anywhere!</p>
+                    <p><kbd class="bg-gray-700 px-2 py-1 rounded text-xs">Esc</kbd> restart | <kbd class="bg-gray-700 px-2 py-1 rounded text-xs">Ctrl</kbd>+<kbd class="bg-gray-700 px-2 py-1 rounded text-xs">N</kbd> new text</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="scripts/practice.js"></script>
+</body>
+</html>

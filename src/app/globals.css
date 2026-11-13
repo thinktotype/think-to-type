@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #12110E;
+  --bg-2: #181612;
+  --surf: #211F19;
+  --surf-2: #29261F;
+  --sig: #D8FF3E;
+  --burn: #FF6534;
+  --water: #59C7C9;
+  --safe: #96E6B3;
+  --warn: #F4CA52;
+  --crit: #F04438;
+  --text: #EEECE4;
+  --muted: #98968E;
+  --line: rgba(238, 236, 228, 0.11);
+  --line-2: rgba(238, 236, 228, 0.05);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-background-2: var(--bg-2);
+  --color-surface: var(--surf);
+  --color-surface-2: var(--surf-2);
+  --color-foreground: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--sig);
+  --color-destructive: var(--crit);
+  --color-warning: var(--warn);
+  --color-success: var(--safe);
+  --color-info: var(--water);
+  --color-border: var(--line);
+  --color-border-2: var(--line-2);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}

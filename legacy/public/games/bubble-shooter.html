@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubble Shooter - Think & Type</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #1a1a1a, #2d3748);
+        }
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            transition: transform 0.2s;
+            animation: float 3s ease-in-out infinite;
+        }
+        .bubble:hover {
+            transform: scale(1.1);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        #input-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        #word-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #3B82F6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            width: 300px;
+            text-align: center;
+        }
+        #word-input:focus {
+            outline: none;
+            border-color: #8B5CF6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+        #score {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        #timer {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #game-over {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            z-index: 2000;
+        }
+        .nav-button {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .nav-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score">Score: <span id="score-value">0</span></div>
+        <div id="timer">Time: <span id="timer-value">60</span>s</div>
+        <div id="input-container">
+            <input type="text" id="word-input" placeholder="Type the word..." autocomplete="off">
+        </div>
+        <div id="game-over">
+            <h2 class="text-3xl font-bold mb-4 gradient-text">Game Over!</h2>
+            <p class="text-xl mb-4">Your final score: <span id="final-score">0</span></p>
+            <button class="nav-button" onclick="restartGame()">Play Again</button>
+            <a href="../games.html" class="nav-button ml-4">Back to Games</a>
+        </div>
+    </div>
+
+    <script>
+        const words = [
+            'type', 'keyboard', 'practice', 'speed', 'accuracy',
+            'typing', 'skill', 'learn', 'master', 'words',
+            'computer', 'key', 'letter', 'text', 'input',
+            'game', 'play', 'fun', 'challenge', 'score'
+        ];
+
+        let score = 0;
+        let timeLeft = 60;
+        let gameActive = false;
+        let bubbles = [];
+        let activeBubble = null;
+        let bubbleTimer = null;
+        let gameTimer = null;
+
+        function createBubble() {
+            if (!gameActive) return;
+
+            const word = words[Math.floor(Math.random() * words.length)];
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = word;
+            bubble.style.width = `${Math.max(100, word.length * 20)}px`;
+            bubble.style.height = `${Math.max(100, word.length * 20)}px`;
+            bubble.style.left = `${Math.random() * (window.innerWidth - 150)}px`;
+            bubble.style.top = `${Math.random() * (window.innerHeight - 200)}px`;
+            bubble.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 50%)`;
+            bubble.dataset.word = word;
+
+            document.getElementById('game-container').appendChild(bubble);
+            bubbles.push(bubble);
+
+            // Remove bubble after 5 seconds if not popped
+            setTimeout(() => {
+                if (bubble.parentNode && gameActive) {
+                    bubble.remove();
+                    bubbles = bubbles.filter(b => b !== bubble);
+                }
+            }, 5000);
+        }
+
+        function updateTimer() {
+            if (!gameActive) return;
+
+            timeLeft--;
+            document.getElementById('timer-value').textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(bubbleTimer);
+            clearInterval(gameTimer);
+            document.getElementById('game-over').style.display = 'block';
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('word-input').disabled = true;
+        }
+
+        function restartGame() {
+            // Clear any existing intervals
+            clearInterval(bubbleTimer);
+            clearInterval(gameTimer);
+            
+            // Reset state
+            score = 0;
+            timeLeft = 60;
+            gameActive = true;
+            document.getElementById('score-value').textContent = '0';
+            document.getElementById('timer-value').textContent = '60';
+            document.getElementById('game-over').style.display = 'none';
+            document.getElementById('word-input').disabled = false;
+            document.getElementById('word-input').value = '';
+            document.getElementById('word-input').focus();
+            
+            // Clear existing bubbles
+            bubbles.forEach(bubble => bubble.remove());
+            bubbles = [];
+            
+            // Start new timers
+            bubbleTimer = setInterval(createBubble, 2000);
+            gameTimer = setInterval(updateTimer, 1000);
+            
+            // Create first bubble immediately
+            createBubble();
+        }
+
+        // Handle word input
+        document.getElementById('word-input').addEventListener('input', (e) => {
+            if (!gameActive) return;
+            
+            const input = e.target.value.toLowerCase();
+            const matchingBubble = bubbles.find(bubble => 
+                bubble.dataset.word.toLowerCase() === input
+            );
+
+            if (matchingBubble) {
+                // Pop the bubble
+                matchingBubble.style.transform = 'scale(1.5)';
+                matchingBubble.style.opacity = '0';
+                setTimeout(() => {
+                    matchingBubble.remove();
+                    bubbles = bubbles.filter(b => b !== matchingBubble);
+                }, 300);
+
+                // Update score
+                score += 10;
+                document.getElementById('score-value').textContent = score;
+
+                // Clear input
+                e.target.value = '';
+            }
+        });
+
+        // Don't auto-start - wait for user interaction
+        // Show a start message
+        document.getElementById('game-over').style.display = 'block';
+        document.getElementById('game-over').innerHTML = `
+            <h2 class="text-3xl font-bold mb-4 gradient-text">Bubble Shooter</h2>
+            <p class="text-xl mb-4">Type words to pop bubbles!</p>
+            <button class="nav-button" onclick="restartGame()">Start Game</button>
+            <a href="../games.html" class="nav-button ml-4">Back to Games</a>
+        `;
+
+        // Shift+Enter shortcut to restart
+        document.addEventListener('keydown', (e) => {
+            if (e.shiftKey && e.key === 'Enter') {
+                e.preventDefault();
+                restartGame();
+            }
+        });
+    </script>
+</body>
+</html> 

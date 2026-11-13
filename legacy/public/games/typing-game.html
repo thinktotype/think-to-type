@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Bubble Shooter - Think & Type</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        .gradient-text {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .game-container {
+            position: relative;
+            height: 550px;
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+        
+        /* Cannon Base */
+        .cannon-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 60px;
+            background: linear-gradient(180deg, #4B5563, #1F2937);
+            border-radius: 60px 60px 0 0;
+            z-index: 10;
+            box-shadow: 0 -5px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Cannon Barrel */
+        .cannon-barrel {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            width: 20px;
+            height: 80px;
+            background: linear-gradient(90deg, #374151, #6B7280, #374151);
+            border-radius: 10px 10px 0 0;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 0.15s ease-out;
+            z-index: 9;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        
+        .cannon-barrel::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, #3B82F6, #1E40AF);
+            border-radius: 50%;
+            box-shadow: 0 0 20px #3B82F6;
+        }
+        
+        /* Cannon Glow on Fire */
+        .cannon-barrel.firing {
+            animation: cannonRecoil 0.2s ease-out;
+        }
+        .cannon-barrel.firing::before {
+            animation: cannonFlash 0.2s ease-out;
+        }
+        
+        @keyframes cannonRecoil {
+            0% { transform: translateX(-50%) rotate(var(--angle)) scale(1); }
+            50% { transform: translateX(-50%) rotate(var(--angle)) scale(0.9) translateY(10px); }
+            100% { transform: translateX(-50%) rotate(var(--angle)) scale(1); }
+        }
+        
+        @keyframes cannonFlash {
+            0% { box-shadow: 0 0 20px #3B82F6; }
+            50% { box-shadow: 0 0 60px #fff, 0 0 100px #3B82F6; }
+            100% { box-shadow: 0 0 20px #3B82F6; }
+        }
+        
+        /* Projectile */
+        .projectile {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #fff, #3B82F6);
+            border-radius: 50%;
+            z-index: 8;
+            box-shadow: 0 0 20px #3B82F6, 0 0 40px #8B5CF6;
+            pointer-events: none;
+        }
+        
+        .projectile-trail {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: trailFade 0.3s ease-out forwards;
+        }
+        
+        @keyframes trailFade {
+            to { opacity: 0; transform: scale(0); }
+        }
+        
+        /* Bubbles */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            user-select: none;
+            animation: bubbleFloat 4s ease-in-out infinite;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            cursor: default;
+            transition: transform 0.2s ease;
+        }
+        
+        .bubble::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%);
+        }
+        
+        .bubble.targeted {
+            transform: scale(1.15);
+            box-shadow: 0 0 30px currentColor, 0 0 60px currentColor;
+        }
+        
+        @keyframes bubbleFloat {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        
+        /* Pop Animation */
+        .bubble.pop {
+            animation: bubblePop 0.4s ease-out forwards;
+        }
+        
+        @keyframes bubblePop {
+            0% { transform: scale(1); opacity: 1; }
+            30% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        /* Explosion Particles */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleExplode 0.6s ease-out forwards;
+        }
+        
+        @keyframes particleExplode {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+        }
+        
+        /* Score Popup */
+        .score-popup {
+            position: absolute;
+            color: #10B981;
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: scoreFloat 1s ease-out forwards;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+            z-index: 20;
+        }
+        
+        @keyframes scoreFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.2); opacity: 0; }
+        }
+        
+        /* Combo Display */
+        .combo-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #F59E0B;
+            text-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+        
+        .combo-display.active {
+            opacity: 1;
+            animation: comboPulse 0.5s ease;
+        }
+        
+        @keyframes comboPulse {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.3); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+        
+        /* Current Letter Display */
+        .current-letter {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 20px #3B82F6;
+            z-index: 15;
+            opacity: 0.8;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            display: flex;
+            gap: 3rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Start Screen */
+        .start-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        
+        .start-overlay.hidden {
+            display: none;
+        }
+        
+        .start-btn {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            padding: 1rem 3rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+        }
+        
+        /* Game Over */
+        .game-over-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .game-over-overlay.hidden {
+            display: none;
+        }
+        
+        .final-score {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #10B981, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: scoreGlow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes scoreGlow {
+            from { filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.5)); }
+            to { filter: drop-shadow(0 0 40px rgba(139, 92, 246, 0.8)); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-gray-900/80 backdrop-blur-md py-4 px-6">
+        <div class="container mx-auto flex items-center justify-between">
+            <a href="../index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+            <div class="space-x-6">
+                <a href="../practice.html" class="hover:text-blue-400 transition-colors">Practice</a>
+                <a href="../games.html" class="hover:text-blue-400 transition-colors">Games</a>
+                <a href="../leaderboard.html" class="hover:text-blue-400 transition-colors">Leaderboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Game Section -->
+    <section class="py-8 px-6">
+        <div class="container mx-auto max-w-5xl">
+            <!-- Stats -->
+            <div class="flex justify-center mb-6">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="text-gray-400 text-sm">SCORE</div>
+                        <div class="stat-value" id="score">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="text-gray-400 text-sm">TIME</div>
+                        <div class="stat-value" id="timer">60</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="text-gray-400 text-sm">COMBO</div>
+                        <div class="stat-value" id="combo">0x</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="text-gray-400 text-sm">ACCURACY</div>
+                        <div class="stat-value" id="accuracy">100%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Container -->
+            <div class="game-container" id="game-container">
+                <!-- Cannon -->
+                <div class="cannon-barrel" id="cannon-barrel"></div>
+                <div class="cannon-base"></div>
+                
+                <!-- Combo Display -->
+                <div class="combo-display" id="combo-display">COMBO x5!</div>
+                
+                <!-- Current Letter Indicator -->
+                <div class="current-letter" id="current-letter"></div>
+                
+                <!-- Start Overlay -->
+                <div class="start-overlay" id="start-overlay">
+                    <h2 class="text-4xl font-bold mb-4 gradient-text">Typing Bubble Shooter</h2>
+                    <p class="text-gray-400 mb-8 text-center max-w-md">
+                        Type the letters on the bubbles to shoot them!<br>
+                        Build combos for bonus points. Don't let bubbles escape!
+                    </p>
+                    <button class="start-btn" id="start-btn">START GAME</button>
+                </div>
+                
+                <!-- Game Over Overlay -->
+                <div class="game-over-overlay hidden" id="game-over-overlay">
+                    <h2 class="text-3xl font-bold mb-2 text-gray-400">GAME OVER</h2>
+                    <div class="final-score" id="final-score">0</div>
+                    <div class="text-gray-400 mt-4 mb-8">
+                        <span id="stats-summary"></span>
+                    </div>
+                    <button class="start-btn" id="restart-btn">PLAY AGAIN</button>
+                </div>
+            </div>
+            
+            <p class="text-center text-gray-500 mt-4">
+                💡 Tip: Type the letters you see on bubbles to shoot them with your cannon!
+            </p>
+        </div>
+    </section>
+
+    <script>
+        // Game Elements
+        const gameContainer = document.getElementById('game-container');
+        const cannonBarrel = document.getElementById('cannon-barrel');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const comboDisplay = document.getElementById('combo');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const comboPopup = document.getElementById('combo-display');
+        const currentLetterDisplay = document.getElementById('current-letter');
+        const startOverlay = document.getElementById('start-overlay');
+        const gameOverOverlay = document.getElementById('game-over-overlay');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const statsSummary = document.getElementById('stats-summary');
+
+        // Game State
+        let score = 0;
+        let timeLeft = 60;
+        let combo = 0;
+        let maxCombo = 0;
+        let bubbles = [];
+        let isGameRunning = false;
+        let gameTimer = null;
+        let spawnTimer = null;
+        let totalShots = 0;
+        let hits = 0;
+        
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const bubbleColors = [
+            '#EF4444', '#F97316', '#F59E0B', '#84CC16', 
+            '#10B981', '#06B6D4', '#3B82F6', '#8B5CF6', '#EC4899'
+        ];
+
+        // Create a bubble
+        function createBubble() {
+            const bubble = document.createElement('div');
+            const letter = letters[Math.floor(Math.random() * letters.length)];
+            const color = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+            const size = 55 + Math.random() * 15;
+            
+            bubble.className = 'bubble';
+            bubble.textContent = letter;
+            bubble.dataset.letter = letter;
+            bubble.style.backgroundColor = color;
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.boxShadow = `0 0 20px ${color}50, inset 0 -5px 20px rgba(0,0,0,0.3)`;
+            
+            // Random position (avoiding cannon area)
+            const maxX = gameContainer.clientWidth - size - 20;
+            const maxY = gameContainer.clientHeight - size - 150;
+            bubble.style.left = `${20 + Math.random() * maxX}px`;
+            bubble.style.top = `${20 + Math.random() * maxY}px`;
+            
+            // Random float delay
+            bubble.style.animationDelay = `${Math.random() * 2}s`;
+            
+            gameContainer.appendChild(bubble);
+            bubbles.push(bubble);
+            
+            return bubble;
+        }
+
+        // Aim cannon at target
+        function aimCannon(targetX, targetY) {
+            const containerRect = gameContainer.getBoundingClientRect();
+            const cannonX = containerRect.width / 2;
+            const cannonY = containerRect.height - 40;
+            
+            const angle = Math.atan2(targetX - cannonX, cannonY - targetY);
+            const angleDeg = angle * (180 / Math.PI);
+            
+            cannonBarrel.style.setProperty('--angle', `${angleDeg}deg`);
+            cannonBarrel.style.transform = `translateX(-50%) rotate(${angleDeg}deg)`;
+            
+            return { angle: angleDeg, cannonX, cannonY };
+        }
+
+        // Fire projectile
+        function fireProjectile(startX, startY, targetX, targetY, callback) {
+            const projectile = document.createElement('div');
+            projectile.className = 'projectile';
+            projectile.style.left = `${startX - 8}px`;
+            projectile.style.top = `${startY - 8}px`;
+            gameContainer.appendChild(projectile);
+            
+            // Animate projectile
+            const duration = 200;
+            const startTime = performance.now();
+            
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Easing
+                const easeProgress = 1 - Math.pow(1 - progress, 2);
+                
+                const x = startX + (targetX - startX) * easeProgress;
+                const y = startY + (targetY - startY) * easeProgress;
+                
+                projectile.style.left = `${x - 8}px`;
+                projectile.style.top = `${y - 8}px`;
+                
+                // Create trail
+                if (progress < 0.9 && Math.random() > 0.5) {
+                    const trail = document.createElement('div');
+                    trail.className = 'projectile-trail';
+                    trail.style.left = `${x - 4}px`;
+                    trail.style.top = `${y - 4}px`;
+                    gameContainer.appendChild(trail);
+                    setTimeout(() => trail.remove(), 300);
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    projectile.remove();
+                    if (callback) callback();
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+
+        // Create explosion particles
+        function createExplosion(x, y, color) {
+            const particleCount = 12;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.backgroundColor = color;
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                const angle = (i / particleCount) * Math.PI * 2;
+                const distance = 40 + Math.random() * 40;
+                particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+                
+                gameContainer.appendChild(particle);
+                setTimeout(() => particle.remove(), 600);
+            }
+        }
+
+        // Show score popup
+        function showScorePopup(x, y, points) {
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = `+${points}`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            gameContainer.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        // Update combo display
+        function updateCombo(newCombo) {
+            combo = newCombo;
+            if (combo > maxCombo) maxCombo = combo;
+            comboDisplay.textContent = `${combo}x`;
+            
+            if (combo >= 3) {
+                comboPopup.textContent = `COMBO x${combo}!`;
+                comboPopup.classList.add('active');
+                setTimeout(() => comboPopup.classList.remove('active'), 500);
+            }
+        }
+
+        // Pop a bubble
+        function popBubble(bubble) {
+            const rect = bubble.getBoundingClientRect();
+            const containerRect = gameContainer.getBoundingClientRect();
+            const x = rect.left - containerRect.left + rect.width / 2;
+            const y = rect.top - containerRect.top + rect.height / 2;
+            const color = bubble.style.backgroundColor;
+            
+            bubble.classList.add('pop');
+            
+            // Create explosion
+            createExplosion(x, y, color);
+            
+            // Calculate points
+            const basePoints = 10;
+            const comboBonus = combo * 5;
+            const points = basePoints + comboBonus;
+            
+            score += points;
+            scoreDisplay.textContent = score;
+            
+            showScorePopup(x, y, points);
+            
+            // Remove bubble
+            setTimeout(() => {
+                bubble.remove();
+                bubbles = bubbles.filter(b => b !== bubble);
+            }, 400);
+        }
+
+        // Handle key press
+        function handleKeyPress(e) {
+            if (!isGameRunning) return;
+            
+            const key = e.key.toUpperCase();
+            if (!letters.includes(key)) return;
+            
+            totalShots++;
+            currentLetterDisplay.textContent = key;
+            
+            // Find matching bubble
+            const targetBubble = bubbles.find(b => b.dataset.letter === key);
+            
+            if (targetBubble) {
+                hits++;
+                
+                // Get bubble position
+                const rect = targetBubble.getBoundingClientRect();
+                const containerRect = gameContainer.getBoundingClientRect();
+                const targetX = rect.left - containerRect.left + rect.width / 2;
+                const targetY = rect.top - containerRect.top + rect.height / 2;
+                
+                // Highlight target
+                targetBubble.classList.add('targeted');
+                
+                // Aim and fire cannon
+                const { cannonX, cannonY } = aimCannon(targetX, targetY);
+                
+                // Fire animation
+                cannonBarrel.classList.add('firing');
+                setTimeout(() => cannonBarrel.classList.remove('firing'), 200);
+                
+                // Fire projectile
+                fireProjectile(cannonX, cannonY - 40, targetX, targetY, () => {
+                    targetBubble.classList.remove('targeted');
+                    popBubble(targetBubble);
+                    updateCombo(combo + 1);
+                });
+            } else {
+                // Miss - reset combo
+                updateCombo(0);
+            }
+            
+            // Update accuracy
+            const accuracy = totalShots > 0 ? Math.round((hits / totalShots) * 100) : 100;
+            accuracyDisplay.textContent = `${accuracy}%`;
+        }
+
+        // Start game
+        function startGame() {
+            isGameRunning = true;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            timeLeft = 60;
+            totalShots = 0;
+            hits = 0;
+            bubbles = [];
+            
+            scoreDisplay.textContent = '0';
+            comboDisplay.textContent = '0x';
+            timerDisplay.textContent = '60';
+            accuracyDisplay.textContent = '100%';
+            currentLetterDisplay.textContent = '';
+            
+            startOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            
+            // Clear any existing bubbles
+            gameContainer.querySelectorAll('.bubble').forEach(b => b.remove());
+            
+            // Create initial bubbles
+            for (let i = 0; i < 8; i++) {
+                createBubble();
+            }
+            
+            // Game timer
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+            
+            // Spawn bubbles
+            spawnTimer = setInterval(() => {
+                if (isGameRunning && bubbles.length < 15) {
+                    createBubble();
+                }
+            }, 2000);
+        }
+
+        // End game
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(gameTimer);
+            clearInterval(spawnTimer);
+            
+            // Clear remaining bubbles
+            bubbles.forEach(b => b.remove());
+            bubbles = [];
+            
+            // Show game over
+            finalScoreDisplay.textContent = score;
+            const accuracy = totalShots > 0 ? Math.round((hits / totalShots) * 100) : 0;
+            statsSummary.innerHTML = `
+                Bubbles Popped: ${hits} | Max Combo: ${maxCombo}x | Accuracy: ${accuracy}%
+            `;
+            gameOverOverlay.classList.remove('hidden');
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', handleKeyPress);
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+
+        // Shift+Enter shortcut to restart
+        document.addEventListener('keydown', (e) => {
+            if (e.shiftKey && e.key === 'Enter') {
+                e.preventDefault();
+                startGame();
+            }
+        });
+    </script>
+</body>
+</html>

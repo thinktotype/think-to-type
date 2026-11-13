@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Typing Course - Think & Type</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="../css/shared.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Roadmap Styles */
+        .roadmap-container {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .roadmap-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #3B82F6, #8B5CF6, #EC4899);
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            .roadmap-line {
+                left: 24px;
+            }
+        }
+
+        .stage-card {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.9), rgba(17, 24, 39, 0.95));
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stage-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(139, 92, 246, 0.6);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .stage-card.locked {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .stage-card.locked::after {
+            content: '🔒';
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .stage-card.completed {
+            border-color: #10B981;
+        }
+
+        .stage-card.completed::after {
+            content: '✅';
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .stage-number {
+            position: absolute;
+            left: -60px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .stage-number {
+                left: -36px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+        }
+
+        .lesson-list {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+        }
+
+        .lesson-item:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateX(5px);
+        }
+
+        .lesson-item.completed {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10B981;
+        }
+
+        .lesson-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .lesson-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            margin-top: 0.25rem;
+        }
+
+        /* Progress Overview */
+        .progress-overview {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.8), rgba(17, 24, 39, 0.9));
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .overall-progress {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .overall-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            margin-top: 0.25rem;
+        }
+
+        /* Keyboard Guide Preview */
+        .keyboard-preview {
+            display: flex;
+            justify-content: center;
+            gap: 0.25rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .key {
+            width: 36px;
+            height: 36px;
+            background: #374151;
+            border: 1px solid #4B5563;
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .key.home-row {
+            background: #3B82F6;
+            border-color: #60A5FA;
+        }
+
+        .key.active {
+            background: #10B981;
+            border-color: #34D399;
+            transform: scale(1.1);
+        }
+
+        /* Tips Section */
+        .tip-card {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+        }
+
+        .tip-card .tip-title {
+            color: #60A5FA;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-gray-900/80 backdrop-blur-md z-50 p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="../index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+            <div class="flex items-center space-x-4">
+                <a href="../practice.html" class="hover:text-blue-400 transition-colors">Practice</a>
+                <a href="../games.html" class="hover:text-blue-400 transition-colors">Games</a>
+                <a href="../learn.html" class="nav-button">← Back to Learn</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8 pt-24">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold gradient-text mb-2"><span class="emoji">⌨️</span> Basic Typing Course</h1>
+            <p class="text-gray-400">Master touch typing from the ground up with structured lessons</p>
+        </div>
+
+        <!-- Progress Overview -->
+        <div class="progress-overview max-w-4xl mx-auto animate__animated animate__fadeIn">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">Your Progress</h2>
+                <span class="text-gray-400" id="progress-text">0% Complete</span>
+            </div>
+            <div class="overall-progress">
+                <div class="overall-progress-fill" id="overall-progress" style="width: 0%"></div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="lessons-completed">0</div>
+                    <div class="stat-label">Lessons Done</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="total-lessons">15</div>
+                    <div class="stat-label">Total Lessons</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="time-spent">0m</div>
+                    <div class="stat-label">Time Spent</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="current-wpm">--</div>
+                    <div class="stat-label">Best WPM</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roadmap -->
+        <div class="roadmap-container">
+            <div class="roadmap-line"></div>
+
+            <!-- Stage 1: Getting Started -->
+            <div class="stage-card ml-8 md:ml-16 animate__animated animate__fadeInUp" data-stage="1">
+                <div class="stage-number">1</div>
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-3xl">🏁</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Getting Started</h3>
+                        <p class="text-gray-400 text-sm">Introduction to Touch Typing</p>
+                    </div>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-title">💡 Tip: Proper Posture</div>
+                    <p class="text-sm text-gray-300">Sit upright, keep your feet flat on the floor, and position your keyboard at elbow height for comfortable typing.</p>
+                </div>
+
+                <div class="keyboard-preview">
+                    <div class="key">Q</div>
+                    <div class="key">W</div>
+                    <div class="key">E</div>
+                    <div class="key">R</div>
+                    <div class="key">T</div>
+                    <div class="key">Y</div>
+                    <div class="key">U</div>
+                    <div class="key">I</div>
+                    <div class="key">O</div>
+                    <div class="key">P</div>
+                </div>
+                <div class="keyboard-preview">
+                    <div class="key home-row">A</div>
+                    <div class="key home-row">S</div>
+                    <div class="key home-row">D</div>
+                    <div class="key home-row">F</div>
+                    <div class="key home-row">G</div>
+                    <div class="key home-row">H</div>
+                    <div class="key home-row">J</div>
+                    <div class="key home-row">K</div>
+                    <div class="key home-row">L</div>
+                    <div class="key home-row">;</div>
+                </div>
+
+                <div class="lesson-list">
+                    <a href="home-row-1.html" class="lesson-item" data-lesson="home-row-1">
+                        <div class="lesson-icon" style="background: #3B82F6;">🏠</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Home Row Introduction</div>
+                            <div class="lesson-meta">
+                                <span>📚 3 exercises</span>
+                                <span>⏱️ ~5 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="finger-placement">
+                        <div class="lesson-icon" style="background: #8B5CF6;">👆</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Finger Placement Guide</div>
+                            <div class="lesson-meta">
+                                <span>📚 2 exercises</span>
+                                <span>⏱️ ~3 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="jf-space">
+                        <div class="lesson-icon" style="background: #EC4899;">⌨️</div>
+                        <div class="flex-1">
+                            <div class="font-medium">J, F Keys & Space Bar</div>
+                            <div class="lesson-meta">
+                                <span>📚 5 exercises</span>
+                                <span>⏱️ ~8 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stage 2: Home Row Mastery -->
+            <div class="stage-card ml-8 md:ml-16 animate__animated animate__fadeInUp" data-stage="2" style="animation-delay: 0.1s">
+                <div class="stage-number">2</div>
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-3xl">🎯</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Home Row Mastery</h3>
+                        <p class="text-gray-400 text-sm">Master all home row keys</p>
+                    </div>
+                </div>
+
+                <div class="lesson-list">
+                    <a href="keys-dei.html" class="lesson-item" data-lesson="keys-dei">
+                        <div class="lesson-icon" style="background: #F59E0B;">📝</div>
+                        <div class="flex-1">
+                            <div class="font-medium">D, E, I Keys</div>
+                            <div class="lesson-meta">
+                                <span>📚 4 exercises</span>
+                                <span>⏱️ ~6 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="keys-urk.html" class="lesson-item" data-lesson="keys-urk">
+                        <div class="lesson-icon" style="background: #10B981;">🔤</div>
+                        <div class="flex-1">
+                            <div class="font-medium">U, R, K Keys</div>
+                            <div class="lesson-meta">
+                                <span>📚 4 exercises</span>
+                                <span>⏱️ ~6 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="home-row-words">
+                        <div class="lesson-icon" style="background: #6366F1;">✨</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Home Row Words</div>
+                            <div class="lesson-meta">
+                                <span>📚 5 exercises</span>
+                                <span>⏱️ ~10 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stage 3: Top Row -->
+            <div class="stage-card ml-8 md:ml-16 animate__animated animate__fadeInUp" data-stage="3" style="animation-delay: 0.2s">
+                <div class="stage-number">3</div>
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-3xl">⬆️</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Top Row Keys</h3>
+                        <p class="text-gray-400 text-sm">Learn Q, W, E, R, T, Y, U, I, O, P</p>
+                    </div>
+                </div>
+
+                <div class="keyboard-preview">
+                    <div class="key active">Q</div>
+                    <div class="key active">W</div>
+                    <div class="key active">E</div>
+                    <div class="key active">R</div>
+                    <div class="key active">T</div>
+                    <div class="key active">Y</div>
+                    <div class="key active">U</div>
+                    <div class="key active">I</div>
+                    <div class="key active">O</div>
+                    <div class="key active">P</div>
+                </div>
+
+                <div class="lesson-list">
+                    <a href="#" class="lesson-item" data-lesson="top-row-left">
+                        <div class="lesson-icon" style="background: #8B5CF6;">⬅️</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Q, W, E, R, T Keys</div>
+                            <div class="lesson-meta">
+                                <span>📚 5 exercises</span>
+                                <span>⏱️ ~8 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="top-row-right">
+                        <div class="lesson-icon" style="background: #EC4899;">➡️</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Y, U, I, O, P Keys</div>
+                            <div class="lesson-meta">
+                                <span>📚 5 exercises</span>
+                                <span>⏱️ ~8 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="top-row-combo">
+                        <div class="lesson-icon" style="background: #F59E0B;">🔀</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Top Row Combinations</div>
+                            <div class="lesson-meta">
+                                <span>📚 6 exercises</span>
+                                <span>⏱️ ~12 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stage 4: Bottom Row -->
+            <div class="stage-card ml-8 md:ml-16 animate__animated animate__fadeInUp" data-stage="4" style="animation-delay: 0.3s">
+                <div class="stage-number">4</div>
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-3xl">⬇️</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Bottom Row Keys</h3>
+                        <p class="text-gray-400 text-sm">Learn Z, X, C, V, B, N, M</p>
+                    </div>
+                </div>
+
+                <div class="keyboard-preview">
+                    <div class="key active">Z</div>
+                    <div class="key active">X</div>
+                    <div class="key active">C</div>
+                    <div class="key active">V</div>
+                    <div class="key active">B</div>
+                    <div class="key active">N</div>
+                    <div class="key active">M</div>
+                    <div class="key">,</div>
+                    <div class="key">.</div>
+                </div>
+
+                <div class="lesson-list">
+                    <a href="#" class="lesson-item" data-lesson="bottom-row-left">
+                        <div class="lesson-icon" style="background: #3B82F6;">⬅️</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Z, X, C, V Keys</div>
+                            <div class="lesson-meta">
+                                <span>📚 4 exercises</span>
+                                <span>⏱️ ~6 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="bottom-row-right">
+                        <div class="lesson-icon" style="background: #10B981;">➡️</div>
+                        <div class="flex-1">
+                            <div class="font-medium">B, N, M Keys</div>
+                            <div class="lesson-meta">
+                                <span>📚 4 exercises</span>
+                                <span>⏱️ ~6 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="all-letters">
+                        <div class="lesson-icon" style="background: #8B5CF6;">🎉</div>
+                        <div class="flex-1">
+                            <div class="font-medium">All Letters Combined</div>
+                            <div class="lesson-meta">
+                                <span>📚 8 exercises</span>
+                                <span>⏱️ ~15 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stage 5: Words & Sentences -->
+            <div class="stage-card ml-8 md:ml-16 animate__animated animate__fadeInUp" data-stage="5" style="animation-delay: 0.4s">
+                <div class="stage-number">5</div>
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="text-3xl">📖</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Words & Sentences</h3>
+                        <p class="text-gray-400 text-sm">Put it all together with real text</p>
+                    </div>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-title">🚀 Goal: 30+ WPM</div>
+                    <p class="text-sm text-gray-300">By completing this stage, you should be able to type at least 30 words per minute with good accuracy!</p>
+                </div>
+
+                <div class="lesson-list">
+                    <a href="#" class="lesson-item" data-lesson="common-words">
+                        <div class="lesson-icon" style="background: #EC4899;">📝</div>
+                        <div class="flex-1">
+                            <div class="font-medium">100 Common Words</div>
+                            <div class="lesson-meta">
+                                <span>📚 10 exercises</span>
+                                <span>⏱️ ~20 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="#" class="lesson-item" data-lesson="simple-sentences">
+                        <div class="lesson-icon" style="background: #F59E0B;">💬</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Simple Sentences</div>
+                            <div class="lesson-meta">
+                                <span>📚 8 exercises</span>
+                                <span>⏱️ ~15 min</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                    <a href="../practice.html" class="lesson-item" data-lesson="free-practice">
+                        <div class="lesson-icon" style="background: #10B981;">🎯</div>
+                        <div class="flex-1">
+                            <div class="font-medium">Free Practice Mode</div>
+                            <div class="lesson-meta">
+                                <span>🔓 Unlocked!</span>
+                                <span>⏱️ Unlimited</span>
+                            </div>
+                        </div>
+                        <span class="text-gray-400">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Completion Badge -->
+            <div class="text-center py-8 animate__animated animate__fadeInUp" style="animation-delay: 0.5s">
+                <div class="inline-block p-6 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 mb-4">
+                    <span class="text-5xl">🏆</span>
+                </div>
+                <h3 class="text-2xl font-bold gradient-text">Course Complete!</h3>
+                <p class="text-gray-400 mt-2">Complete all lessons to earn the Basic Typing badge</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="max-w-4xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a href="advanced-characters.html" class="stage-card flex items-center gap-4 hover:border-purple-500">
+                <span class="text-3xl">🔢</span>
+                <div>
+                    <h4 class="font-bold">Next: Advanced Characters</h4>
+                    <p class="text-sm text-gray-400">Numbers, symbols, and punctuation</p>
+                </div>
+            </a>
+            <a href="../practice.html" class="stage-card flex items-center gap-4 hover:border-green-500">
+                <span class="text-3xl">⚡</span>
+                <div>
+                    <h4 class="font-bold">Practice Mode</h4>
+                    <p class="text-sm text-gray-400">Test your speed with real text</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Think & Type. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Load and display progress
+        function loadProgress() {
+            const progress = JSON.parse(localStorage.getItem('basicCourseProgress') || '{}');
+            const totalLessons = document.querySelectorAll('.lesson-item').length;
+            let completedCount = 0;
+
+            // Mark completed lessons
+            document.querySelectorAll('.lesson-item').forEach(item => {
+                const lessonId = item.dataset.lesson;
+                if (progress[lessonId]) {
+                    item.classList.add('completed');
+                    completedCount++;
+                }
+            });
+
+            // Update stats
+            document.getElementById('lessons-completed').textContent = completedCount;
+            document.getElementById('total-lessons').textContent = totalLessons;
+            
+            const progressPercent = Math.round((completedCount / totalLessons) * 100);
+            document.getElementById('progress-text').textContent = `${progressPercent}% Complete`;
+            document.getElementById('overall-progress').style.width = `${progressPercent}%`;
+
+            // Load WPM from results
+            const typingResults = JSON.parse(localStorage.getItem('typingResults') || '{}');
+            if (typingResults.wpm) {
+                document.getElementById('current-wpm').textContent = typingResults.wpm;
+            }
+
+            // Load time spent
+            const timeSpent = parseInt(localStorage.getItem('basicCourseTime') || '0');
+            document.getElementById('time-spent').textContent = timeSpent > 60 
+                ? `${Math.floor(timeSpent / 60)}h ${timeSpent % 60}m` 
+                : `${timeSpent}m`;
+
+            // Update stage completion
+            const stages = document.querySelectorAll('.stage-card[data-stage]');
+            let lastCompletedStage = 0;
+            
+            stages.forEach(stage => {
+                const stageLessons = stage.querySelectorAll('.lesson-item');
+                const stageCompleted = Array.from(stageLessons).every(item => item.classList.contains('completed'));
+                
+                if (stageCompleted && stageLessons.length > 0) {
+                    stage.classList.add('completed');
+                    lastCompletedStage = parseInt(stage.dataset.stage);
+                }
+            });
+
+            // Lock stages that are too far ahead
+            stages.forEach(stage => {
+                const stageNum = parseInt(stage.dataset.stage);
+                if (stageNum > lastCompletedStage + 2) {
+                    stage.classList.add('locked');
+                }
+            });
+        }
+
+        // Animate on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.stage-card').forEach(el => observer.observe(el));
+
+        // Initialize
+        loadProgress();
+    </script>
+</body>
+</html>

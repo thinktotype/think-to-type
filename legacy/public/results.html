@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - Think & Type</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/results.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/themes.js" defer></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-gray-900/80 backdrop-blur-md z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+                <div class="flex items-center space-x-4">
+                    <a href="practice.html" class="hover:text-blue-400 transition-colors">Practice</a>
+                    <a href="games.html" class="hover:text-blue-400 transition-colors">Games</a>
+                    <a href="leaderboard.html" class="hover:text-blue-400 transition-colors">Leaderboard</a>
+                    <a href="profile.html" class="hover:text-blue-400 transition-colors" id="nav-profile">Profile</a>
+                    <a href="login.html" class="nav-button" id="nav-login">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Results Section -->
+    <section class="pt-32 pb-20 px-6">
+        <div class="container mx-auto max-w-6xl">
+            <div class="bg-gray-800/50 rounded-xl p-8 backdrop-blur-sm">
+                <h1 class="text-3xl font-bold mb-8">Your Results</h1>
+
+                <!-- Level Up Banner (hidden by default) -->
+                <div id="level-up-banner" class="hidden level-up-banner text-white px-6 py-4 rounded-lg mb-8 text-center">
+                    <span class="text-3xl mr-2">🎉</span>
+                    <span class="text-xl font-bold">LEVEL UP! You reached Level <span id="new-level">2</span>!</span>
+                    <span class="text-3xl ml-2">🎉</span>
+                </div>
+
+                <!-- XP Earned Card -->
+                <div id="xp-card" class="xp-earned-card rounded-xl p-6 mb-8">
+                    <div class="flex items-center justify-between flex-wrap gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="text-4xl">⭐</div>
+                            <div>
+                                <div class="text-sm text-gray-400">XP Earned</div>
+                                <div class="text-3xl font-bold gradient-text" id="xp-earned">+0 XP</div>
+                            </div>
+                        </div>
+                        <div class="flex-1 max-w-md">
+                            <div class="flex justify-between text-sm mb-1">
+                                <span id="current-level">Level 1</span>
+                                <span id="xp-progress">0 / 100 XP</span>
+                            </div>
+                            <div class="xp-bar">
+                                <div class="xp-fill" id="xp-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-sm text-gray-400">Total XP</div>
+                            <div class="text-xl font-bold" id="total-xp">0</div>
+                        </div>
+                    </div>
+                    <div id="login-prompt" class="hidden mt-4 text-center text-yellow-400">
+                        <a href="login.html" class="underline hover:text-yellow-300">Login</a> to save your progress and earn XP!
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+                    <div class="stat-card rounded-xl p-6 text-center">
+                        <div class="text-2xl font-bold text-blue-400" id="wpm">0</div>
+                        <div class="text-gray-400">WPM</div>
+                    </div>
+                    <div class="stat-card rounded-xl p-6 text-center">
+                        <div class="text-2xl font-bold text-green-400" id="accuracy">0%</div>
+                        <div class="text-gray-400">Accuracy</div>
+                    </div>
+                    <div class="stat-card rounded-xl p-6 text-center">
+                        <div class="text-2xl font-bold text-yellow-400" id="consistency">0%</div>
+                        <div class="text-gray-400">Consistency</div>
+                    </div>
+                    <div class="stat-card rounded-xl p-6 text-center">
+                        <div class="text-2xl font-bold text-purple-400" id="raw-speed">0</div>
+                        <div class="text-gray-400">Raw Speed</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid md:grid-cols-2 gap-8 mb-12">
+                    <div class="stat-card rounded-xl p-6">
+                        <h3 class="text-xl font-semibold mb-4">WPM Over Time</h3>
+                        <canvas id="wpmChart"></canvas>
+                    </div>
+                    <div class="stat-card rounded-xl p-6">
+                        <h3 class="text-xl font-semibold mb-4">Character Accuracy</h3>
+                        <canvas id="errorChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Detailed Stats -->
+                <div class="stat-card rounded-xl p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Detailed Statistics</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <div class="mb-4">
+                                <div class="text-gray-400">Time Taken</div>
+                                <div class="text-xl" id="time-taken">0s</div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="text-gray-400">Characters Typed</div>
+                                <div class="text-xl" id="chars-typed">0</div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="text-gray-400">Words Typed</div>
+                                <div class="text-xl" id="words-typed">0</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mb-4">
+                                <div class="text-gray-400">Correct Characters</div>
+                                <div class="text-xl text-green-400" id="correct-chars">0</div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="text-gray-400">Incorrect Characters</div>
+                                <div class="text-xl text-red-400" id="incorrect-chars">0</div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="text-gray-400">Incorrect Words</div>
+                                <div class="text-xl text-yellow-400" id="incorrect-words">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <a href="practice.html" class="inline-block bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-all hover-scale">
+                        Try Again
+                    </a>
+                    <a href="leaderboard.html" class="inline-block bg-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-purple-700 transition-all hover-scale">
+                        View Leaderboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="scripts/results.js"></script>
+</body>
+</html>

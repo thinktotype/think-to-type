@@ -1,0 +1,115 @@
+/* Practice Page Styles */
+
+body {
+    background: linear-gradient(to-br, #111827, #1f2937);
+    min-height: 100vh;
+    color: white;
+}
+
+.typing-area {
+    font-family: 'Courier New', monospace;
+    line-height: 2;
+    cursor: text;
+    user-select: none;
+    outline: none;
+}
+
+.typing-area:focus {
+    box-shadow: 0 0 0 2px #3B82F6;
+}
+
+/* Word container to prevent word breaking */
+.word {
+    display: inline-block;
+    white-space: nowrap;
+    margin-right: 0.5ch;
+}
+
+.char {
+    display: inline;
+    transition: color 0.05s ease;
+}
+
+.correct {
+    color: #10B981;
+}
+
+.incorrect {
+    color: #EF4444;
+    text-decoration: underline wavy;
+    text-decoration-color: #EF4444;
+}
+
+.current-char {
+    background-color: rgba(59, 130, 246, 0.4);
+    border-bottom: 2px solid #3B82F6;
+}
+
+.text-gray {
+    color: #6B7280;
+}
+
+.typed {
+    color: #9CA3AF;
+}
+
+.cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.3em;
+    background-color: #3B82F6;
+    vertical-align: text-bottom;
+    animation: blink 0.8s step-end infinite;
+    margin-left: -1px;
+}
+
+.custom-timer-input {
+    display: none;
+}
+
+.custom-timer-input.active {
+    display: inline-block;
+}
+
+.toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.toggle-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: #4B5563;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.toggle-switch.active {
+    background: #3B82F6;
+}
+
+.toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+
+.toggle-switch.active::after {
+    transform: translateX(20px);
+}
+
+.options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "think-to-type-staging-local",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "think-to-type-staging-local",
+      "database_id": "local-only-think-to-type-staging",
+      "migrations_dir": "prisma/d1-migrations"
+    }
+  ],
+  "vars": {
+    "STAGING_D1_PROBE_ENABLED": "true",
+    "STAGING_AUTH_FIXTURE_ENABLED": "true"
+  }
+}

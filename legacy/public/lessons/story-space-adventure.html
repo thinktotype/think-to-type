@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Adventure - Think & Type</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .typing-area {
+            background-color: #2d3748;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .story-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            white-space: normal;
+            padding: 2rem;
+            border-radius: 10px;
+            background-color: #2d3748;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #ffffff;
+        }
+
+        .story-text.read-mode {
+            color: #ffffff;
+        }
+
+        .story-text.type-mode {
+            color: #6B7280;
+        }
+
+        .story-text span {
+            position: relative;
+            display: inline;
+            transition: all 0.2s ease;
+        }
+
+        .story-text span.current {
+            background-color: rgba(59, 130, 246, 0.3);
+            color: #ffffff;
+            border-bottom: 2px solid #3B82F6;
+        }
+
+        .story-text span.correct {
+            color: #10B981;
+        }
+
+        .story-text span.incorrect {
+            color: #EF4444;
+            text-decoration: underline wavy;
+        }
+
+        .story-text span.typed {
+            color: #9CA3AF;
+        }
+
+        .choice-container {
+            margin-top: 2rem;
+            display: none;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            background-color: #2d3748;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .choice-title {
+            color: #ffffff;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .choice-button {
+            display: block;
+            width: 100%;
+            padding: 0.6rem 1rem;
+            margin: 0.4rem 0;
+            background-color: #4B5563;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .choice-button:hover {
+            background-color: #3B82F6;
+            transform: translateX(3px);
+        }
+
+        .story-part {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .story-part.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .input-area {
+            display: none;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            transition: width 0.3s ease;
+        }
+
+        .mode-selection {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .mode-button {
+            padding: 0.75rem 1.5rem;
+            margin: 0 0.5rem;
+            background-color: #4B5563;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-button.active {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #A0AEC0;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="bg-gray-900 p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="../learn.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+            <div class="space-x-4">
+                <a href="../login.html" class="nav-button">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-4xl font-bold text-center mb-12 gradient-text">Space Adventure</h1>
+
+        <div class="mode-selection">
+            <button class="mode-button active" onclick="setMode('read')">Read Only</button>
+            <button class="mode-button" onclick="setMode('type')">Type and Read</button>
+        </div>
+
+        <div class="typing-area">
+            <div class="story-text read-mode" id="storyText" tabindex="0" contenteditable="false">
+                <div class="story-part active" id="part1">
+                    <p>Commander Sarah Chen adjusted her headset as the starship Odyssey hummed with energy. " Systems
+                        check complete. All green," reported Lieutenant Marcus from the navigation console. They were on
+                        the edge of the solar system, preparing for the first jump to Alpha Centauri.</p>
+
+                    <p>Suddenly, the proximity alarms flared. "Commander! Sensors are picking up a strange energy
+                        signature near Jupiter's orbit," Marcus shouted over the siren. "It's artificial, pulsing in a
+                        mathematical sequence."</p>
+
+                    <p>Sarah frowned. "Is it human origin?"</p>
+
+                    <p>"Negative. It resembles no known tech."</p>
+
+                    <p>Sarah faced a critical decision. Her orders were to proceed to Alpha Centauri immediately, but
+                        this signal could be the first evidence of extraterrestrial intelligence.</p>
+
+                    <p>What should Commander Sarah do?</p>
+                </div>
+
+                <div class="story-part" id="part2a">
+                    <p>"Set course for Jupiter," Sarah commanded. "We can't ignore this." The Odyssey banked sharply,
+                        its thrusters firing blue ion trails against the darkness of space.</p>
+
+                    <p>As they approached the giant gas planet, the signal grew stronger. Floating amidst the swirling
+                        storms was a metallic monolith, ancient and silent. It wasn't just transmitting; it was waiting.
+                    </p>
+
+                    <p>"It's opening a comms channel," Marcus whispered, awestruck. "Commander, it's sending coordinates
+                        to a sector deep in the unknown regions."</p>
+
+                    <p>"The coordinates match a black hole cluster," Sarah noted, analyzing the data. "It could be a
+                        trap, or a gateway."</p>
+
+                    <p>The crew looked to her for guidance. The monolith pulsed faster, urgency in its rhythm.</p>
+
+                    <p>How should they proceed?</p>
+                </div>
+
+                <div class="story-part" id="part2b">
+                    <p>"Maintain course for Alpha Centauri," Sarah ordered. "The mission comes first." She tried to
+                        ignore the nagging curiosity, but duty called.</p>
+
+                    <p>Just as they initiated the warp drive, a shockwave from the anomaly hit the ship. "Engine
+                        overload!" Marcus yelled. "We've been knocked off course!"</p>
+
+                    <p>The Odyssey tumbled through subspace, emerging in an unfamiliar nebula. The stars here were
+                        wrong—colored in hues of violet and crimson.</p>
+
+                    <p>"Sensors detect a stable wormhole nearby," Marcus reported, hands flying over his console. "It
+                        leads to the black hole cluster... the same location the anomaly was broadcasting."</p>
+
+                    <p>Fate, it seemed, insisted they go there.</p>
+
+                    <p>What is the next move?</p>
+                </div>
+
+                <div class="story-part" id="part3a">
+                    <p>Sarah made the call. "We follow the path. Engage engines." The Odyssey surged forward, entering
+                        the dangerous sector.</p>
+
+                    <p>They found themselves in a graveyard of ancient ships, orbiting a silent black hole. But one ship
+                        was still active—a massive crystalline vessel.</p>
+
+                    <p>"It's beautiful," whispered Marcus. "And it's hailing us."</p>
+
+                    <p>A holographic projection appeared on the bridge—a being of pure light. "Travelers," it spoke in
+                        their minds. "You have shown courage to come this far."</p>
+
+                    <p>Sarah stood tall. "We come in peace. We seek knowledge."</p>
+
+                    <p>"Then choose." Two paths appeared on the screen: one leading to a library of infinite knowledge,
+                        the other back to Earth with a warning of a coming storm.</p>
+
+                    <p>Which path does Sarah choose?</p>
+                </div>
+
+                <div class="story-part" id="part3b">
+                    <p>"We exercise caution," Sarah decided. "Scan from a distance." They held position, keeping shields
+                        up.</p>
+
+                    <p>A patrol of drone ships emerged from the shadow of a moon. They weren't friendly. Lasers strafed
+                        the Odyssey's hull.</p>
+
+                    <p>"Evasive maneuvers!" Sarah shouted. She piloted the ship into a dense asteroid field, using the
+                        rocks for cover.</p>
+
+                    <p>Deep within an asteroid cave, they found an abandoned outpost. It contained a single data drive
+                        pulsating with blue light.</p>
+
+                    <p>"It contains the history of a lost civilization," Marcus said. "But retrieving it might alert the
+                        drones."</p>
+
+                    <p>Do they take the risk?</p>
+                </div>
+
+                <div class="story-part" id="part4a">
+                    <p>Sarah chose the path of knowledge. The crystalline ship transferred vast archives of data to the
+                        Odyssey—star charts, medical cures, and histories of a thousand worlds.</p>
+
+                    <p>"Use this wisdom well," the light-being said before fading. "The galaxy is vast, and you have
+                        taken your first true step."</p>
+
+                    <p>With the treasure of knowledge secure, the Odyssey plotted a course home. They hadn't reached
+                        Alpha Centauri, but they had found something far more valuable. Humanity's place in the universe
+                        had changed forever.</p>
+
+                    <p>Sarah looked out at the stars, no longer cold and distant, but full of promise. The real
+                        adventure had just begun.</p>
+                </div>
+
+                <div class="story-part" id="part4b">
+                    <p>Sarah chose to return to Earth. The warning was clear: a cosmic storm was approaching, and Earth
+                        needed to prepare.</p>
+
+                    <p>"We have to warn them," Sarah said, overriding the crew's disappointment. "Knowledge is useless
+                        if there's no home to return to."</p>
+
+                    <p>The Odyssey raced back across the stars, carrying the vital data. They arrived just in time to
+                        help Earth raise planetary shields.</p>
+
+                    <p>Though they returned without alien maps or artifacts, they were hailed as heroes. Commander Sarah
+                        Chen had saved her world, proving that sometimes the bravest choice is to protect what you
+                        already have.</p>
+                </div>
+            </div>
+
+            <div class="choice-container" id="choiceContainer">
+                <div class="choice-title">Space Adventure</div>
+                <button class="choice-button" onclick="makeChoice(1)">Investigate the anomaly</button>
+                <button class="choice-button" onclick="makeChoice(2)">Stay on mission course</button>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="stats">
+                <span>Accuracy: <span id="accuracy">0%</span></span>
+                <span>Speed: <span id="speed">0 WPM</span></span>
+                <span>Time: <span id="time">0:00</span></span>
+                <span>Errors: <span id="errors">0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Think & Type. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentMode = 'read';
+        let startTime;
+        let currentText = '';
+        let originalHTML = '';
+        let typingTimer;
+        let wpm = 0;
+        let accuracy = 0;
+        let errorCount = 0;
+        let totalKeystrokes = 0;
+        let currentWordIndex = 0;
+        let words = [];
+        let wordResults = [];
+        let currentTypedWord = '';
+        let storyCompleted = false;
+        let currentPart = 1;
+        let currentPartSuffix = '';
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const storyText = document.getElementById('storyText');
+            originalHTML = storyText.innerHTML;
+            showPart(1, '');
+            setMode('read');
+        });
+
+        function showPart(partNum, suffix) {
+            document.querySelectorAll('.story-part').forEach(part => {
+                part.classList.remove('active');
+                part.style.opacity = '0';
+                part.style.display = 'none';
+            });
+            const targetId = `part${partNum}${suffix}`;
+            const targetPart = document.getElementById(targetId);
+            if (targetPart) {
+                targetPart.classList.add('active');
+                targetPart.style.display = 'block';
+                setTimeout(() => { targetPart.style.opacity = '1'; }, 10);
+            }
+            updateChoices(partNum, suffix);
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            const storyText = document.getElementById('storyText');
+            const choiceContainer = document.getElementById('choiceContainer');
+            document.querySelectorAll('.mode-button').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(mode));
+            });
+            if (mode === 'type') {
+                storyText.classList.remove('read-mode');
+                storyText.classList.add('type-mode');
+                storyText.contentEditable = true;
+                storyText.focus();
+                if (choiceContainer) choiceContainer.style.display = 'none';
+                initializeTyping();
+            } else {
+                storyText.classList.remove('type-mode');
+                storyText.classList.add('read-mode');
+                storyText.contentEditable = false;
+                if (choiceContainer) choiceContainer.style.display = 'block';
+                resetTyping();
+            }
+        }
+
+        function initializeTyping() {
+            const storyText = document.getElementById('storyText');
+            storyText.innerHTML = originalHTML;
+            showPart(currentPart, currentPartSuffix);
+            const activePart = document.querySelector('.story-part.active');
+            if (!activePart) return;
+            currentText = activePart.textContent.trim().replace(/\s+/g, ' ');
+            words = currentText.split(' ');
+            wordResults = new Array(words.length).fill(null);
+            currentWordIndex = 0;
+            currentTypedWord = '';
+            startTime = new Date();
+            errorCount = 0;
+            totalKeystrokes = 0;
+            updateWordHighlight();
+            updateStats();
+            storyText.focus();
+        }
+
+        function resetTyping() {
+            const storyText = document.getElementById('storyText');
+            storyText.innerHTML = originalHTML;
+            showPart(currentPart, currentPartSuffix);
+            wordResults = [];
+            currentTypedWord = '';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('speed').textContent = '0 WPM';
+            document.getElementById('accuracy').textContent = '0%';
+            document.getElementById('time').textContent = '0:00';
+            document.getElementById('errors').textContent = '0';
+        }
+
+        function handleKeyDown(e) {
+            if (currentMode !== 'type') return;
+            e.preventDefault();
+        }
+
+        function handleInput(e) {
+            if (currentMode !== 'type') return;
+            e.preventDefault();
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (currentMode !== 'type') return;
+            const storyText = document.getElementById('storyText');
+            if (document.activeElement !== storyText) return;
+            
+            if (e.key === 'Backspace') {
+                e.preventDefault();
+                if (currentTypedWord.length > 0) {
+                    currentTypedWord = currentTypedWord.slice(0, -1);
+                    updateWordHighlight();
+                }
+                return;
+            }
+            
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                totalKeystrokes++;
+                
+                if (e.key === ' ') {
+                    const targetWord = words[currentWordIndex];
+                    if (currentTypedWord === targetWord) {
+                        wordResults[currentWordIndex] = 'correct';
+                    } else {
+                        wordResults[currentWordIndex] = 'incorrect';
+                        errorCount++;
+                    }
+                    currentWordIndex++;
+                    currentTypedWord = '';
+                    if (currentWordIndex >= words.length) {
+                        completeStory();
+                    }
+                    updateWordHighlight();
+                    updateStats();
+                    scrollToCurrentWord();
+                } else {
+                    currentTypedWord += e.key;
+                    updateWordHighlight();
+                }
+            }
+        });
+
+        function scrollToCurrentWord() {
+            const currentSpan = document.querySelector('.story-part.active .current');
+            if (currentSpan) {
+                currentSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function updateWordHighlight() {
+            const activePart = document.querySelector('.story-part.active');
+            if (!activePart) return;
+            
+            let html = '';
+            words.forEach((word, index) => {
+                if (index < currentWordIndex) {
+                    const resultClass = wordResults[index] === 'correct' ? 'correct' : 'incorrect';
+                    html += `<span class="${resultClass}">${word}</span> `;
+                } else if (index === currentWordIndex) {
+                    let wordHtml = '';
+                    for (let i = 0; i < word.length; i++) {
+                        if (i < currentTypedWord.length) {
+                            if (currentTypedWord[i] === word[i]) {
+                                wordHtml += `<span class="correct">${word[i]}</span>`;
+                            } else {
+                                wordHtml += `<span class="incorrect">${word[i]}</span>`;
+                            }
+                        } else {
+                            wordHtml += word[i];
+                        }
+                    }
+                    html += `<span class="current">${wordHtml}</span> `;
+                } else {
+                    html += `<span class="typed">${word}</span> `;
+                }
+            });
+            activePart.innerHTML = html;
+        }
+
+        function updateStats() {
+            const now = new Date();
+            const timeElapsed = (now - startTime) / 1000;
+            const minutes = timeElapsed / 60;
+            wpm = Math.round((currentWordIndex / minutes) || 0);
+            accuracy = Math.round(((totalKeystrokes - errorCount) / totalKeystrokes) * 100) || 0;
+            const progress = (currentWordIndex / words.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('speed').textContent = `${wpm} WPM`;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+            document.getElementById('time').textContent = formatTime(timeElapsed);
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function completeStory() {
+            if (!storyCompleted) {
+                storyCompleted = true;
+                const completedStories = JSON.parse(localStorage.getItem('completedStories') || '[]');
+                if (!completedStories.includes('space-adventure')) {
+                    completedStories.push('space-adventure');
+                    localStorage.setItem('completedStories', JSON.stringify(completedStories));
+                }
+
+                const msg = document.createElement('div');
+                msg.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-800 p-8 rounded-lg shadow-lg z-50';
+                msg.innerHTML = `
+                    <h2 class="text-2xl font-bold mb-4 text-center">Story Completed!</h2>
+                    <p class="text-center mb-4">Great job! You've completed The Space Adventure.</p>
+                    <div class="flex justify-center space-x-4">
+                        <a href="../learn.html" class="nav-button">Back to Lessons</a>
+                        <a href="./story-ocean-explorer.html" class="nav-button">Next Story</a>
+                    </div>
+                `;
+                document.body.appendChild(msg);
+            }
+        }
+
+        function makeChoice(choice) {
+            currentPart++;
+            currentPartSuffix = (choice === 1) ? 'a' : 'b';
+
+            if (currentMode === 'type') {
+                initializeTyping();
+            } else {
+                showPart(currentPart, currentPartSuffix);
+            }
+        }
+
+        function updateChoices(part, suffix) {
+            const choiceContainer = document.getElementById('choiceContainer');
+            if (!choiceContainer) return;
+
+            choiceContainer.innerHTML = '<div class="choice-title">Space Adventure</div>';
+
+            if (part === 1) {
+                choiceContainer.innerHTML += `
+                    <button class="choice-button" onclick="makeChoice(1)">Investigate the anomaly</button>
+                    <button class="choice-button" onclick="makeChoice(2)">Stay on mission course</button>
+                `;
+            } else if (part === 2) {
+                choiceContainer.innerHTML += `
+                    <button class="choice-button" onclick="makeChoice(1)">Enter the wormhole / unknown sector</button>
+                    <button class="choice-button" onclick="makeChoice(2)">Stay safe / Be cautious</button>
+                `;
+            } else if (part === 3) {
+                choiceContainer.innerHTML += `
+                    <button class="choice-button" onclick="makeChoice(1)">Select Path of Knowledge</button>
+                    <button class="choice-button" onclick="makeChoice(2)">Select Path of Protection</button>
+                `;
+            } else {
+                choiceContainer.style.display = 'none';
+            }
+
+            // Show choices if in read mode and not at the final part
+            if (currentMode === 'read' && part < 4) {
+                choiceContainer.style.display = 'block';
+            } else {
+                choiceContainer.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

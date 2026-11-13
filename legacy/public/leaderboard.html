@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - Think & Type</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/leaderboard.css">
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/themes.js" defer></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-gray-900 p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+            <div class="flex items-center space-x-4">
+                <a href="practice.html" class="hover:text-blue-400 transition-colors">Practice</a>
+                <a href="games.html" class="hover:text-blue-400 transition-colors">Games</a>
+                <a href="profile.html" class="hover:text-blue-400 transition-colors">Profile</a>
+                <a href="login.html" class="nav-button" id="nav-login">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Leaderboard Content -->
+    <main class="container mx-auto px-4 py-8 max-w-4xl">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold gradient-text mb-2"><span class="emoji">🏆</span> Leaderboard</h1>
+            <p class="text-gray-400">Top 15 Typists Ranked by Experience Points</p>
+        </div>
+
+        <!-- Your Position (if logged in) -->
+        <div id="your-position" class="hidden bg-blue-900/30 border border-blue-500 rounded-lg p-4 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="avatar" id="your-avatar">🎯</div>
+                    <div>
+                        <div class="font-bold" id="your-name">Your Name</div>
+                        <div class="text-sm text-gray-400" id="your-level">Level 1</div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-2xl font-bold text-blue-400" id="your-rank">#-</div>
+                    <div class="text-sm text-gray-400" id="your-xp">0 XP</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Table -->
+        <div class="leaderboard-container">
+            <div class="leaderboard-row leaderboard-header">
+                <div>Rank</div>
+                <div></div>
+                <div>Player</div>
+                <div class="text-center">WPM</div>
+                <div class="text-center hide-mobile">Accuracy</div>
+                <div class="text-right">XP</div>
+            </div>
+            <div id="leaderboard-body">
+                <!-- Rows will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="text-center mt-8" id="cta-section">
+            <p class="text-gray-400 mb-4">Start practicing to climb the ranks!</p>
+            <a href="practice.html" class="nav-button">Start Typing</a>
+        </div>
+    </main>
+
+    <!-- User Profile Modal -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-content relative">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="text-center">
+                <div class="modal-avatar" id="modal-avatar">🎯</div>
+                <h2 class="text-2xl font-bold mb-1" id="modal-name">Username</h2>
+                <div class="level-pill inline-block mb-4" id="modal-level">Level 1</div>
+            </div>
+            <div class="mt-6">
+                <div class="modal-stat">
+                    <span class="text-gray-400">Global Rank</span>
+                    <span class="font-bold text-blue-400" id="modal-rank">#1</span>
+                </div>
+                <div class="modal-stat">
+                    <span class="text-gray-400">Total XP</span>
+                    <span class="font-bold" id="modal-xp">0</span>
+                </div>
+                <div class="modal-stat">
+                    <span class="text-gray-400">Best WPM</span>
+                    <span class="font-bold text-green-400" id="modal-wpm">0</span>
+                </div>
+                <div class="modal-stat">
+                    <span class="text-gray-400">Average Accuracy</span>
+                    <span class="font-bold text-yellow-400" id="modal-accuracy">0%</span>
+                </div>
+                <div class="modal-stat">
+                    <span class="text-gray-400">Tests Completed</span>
+                    <span class="font-bold" id="modal-tests">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/leaderboard.js"></script>
+</body>
+</html>

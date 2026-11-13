@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Race - Think & Type</title>
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6, #EC4899);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .nav-button {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.7);
+        }
+
+        .game-container {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.8), rgba(17, 24, 39, 0.9));
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Race Track Animation */
+        .race-track {
+            position: relative;
+            height: 120px;
+            background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            border: 2px solid #374151;
+        }
+
+        .race-track::before {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, #fff 0px, #fff 20px, transparent 20px, transparent 40px);
+            opacity: 0.3;
+        }
+
+        .racer {
+            position: absolute;
+            bottom: 30px;
+            transition: left 0.3s ease;
+            font-size: 2.5rem;
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.8));
+        }
+
+        .racer.player {
+            z-index: 10;
+        }
+
+        .racer.opponent {
+            opacity: 0.7;
+            filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.6));
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 40px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: repeating-linear-gradient(0deg, #fff 0px, #fff 10px, #000 10px, #000 20px);
+        }
+
+        /* Word Display - Paragraph style like practice.html */
+        .word-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.4rem;
+            line-height: 2.2;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            min-height: 150px;
+            max-height: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .word {
+            display: inline;
+        }
+
+        .char {
+            color: #6B7280;
+            transition: none;
+        }
+
+        .char.correct {
+            color: #10B981;
+        }
+
+        .char.incorrect {
+            color: #EF4444;
+            background: rgba(239, 68, 68, 0.2);
+            border-radius: 2px;
+        }
+
+        .char.current {
+            color: #FFFFFF;
+            border-left: 2px solid #3B82F6;
+            margin-left: -1px;
+            padding-left: 1px;
+            animation: cursor-blink 1s step-end infinite;
+        }
+
+        @keyframes cursor-blink {
+            50% { border-color: transparent; }
+        }
+
+        .space-char {
+            display: inline;
+            width: 0.5em;
+        }
+
+        .space-char.correct {
+            background: transparent;
+        }
+
+        .space-char.incorrect {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Input Field */
+        .word-input {
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            font-size: 1.5rem;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid #3B82F6;
+            border-radius: 1rem;
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .word-input:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .word-input.error {
+            border-color: #EF4444;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-value.danger {
+            background: linear-gradient(45deg, #EF4444, #F59E0B);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.25rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3B82F6, #8B5CF6);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #F59E0B, #EF4444);
+        }
+
+        .progress-fill.danger {
+            background: linear-gradient(90deg, #EF4444, #DC2626);
+            animation: pulse-danger 0.5s ease infinite;
+        }
+
+        @keyframes pulse-danger {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0.75rem;
+        }
+
+        .setting-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .setting-group select,
+        .setting-group input[type="number"] {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 0.875rem;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239CA3AF' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            padding-right: 2rem;
+        }
+
+        .setting-group select option {
+            background: #1f2937;
+            color: white;
+            padding: 0.5rem;
+        }
+
+        .setting-group select:focus,
+        .setting-group input:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .setting-group select:hover {
+            border-color: #4B5563;
+        }
+
+        /* Combo & Streak */
+        .combo-display {
+            position: fixed;
+            top: 50%;
+            right: 2rem;
+            transform: translateY(-50%);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .combo-display.visible {
+            opacity: 1;
+        }
+
+        .combo-count {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #F59E0B, #EF4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: combo-pulse 0.3s ease;
+        }
+
+        .combo-label {
+            font-size: 1rem;
+            color: #F59E0B;
+            text-transform: uppercase;
+        }
+
+        @keyframes combo-pulse {
+            0% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+
+        /* Word Pop Effect */
+        .word-pop {
+            position: fixed;
+            font-size: 1.5rem;
+            font-weight: bold;
+            pointer-events: none;
+            animation: pop-up 0.8s ease forwards;
+            z-index: 100;
+        }
+
+        .word-pop.correct {
+            color: #10B981;
+        }
+
+        .word-pop.incorrect {
+            color: #EF4444;
+        }
+
+        @keyframes pop-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(1.5);
+            }
+        }
+
+        /* Win Effect - Only triggers on victory */
+        .win-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(16, 185, 129, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            z-index: 999;
+        }
+
+        .win-effect.active {
+            animation: win-flash 1s ease forwards;
+        }
+
+        @keyframes win-flash {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Results Modal */
+        .results-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .results-modal.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .results-content {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            border: 2px solid #3B82F6;
+            border-radius: 1.5rem;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .results-modal.visible .results-content {
+            transform: scale(1);
+        }
+
+        .results-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .result-stat {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+        }
+
+        .result-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3B82F6;
+        }
+
+        .result-stat-label {
+            font-size: 0.875rem;
+            color: #9CA3AF;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .rank-s { background: linear-gradient(45deg, #FFD700, #FFA500); color: #000; }
+        .rank-a { background: linear-gradient(45deg, #8B5CF6, #EC4899); color: #fff; }
+        .rank-b { background: linear-gradient(45deg, #3B82F6, #06B6D4); color: #fff; }
+        .rank-c { background: linear-gradient(45deg, #10B981, #34D399); color: #fff; }
+        .rank-d { background: linear-gradient(45deg, #6B7280, #9CA3AF); color: #fff; }
+
+        /* Leaderboard Mini */
+        .leaderboard-mini {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .leaderboard-title {
+            font-size: 0.875rem;
+            color: #9CA3AF;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .leaderboard-entry.current {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        /* Particles */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #3B82F6;
+            border-radius: 50%;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.5; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+        }
+
+        /* Keyboard Hints */
+        .keyboard-hints {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: #6B7280;
+        }
+
+        .keyboard-hints kbd {
+            background: #374151;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Particles -->
+    <div class="particles-container" id="particles"></div>
+    
+    <!-- Win Effect (only on victory) -->
+    <div class="win-effect" id="win-effect"></div>
+
+    <!-- Combo Display -->
+    <div class="combo-display" id="combo-display">
+        <div class="combo-count" id="combo-count">0</div>
+        <div class="combo-label">COMBO</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900/80 backdrop-blur-md p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="../index.html" class="text-2xl font-bold gradient-text">Think & Type</a>
+            <div class="flex items-center space-x-4">
+                <a href="../practice.html" class="hover:text-blue-400 transition-colors">Practice</a>
+                <a href="../games.html" class="hover:text-blue-400 transition-colors">Games</a>
+                <a href="../games.html" class="nav-button">← Back</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-4xl font-bold text-center mb-2 gradient-text animate__animated animate__fadeInDown"><span class="emoji">🏎️</span> Word Race</h1>
+        <p class="text-center text-gray-400 mb-6">Type words as fast as you can to win the race!</p>
+        
+        <div class="game-container max-w-5xl mx-auto">
+            <!-- Settings Panel -->
+            <div class="settings-panel" id="settings-panel">
+                <div class="setting-group">
+                    <label>Difficulty</label>
+                    <select id="difficulty">
+                        <option value="easy">Easy (Common Words)</option>
+                        <option value="medium" selected>Medium (Mixed)</option>
+                        <option value="hard">Hard (Complex)</option>
+                        <option value="expert">Expert (Technical)</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Duration</label>
+                    <select id="duration">
+                        <option value="30">30 seconds</option>
+                        <option value="60" selected>60 seconds</option>
+                        <option value="90">90 seconds</option>
+                        <option value="120">2 minutes</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Mode</label>
+                    <select id="game-mode">
+                        <option value="classic">Classic Race</option>
+                        <option value="survival">Survival</option>
+                        <option value="time-attack">Time Attack</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Opponent</label>
+                    <select id="opponent-speed">
+                        <option value="0">No Opponent</option>
+                        <option value="30">Slow (30 WPM)</option>
+                        <option value="50" selected>Medium (50 WPM)</option>
+                        <option value="70">Fast (70 WPM)</option>
+                        <option value="100">Expert (100 WPM)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="wpm">0</div>
+                    <div class="stat-label">WPM</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="accuracy">100%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="words-typed">0</div>
+                    <div class="stat-label">Words</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="streak">0</div>
+                    <div class="stat-label">Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="time-left">60s</div>
+                    <div class="stat-label">Time</div>
+                </div>
+            </div>
+
+            <!-- Race Track -->
+            <div class="race-track" id="race-track">
+                <div class="finish-line"></div>
+                <div class="racer player" id="player-racer" style="left: 5%;">🏎️</div>
+                <div class="racer opponent" id="opponent-racer" style="left: 5%;">🚗</div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress" style="width: 100%"></div>
+                </div>
+            </div>
+            
+            <!-- Word Display -->
+            <div class="word-display" id="word-display">
+                <div class="text-center text-gray-400">Press <kbd class="bg-gray-700 px-2 py-1 rounded">Start Race</kbd> or <kbd class="bg-gray-700 px-2 py-1 rounded">Space</kbd> to begin!</div>
+            </div>
+            
+            <!-- Input Field -->
+            <div class="text-center mb-6">
+                <input type="text" class="word-input" id="word-input" placeholder="Type here..." disabled autocomplete="off" spellcheck="false">
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="text-center">
+                <button class="nav-button" id="start-btn">🏁 Start Race</button>
+            </div>
+
+            <!-- Keyboard Hints -->
+            <div class="keyboard-hints">
+                <span><kbd>Space</kbd> Start/Submit</span>
+                <span><kbd>Shift</kbd>+<kbd>Enter</kbd> Restart</span>
+                <span><kbd>Esc</kbd> End Race</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="results-modal" id="results-modal">
+        <div class="results-content">
+            <div class="results-title gradient-text"><span class="emoji">🏆</span> Race Complete!</div>
+            <div class="rank-badge" id="rank-badge">RANK S</div>
+            
+            <div class="results-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="final-wpm">0</div>
+                    <div class="result-stat-label">Words Per Minute</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="final-accuracy">0%</div>
+                    <div class="result-stat-label">Accuracy</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="final-words">0</div>
+                    <div class="result-stat-label">Words Typed</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="final-streak">0</div>
+                    <div class="result-stat-label">Best Streak</div>
+                </div>
+            </div>
+
+            <div id="race-result" class="text-xl mb-4"></div>
+
+            <!-- Personal Bests -->
+            <div class="leaderboard-mini">
+                <div class="leaderboard-title">📊 Your Best Scores</div>
+                <div id="personal-bests"></div>
+            </div>
+
+            <div class="flex gap-4 justify-center mt-6">
+                <button class="nav-button" onclick="startGame()">🔄 Race Again</button>
+                <a href="../games.html" class="nav-button" style="background: #374151;">← Back to Games</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Word Lists by Difficulty
+        const wordLists = {
+            easy: [
+                'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had',
+                'her', 'was', 'one', 'our', 'out', 'day', 'get', 'has', 'him', 'his',
+                'how', 'its', 'let', 'may', 'new', 'now', 'old', 'see', 'two', 'way',
+                'who', 'boy', 'did', 'own', 'say', 'she', 'too', 'use', 'cat', 'dog',
+                'run', 'big', 'red', 'blue', 'good', 'play', 'help', 'come', 'made', 'find'
+            ],
+            medium: [
+                'about', 'after', 'again', 'being', 'below', 'between', 'bring', 'carry',
+                'clean', 'close', 'color', 'could', 'cover', 'cross', 'dance', 'drive',
+                'early', 'earth', 'eight', 'enjoy', 'enough', 'every', 'fight', 'final',
+                'first', 'force', 'found', 'front', 'going', 'grand', 'great', 'green',
+                'group', 'happy', 'heard', 'heart', 'heavy', 'horse', 'house', 'human',
+                'image', 'large', 'later', 'learn', 'leave', 'light', 'little', 'living'
+            ],
+            hard: [
+                'absolutely', 'accomplish', 'achievement', 'acknowledge', 'acquisition',
+                'advertising', 'alternative', 'anniversary', 'appreciation', 'architecture',
+                'arrangement', 'availability', 'breakthrough', 'characteristic', 'circumstances',
+                'comfortable', 'communication', 'competition', 'comprehensive', 'concentration',
+                'considerable', 'contemporary', 'contribution', 'conversation', 'coordinator',
+                'demonstrate', 'determination', 'development', 'disappointed', 'distinguish'
+            ],
+            expert: [
+                'synchronization', 'implementation', 'infrastructure', 'authentication',
+                'cryptocurrency', 'microprocessor', 'telecommunications', 'electromagnetic',
+                'psychophysiology', 'interdisciplinary', 'counterproductive', 'entrepreneurship',
+                'acknowledgement', 'standardization', 'internationalize', 'compartmentalize',
+                'conceptualization', 'electrocardiogram', 'environmentalist', 'institutionalize',
+                'anthropomorphism', 'autobiographical', 'characterization', 'cinematographer',
+                'circumnavigation', 'constitutionality', 'declassification', 'disproportionate'
+            ]
+        };
+
+        // Game State
+        let currentWords = [];
+        let currentWordIndex = 0;
+        let correctChars = 0;
+        let totalChars = 0;
+        let wordsTyped = 0;
+        let correctWords = 0;
+        let startTime = null;
+        let timeLeft = 60;
+        let gameDuration = 60;
+        let gameTimer = null;
+        let isGameRunning = false;
+        let currentStreak = 0;
+        let bestStreak = 0;
+        let combo = 0;
+        let opponentProgress = 0;
+        let opponentSpeed = 50;
+        let opponentTimer = null;
+        let personalBests = JSON.parse(localStorage.getItem('wordRaceBests') || '[]');
+
+        // DOM Elements
+        const wordDisplay = document.getElementById('word-display');
+        const wordInput = document.getElementById('word-input');
+        const startBtn = document.getElementById('start-btn');
+        const wpmDisplay = document.getElementById('wpm');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const wordsTypedDisplay = document.getElementById('words-typed');
+        const streakDisplay = document.getElementById('streak');
+        const timeLeftDisplay = document.getElementById('time-left');
+        const progressBar = document.getElementById('progress');
+        const playerRacer = document.getElementById('player-racer');
+        const opponentRacer = document.getElementById('opponent-racer');
+        const comboDisplay = document.getElementById('combo-display');
+        const comboCount = document.getElementById('combo-count');
+        const settingsPanel = document.getElementById('settings-panel');
+        const resultsModal = document.getElementById('results-modal');
+        const winEffect = document.getElementById('win-effect');
+
+        // Character elements array (for static text display)
+        let charElements = [];
+        let currentCharIndex = 0;
+        let fullText = '';
+
+        // Initialize particles
+        function initParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 3 + 's';
+                particle.style.opacity = Math.random() * 0.5 + 0.2;
+                container.appendChild(particle);
+            }
+        }
+
+        function generateWords(count = 30) {
+            const difficulty = document.getElementById('difficulty').value;
+            const wordList = wordLists[difficulty];
+            const result = [];
+            for (let i = 0; i < count; i++) {
+                result.push(wordList[Math.floor(Math.random() * wordList.length)]);
+            }
+            return result;
+        }
+
+        // Create static text display - called ONCE at game start
+        function createTextDisplay() {
+            wordDisplay.innerHTML = '';
+            charElements = [];
+            fullText = currentWords.join(' ');
+            
+            // Create span for each character
+            for (let i = 0; i < fullText.length; i++) {
+                const charSpan = document.createElement('span');
+                charSpan.className = 'char';
+                charSpan.textContent = fullText[i];
+                charSpan.dataset.index = i;
+                charElements.push(charSpan);
+                wordDisplay.appendChild(charSpan);
+            }
+            
+            // Set cursor on first character
+            updateCursor();
+        }
+
+        // Update cursor position - only changes CSS classes, text stays static
+        function updateCursor() {
+            // Remove all current markers
+            charElements.forEach(el => {
+                el.classList.remove('current');
+            });
+            
+            // Add cursor to current position
+            if (currentCharIndex < charElements.length) {
+                charElements[currentCharIndex].classList.add('current');
+                
+                // Auto-scroll to keep cursor visible
+                charElements[currentCharIndex].scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center',
+                    inline: 'nearest'
+                });
+            }
+        }
+
+        // Called on each keystroke - updates classes on existing elements
+        function handleTyping(typedChar) {
+            if (currentCharIndex >= charElements.length) return;
+            
+            const expectedChar = fullText[currentCharIndex];
+            const charEl = charElements[currentCharIndex];
+            
+            totalChars++;
+            
+            if (typedChar === expectedChar) {
+                charEl.classList.remove('current', 'incorrect');
+                charEl.classList.add('correct');
+                correctChars++;
+                
+                // Check if we completed a word (space or end)
+                if (expectedChar === ' ' || currentCharIndex === fullText.length - 1) {
+                    correctWords++;
+                    currentStreak++;
+                    combo++;
+                    if (currentStreak > bestStreak) bestStreak = currentStreak;
+                }
+            } else {
+                charEl.classList.remove('current', 'correct');
+                charEl.classList.add('incorrect');
+                
+                // Reset streak on error
+                if (expectedChar === ' ') {
+                    currentStreak = 0;
+                    combo = 0;
+                }
+            }
+            
+            currentCharIndex++;
+            updateCursor();
+            updateStats();
+            
+            // Add more text if running low
+            if (currentCharIndex > fullText.length - 50) {
+                appendMoreText();
+            }
+        }
+
+        // Add more words to the display
+        function appendMoreText() {
+            const newWords = generateWords(20);
+            currentWords = currentWords.concat(newWords);
+            const newText = ' ' + newWords.join(' ');
+            fullText += newText;
+            
+            // Add new character elements
+            for (let i = 0; i < newText.length; i++) {
+                const charSpan = document.createElement('span');
+                charSpan.className = 'char';
+                charSpan.textContent = newText[i];
+                charSpan.dataset.index = charElements.length;
+                charElements.push(charSpan);
+                wordDisplay.appendChild(charSpan);
+            }
+        }
+
+        function updateStats() {
+            const elapsed = startTime ? (Date.now() - startTime) / 1000 / 60 : 0;
+            const wpm = elapsed > 0 ? Math.round(correctWords / elapsed) : 0;
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
+            
+            wpmDisplay.textContent = wpm;
+            accuracyDisplay.textContent = `${accuracy}%`;
+            wordsTypedDisplay.textContent = correctWords;
+            streakDisplay.textContent = currentStreak;
+            timeLeftDisplay.textContent = `${timeLeft}s`;
+            
+            // Update progress bar
+            const progress = (timeLeft / gameDuration) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.classList.remove('warning', 'danger');
+            if (progress <= 20) {
+                progressBar.classList.add('danger');
+                timeLeftDisplay.classList.add('danger');
+            } else if (progress <= 40) {
+                progressBar.classList.add('warning');
+            }
+
+            // Update race track
+            const playerProgress = Math.min(90, 5 + (correctWords * 3));
+            playerRacer.style.left = `${playerProgress}%`;
+
+            // Update combo display
+            if (combo >= 3) {
+                comboDisplay.classList.add('visible');
+                comboCount.textContent = combo;
+            } else {
+                comboDisplay.classList.remove('visible');
+            }
+        }
+
+        function updateOpponent() {
+            if (!isGameRunning || opponentSpeed === 0) return;
+            
+            // Simulate opponent typing based on WPM
+            const wordsPerSecond = opponentSpeed / 60;
+            opponentProgress += wordsPerSecond;
+            
+            const opponentPosition = Math.min(90, 5 + (opponentProgress * 3));
+            opponentRacer.style.left = `${opponentPosition}%`;
+        }
+
+        function showWordPop(word, isCorrect, x, y) {
+            const pop = document.createElement('div');
+            pop.className = `word-pop ${isCorrect ? 'correct' : 'incorrect'}`;
+            pop.textContent = isCorrect ? `+${word.length * 10}` : '-5';
+            pop.style.left = x + 'px';
+            pop.style.top = y + 'px';
+            document.body.appendChild(pop);
+            
+            setTimeout(() => pop.remove(), 800);
+        }
+
+        function triggerWinEffect() {
+            winEffect.classList.add('active');
+            setTimeout(() => winEffect.classList.remove('active'), 1000);
+        }
+
+        function startGame() {
+            // Hide results modal if visible
+            resultsModal.classList.remove('visible');
+            
+            // Get settings
+            gameDuration = parseInt(document.getElementById('duration').value);
+            opponentSpeed = parseInt(document.getElementById('opponent-speed').value);
+            
+            // Reset state
+            isGameRunning = true;
+            currentWords = generateWords(50);
+            currentWordIndex = 0;
+            correctChars = 0;
+            totalChars = 0;
+            wordsTyped = 0;
+            correctWords = 0;
+            timeLeft = gameDuration;
+            currentStreak = 0;
+            bestStreak = 0;
+            combo = 0;
+            opponentProgress = 0;
+            startTime = Date.now();
+            
+            // Update UI
+            wordInput.disabled = false;
+            wordInput.value = '';
+            wordInput.focus();
+            startBtn.textContent = '🔄 Restart';
+            settingsPanel.style.display = 'none';
+            playerRacer.style.left = '5%';
+            opponentRacer.style.left = '5%';
+            opponentRacer.style.display = opponentSpeed > 0 ? 'block' : 'none';
+            
+            // Reset character index for new game
+            currentCharIndex = 0;
+            
+            // Create the static text display
+            createTextDisplay();
+            updateStats();
+            
+            // Start timers
+            if (gameTimer) clearInterval(gameTimer);
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                updateStats();
+                updateOpponent();
+                if (timeLeft <= 0) {
+                    endGame('time');
+                }
+            }, 1000);
+        }
+
+        function endGame(reason = 'time') {
+            isGameRunning = false;
+            clearInterval(gameTimer);
+            wordInput.disabled = true;
+            startBtn.textContent = '🏁 Start Race';
+            settingsPanel.style.display = 'grid';
+            
+            const elapsed = (Date.now() - startTime) / 1000 / 60;
+            const finalWpm = elapsed > 0 ? Math.round(correctWords / elapsed) : 0;
+            const finalAccuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
+            
+            // Calculate rank
+            let rank = 'd';
+            if (finalWpm >= 100 && finalAccuracy >= 98) rank = 's';
+            else if (finalWpm >= 70 && finalAccuracy >= 95) rank = 'a';
+            else if (finalWpm >= 50 && finalAccuracy >= 90) rank = 'b';
+            else if (finalWpm >= 30 && finalAccuracy >= 85) rank = 'c';
+
+            // Update results modal
+            document.getElementById('final-wpm').textContent = finalWpm;
+            document.getElementById('final-accuracy').textContent = `${finalAccuracy}%`;
+            document.getElementById('final-words').textContent = correctWords;
+            document.getElementById('final-streak').textContent = bestStreak;
+            
+            const rankBadge = document.getElementById('rank-badge');
+            rankBadge.className = `rank-badge rank-${rank}`;
+            rankBadge.textContent = `RANK ${rank.toUpperCase()}`;
+
+            // Race result and win effect
+            const raceResult = document.getElementById('race-result');
+            let playerWon = false;
+            if (opponentSpeed > 0) {
+                const playerPosition = 5 + (correctWords * 3);
+                const opponentPosition = 5 + (opponentProgress * 3);
+                if (playerPosition > opponentPosition) {
+                    raceResult.innerHTML = '🎉 <span class="text-green-400">You Won!</span>';
+                    playerWon = true;
+                } else if (playerPosition < opponentPosition) {
+                    raceResult.innerHTML = '😔 <span class="text-red-400">Opponent Wins</span>';
+                } else {
+                    raceResult.innerHTML = '🤝 <span class="text-yellow-400">It\'s a Tie!</span>';
+                }
+            } else {
+                raceResult.innerHTML = '';
+                // In solo mode, consider it a win if they completed the race
+                playerWon = true;
+            }
+            
+            // Trigger win effect only when player wins
+            if (playerWon) {
+                triggerWinEffect();
+            }
+
+            // Save personal best
+            const difficulty = document.getElementById('difficulty').value;
+            const newScore = { wpm: finalWpm, accuracy: finalAccuracy, difficulty, date: new Date().toLocaleDateString() };
+            personalBests.push(newScore);
+            personalBests.sort((a, b) => b.wpm - a.wpm);
+            personalBests = personalBests.slice(0, 5);
+            localStorage.setItem('wordRaceBests', JSON.stringify(personalBests));
+
+            // Show personal bests
+            const bestsHTML = personalBests.slice(0, 3).map((score, i) => `
+                <div class="leaderboard-entry ${score.wpm === finalWpm ? 'current' : ''}">
+                    <span>#${i + 1} ${score.difficulty}</span>
+                    <span>${score.wpm} WPM (${score.accuracy}%)</span>
+                </div>
+            `).join('');
+            document.getElementById('personal-bests').innerHTML = bestsHTML || '<div class="text-gray-500">No records yet</div>';
+
+            // Show modal
+            resultsModal.classList.add('visible');
+        }
+
+        // Input handling - character by character like practice.html
+        wordInput.addEventListener('keydown', (e) => {
+            // Space to start game when not running
+            if (!isGameRunning && (e.key === ' ' || e.key === 'Enter')) {
+                e.preventDefault();
+                startGame();
+                return;
+            }
+            
+            if (!isGameRunning) return;
+            
+            // Ignore modifier keys
+            if (e.key === 'Control' || e.key === 'Alt' || e.key === 'Shift' || e.key === 'Meta') {
+                return;
+            }
+            
+            // Ignore special keys except printable characters
+            if (e.key.length > 1 && e.key !== 'Backspace') {
+                return;
+            }
+            
+            e.preventDefault();
+            
+            // Handle backspace - go back one character
+            if (e.key === 'Backspace') {
+                if (currentCharIndex > 0) {
+                    currentCharIndex--;
+                    const charEl = charElements[currentCharIndex];
+                    charEl.classList.remove('correct', 'incorrect');
+                    updateCursor();
+                }
+                return;
+            }
+            
+            // Handle regular character typing
+            handleTyping(e.key);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.shiftKey && e.key === 'Enter') {
+                e.preventDefault();
+                startGame();
+            }
+            
+            if (e.key === 'Escape') {
+                if (isGameRunning) {
+                    endGame('quit');
+                } else if (resultsModal.classList.contains('visible')) {
+                    resultsModal.classList.remove('visible');
+                }
+            }
+            
+            // Space to start when not in input
+            if (e.key === ' ' && !isGameRunning && document.activeElement !== wordInput) {
+                e.preventDefault();
+                startGame();
+            }
+        });
+
+        // Close modal on click outside
+        resultsModal.addEventListener('click', (e) => {
+            if (e.target === resultsModal) {
+                resultsModal.classList.remove('visible');
+            }
+        });
+
+        startBtn.addEventListener('click', startGame);
+
+        // Initialize
+        initParticles();
+    </script>
+</body>
+</html>

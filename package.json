@@ -1,0 +1,45 @@
+{
+  "name": "next-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:cloudflare": "node scripts/dev-cloudflare.mjs",
+    "build": "next build",
+    "start": "next start",
+    "dev:worker": "opennextjs-cloudflare build --config wrangler.dev.jsonc && wrangler dev --config wrangler.dev.jsonc",
+    "build:worker": "opennextjs-cloudflare build --config wrangler.dev.jsonc",
+    "preview:worker": "wrangler dev --config wrangler.dev.jsonc",
+    "d1:apply:local": "wrangler d1 migrations apply think-to-type-staging-local --local --config wrangler.dev.jsonc",
+    "test:worker": "node scripts/smoke-worker.mjs",
+    "test:local": "node scripts/smoke-local.mjs",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "prisma skills sync || exit 0"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.3",
+    "@marsidev/react-turnstile": "^1.6.1",
+    "@opennextjs/cloudflare": "^1.20.6",
+    "@prisma/adapter-d1": "^5.22.0",
+    "@prisma/client": "^5.22.0",
+    "framer-motion": "^13.2.0",
+    "lucide-react": "^1.41.0",
+    "next": "16.3.4",
+    "next-auth": "^5.0.0-beta.32",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.4",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "wrangler": "^4.143.0"
+  }
+}
