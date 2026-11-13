@@ -254,7 +254,7 @@ export default function ResultsPage() {
           <div>
             <div className="flex items-center gap-3 mb-2">
               <span className={`font-mono text-xs font-bold uppercase tracking-widest px-3 py-1 border ${tierInfo.color}`}>
-                Rank {tierInfo.tier} // {tierInfo.title}
+                Rank {tierInfo.tier} {"//"} {tierInfo.title}
               </span>
               <span className="font-mono text-xs text-muted uppercase tracking-widest">
                 Difficulty: {results.difficulty || "Standard"}

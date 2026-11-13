@@ -1,9 +1,0 @@
-name = "think-to-type"
-compatibility_date = "2024-04-01"
-compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".vercel/output/static"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "think-to-type-db"
-database_id = "your-database-id" # Replace with actual DB ID after running 'wrangler d1 create'

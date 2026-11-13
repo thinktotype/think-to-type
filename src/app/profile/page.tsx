@@ -5,6 +5,22 @@ import { useSession, signIn } from "next-auth/react";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 
+interface ProfileScore {
+  wpm: number;
+  accuracy: number;
+  missedKeys?: string | null;
+}
+
+interface ProfileAchievement {
+  id: string;
+  badgeId: string;
+}
+
+interface ProfileResponse {
+  scores: ProfileScore[];
+  achievements: ProfileAchievement[];
+}
+
 export default function ProfilePage() {
   const { data: session, status, update } = useSession();
   const isLoading = status === "loading";
@@ -16,7 +32,7 @@ export default function ProfilePage() {
   const [usernameError, setUsernameError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-  const [profileData, setProfileData] = useState<{ scores: any[], achievements: any[] } | null>(null);
+  const [profileData, setProfileData] = useState<ProfileResponse | null>(null);
 
   useEffect(() => {
     if (user?.username) {
@@ -26,7 +42,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (status === "authenticated") {
-      fetch("/api/user/profile").then(res => res.json()).then(data => {
+      fetch("/api/user/profile").then(res => res.json()).then((data: ProfileResponse) => {
         if (data.scores) setProfileData(data);
       });
     }
@@ -37,8 +53,8 @@ export default function ProfilePage() {
     
     let totalWpm = 0;
     let totalAcc = 0;
-    let totalTests = profileData.scores.length;
-    let heatmapAgg: Record<string, number> = {};
+    const totalTests = profileData.scores.length;
+    const heatmapAgg: Record<string, number> = {};
 
     profileData.scores.forEach(score => {
       totalWpm += score.wpm;

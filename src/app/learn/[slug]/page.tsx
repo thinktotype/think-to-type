@@ -303,7 +303,7 @@ export default function LessonRunnerPage({ params }: { params: Promise<{ slug: s
         <div className="font-mono text-xl sm:text-2xl leading-relaxed tracking-wider max-w-3xl">
           {currentExerciseText.split("").map((char, i) => {
             let color = "text-muted/50";
-            let bg = "";
+            const bg = "";
             if (i < userInput.length) {
               color = "text-primary font-bold";
             } else if (i === userInput.length) {

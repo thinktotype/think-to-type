@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "think-to-type-staging-local",
+  "name": "think-to-type-local",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-29",
   "compatibility_flags": ["nodejs_compat"],
@@ -17,6 +17,8 @@
     }
   ],
   "vars": {
+    "APP_ENV": "development",
+    "APP_ORIGIN": "http://localhost:3000",
     "STAGING_D1_PROBE_ENABLED": "true",
     "STAGING_AUTH_FIXTURE_ENABLED": "true"
   }

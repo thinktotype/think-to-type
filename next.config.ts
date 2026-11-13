@@ -6,6 +6,10 @@ if (process.env.OPENNEXT_CLOUDFLARE_DEV === "true") {
 }
 
 const nextConfig: NextConfig = {
+  // OpenNext packages the standalone server output into the Worker bundle.
+  // On Windows this emits a junction that scripts/prepare-opennext-windows.mjs
+  // dereferences before OpenNext copies the tree.
+  output: "standalone",
   // OpenNext needs Prisma's workerd-aware package exports to remain external.
   serverExternalPackages: ["@prisma/client", ".prisma/client"],
   async headers() {

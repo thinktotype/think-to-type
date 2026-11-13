@@ -1,0 +1,29 @@
+// Copy to wrangler.production.jsonc and replace every REPLACE_WITH_* value.
+// wrangler.production.jsonc is gitignored and must never be committed.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "think-to-type-production",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "think-to-type-production",
+      "database_id": "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID",
+      "migrations_dir": "prisma/d1-migrations"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "production",
+    "APP_ORIGIN": "https://REPLACE_WITH_PRODUCTION_DOMAIN",
+    "TURNSTILE_SITE_KEY": "REPLACE_WITH_TURNSTILE_SITE_KEY"
+  },
+  "workers_dev": false
+  // Attach the custom domain only after DNS is ready:
+  // "routes": [{ "pattern": "REPLACE_WITH_PRODUCTION_DOMAIN", "custom_domain": true }]
+}

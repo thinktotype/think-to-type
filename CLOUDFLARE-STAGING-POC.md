@@ -1,5 +1,7 @@
 # Cloudflare Worker and D1 staging proof of concept
 
+> **Status (2026-11-13):** Historical POC notes. Current operations are documented in [`docs/CLOUDFLARE.md`](docs/CLOUDFLARE.md). The stale root `wrangler.toml` has been removed; local configuration is `wrangler.dev.jsonc`, and staging/production use gitignored configs created from the committed `.example` templates. Auth.js remains in place for P0 and is replaced by the Cloudflare-native implementation in P1.
+
 ## Chosen deployment path
 
 This proof of concept keeps the application on Next.js and adapts it to a full-stack Cloudflare Worker with `@opennextjs/cloudflare`. It runs the Next.js App Router on the Worker and retains server rendering, route handlers, Auth.js, cookies, and static assets.
@@ -19,7 +21,7 @@ The application schema currently contains `User`, `Account`, `Session`, `Verific
 
 ## Existing Cloudflare configuration
 
-The existing `wrangler.toml` is preserved without edits. Its `pages_build_output_dir = ".vercel/output/static"` describes a Pages static-output path and does not point to the full-stack Worker output used by OpenNext. Its D1 ID is a placeholder. The `nodejs_compat` setting can be reused, but the compatibility date is old. The new Worker configs use `.open-next/worker.js`, `.open-next/assets`, a current compatibility date, and separate D1 names.
+The stale `wrangler.toml` has been removed. It pointed Pages at `.vercel/output/static` and carried a placeholder D1 ID, which did not match the full-stack Worker output used by OpenNext. `wrangler.dev.jsonc` is local-only; `wrangler.staging.jsonc` and `wrangler.production.jsonc` are gitignored real configs created from the committed `.example` templates. All Worker configs use `.open-next/worker.js`, `.open-next/assets`, a current compatibility date, and separate D1 names.
 
 ## Local commands
 
@@ -54,7 +56,7 @@ The diagnostic routes `/api/staging/d1-probe` and `/api/staging/auth-fixture` on
 
 ## Remote staging, when enabled
 
-Create a separately named D1 database first, then replace `REPLACE_WITH_STAGING_D1_DATABASE_ID` in `wrangler.staging.jsonc` with that staging ID. Apply only the checked-in initial migration to that staging database after confirming its name and ID. Do not point the staging config at a production or existing database.
+Create a separately named D1 database first, copy `wrangler.staging.jsonc.example` to the gitignored `wrangler.staging.jsonc`, and replace `REPLACE_WITH_STAGING_D1_DATABASE_ID` with that staging ID. Apply only the checked-in migrations to that staging database after confirming its name and ID. Do not point the staging config at a production or existing database. Run `npm run preflight:staging` before deploying; it rejects placeholders, missing assets, and missing Worker secrets.
 
 Set `AUTH_SECRET` as a Wrangler secret for the staging Worker. OAuth callback tests also require one staging provider pair:
 

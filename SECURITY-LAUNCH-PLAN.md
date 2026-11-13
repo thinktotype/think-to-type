@@ -2,21 +2,21 @@
 
 Reviewed: 2026-09-29
 
+> **Status (2026-11-13):** Historical review, partially superseded by P0. Firebase/Supabase remnants were removed (the obsolete `legacy/` folder was archived outside the repository), the stale `wrangler.toml` was removed, and Next.js was upgraded to 16.4.6. Current operations are in `docs/CLOUDFLARE.md`; remaining security work is tracked in `docs/MIGRATION-LOG.md`.
+
 This is a source/configuration review of the checked-in project. It is not a live penetration test, a Cloudflare account review, or proof that the production deployment uses these files.
 
 ## Findings
 
-### Launch blocker: runtime and database do not match the Cloudflare configuration
+### Launch blocker: runtime and database did not match the Cloudflare configuration — addressed in P0
 
-`wrangler.toml` points Pages at `.vercel/output/static` and has a placeholder D1 database ID. The application has server route handlers, Auth.js, Prisma, and a Prisma SQLite datasource at `file:./dev.db`; it does not declare a Cloudflare Next.js adapter or a D1 Prisma driver adapter. A static deployment cannot serve these server features, and a local SQLite file is not a durable Cloudflare database binding. Confirm the actual deployed build before launch. Cloudflare's current Next.js guidance recommends vinext on Workers for full-stack Next.js and says Pages is for static exports; its D1/Prisma guide uses the D1 driver adapter. See [Cloudflare Next.js deployment guidance](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) and [D1 with Prisma](https://developers.cloudflare.com/d1/tutorials/d1-and-prisma-orm/).
-
-**Action:** choose and implement one supported full-stack Worker/runtime and durable database combination; apply real schema migrations, verify OAuth callbacks and database reads/writes in a staging deployment, then verify the production build and rollback path. The current repo settings do not identify a valid production database, so this cannot be completed safely from source alone.
+The stale `wrangler.toml` pointed Pages at `.vercel/output/static` and carried a placeholder D1 database ID. It has been removed. Local, staging, and production Worker configs now target `.open-next/worker.js` and `.open-next/assets`, with separate D1 databases and a preflight that rejects placeholders and missing build artifacts. The application retains server route handlers, Prisma, and the D1 driver adapter. The remaining launch requirement is to prove the pipeline in a real staging deployment: apply migrations, verify OAuth callbacks, score writes, profile reads, and rollback. See `docs/CLOUDFLARE.md`.
 
 ### High: login UI provided a fake bot check and did not start authentication — fixed in source
 
 The login screen used Cloudflare's public test Turnstile key, accepted a client-only token, and had empty click handlers. That UI neither verified a challenge server-side nor performed OAuth sign-in. It has been replaced with working Auth.js OAuth sign-in buttons. The app uses Google, GitHub, and Discord providers; it does not have password login, so it does not collect provider passwords. Provider OAuth tokens can still be stored in the `Account` table and must be protected with the database.
 
-**Deployment action:** configure the real provider client IDs/secrets and `AUTH_SECRET` as encrypted server-side Cloudflare secrets, set the production Auth.js host/base URL as required by the selected adapter, and register only the exact production callback URLs at each provider. Do not expose these as `NEXT_PUBLIC_*` variables. If any real secret was ever committed or copied into a public Firebase asset, rotate it; this review did not inspect secret values or Git history.
+**Deployment action:** configure the real provider client IDs/secrets and `AUTH_SECRET` as encrypted server-side Cloudflare secrets, set the production host/base URL as required by the selected adapter, and register only the exact production callback URLs at each provider. Do not expose these as `NEXT_PUBLIC_*` variables. If any real secret was ever committed or copied into a public asset, rotate it; this review did not inspect secret values or Git history.
 
 ### High: score API trusted client claims — mitigated, not eliminated
 
@@ -32,9 +32,9 @@ The username endpoint now rejects cross-origin requests when an Origin is presen
 
 The Next config now sets `nosniff`, frame denial, a restrictive referrer policy, a permissions policy, and production-only HSTS. A Content Security Policy is not added because Next.js hydration and the authentication flow need a nonce-aware policy and production validation; add that after choosing the actual Cloudflare adapter. These headers only apply if this Next.js config is used by the deployed build.
 
-### Medium: old Firebase config grants wildcard CORS
+### Medium: old Firebase config granted wildcard CORS — removed in P0
 
-`legacy/firebase.json` still grants `Access-Control-Allow-Origin: *` and broad methods/headers. The directory is labeled legacy, so this may not affect production; verify no Firebase Hosting site or old API remains active. Remove the wildcard if Firebase is retired, or restrict it to the exact origins that still need it. CORS is not authentication and does not protect server endpoints by itself.
+The obsolete `legacy/` static site (including `firebase.json` with `Access-Control-Allow-Origin: *`) was archived outside the repository on 2026-11-13 and is retained only in Git history. No Firebase configuration, SDK, hosting artifact, environment variable, or dependency remains in the project. If the old `think-and-type` Firebase project still exists, decommission it separately in the Firebase console; this repository cannot do that. CORS is not authentication and does not protect server endpoints by itself.
 
 ### Informational: course progress is local to one browser
 
@@ -47,7 +47,7 @@ The Foundations path is ordered as posture and F/J anchors → index taps → mi
 ## Go-live checklist
 
 1. **Resolve hosting and persistence first.** Replace the placeholder D1 ID and static Pages output with a verified full-stack Cloudflare deployment path. Run an actual staging deployment and confirm OAuth callbacks, profile reads, score writes, and restart-safe persistence.
-2. **Set production secrets.** Store `AUTH_SECRET` and provider credentials as Cloudflare encrypted secrets. Keep provider scopes minimal, callback URLs exact, and secrets out of browser bundles, logs, commits, and Firebase Hosting assets.
+2. **Set production secrets.** Store `AUTH_SECRET` and provider credentials as Cloudflare encrypted secrets. Keep provider scopes minimal, callback URLs exact, and secrets out of browser bundles, logs, commits, and publishable assets.
 3. **Protect endpoints at the edge.** Configure Cloudflare WAF managed rules and rate limits for sign-in/callback and mutation paths. Start with conservative thresholds, monitor false positives, and review after launch.
 4. **Protect and operate the database.** Restrict database credentials/bindings to the Worker, enable backups/restore, document retention, and test a restore. Remember that Auth.js's Prisma adapter stores OAuth access/refresh token fields in `Account` when providers return them.
 5. **Verify the production domain.** Enforce HTTPS, configure exact OAuth callback URLs, confirm HSTS appears only on the HTTPS production host, and inspect deployed response headers.

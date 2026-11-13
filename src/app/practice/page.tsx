@@ -95,7 +95,7 @@ export default function PracticePage() {
   }, [includePunctuation, includeNumbers, wordMode]);
 
   const initPractice = useCallback(() => {
-    let initialTime = timerSetting === "custom" ? customTime : parseInt(timerSetting);
+    const initialTime = timerSetting === "custom" ? customTime : parseInt(timerSetting);
     setTimeLeft(initialTime);
     setText(getRandomText());
     setInputState({ typed: "", errors: [] });
