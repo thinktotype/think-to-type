@@ -208,3 +208,31 @@ Final local checks (2026-11-13):
 | `npm run test:worker` | Not run: there is no verified isolated Worker/D1 runtime to target. |
 
 **Staging readiness:** not yet ready for isolated staging validation. Unit/type checks and SQLite migration compatibility pass, but a successful production build and real isolated Cloudflare D1/Worker smoke run are still required. Migration 0003 also requires the documented read-only duplicate-account preflight against the isolated target before application. No production credentials, remote D1, remote migration, or deployment were used.
+
+---
+
+## Error-page and probe-path hardening — follow-up
+
+**Status:** Implemented locally on `main`; no deployment or database access was performed.
+
+- Added branded 404, route error, and root-layout error pages. Runtime error details are not rendered to visitors.
+- Added an Edge middleware path guard for Git/repository metadata, environment and project configuration files, database/backup artifacts, and common admin-panel scanner paths. Blocked requests receive a generic no-store 404; this is probe filtering, not authorization for any future admin feature.
+- Configured Cloudflare Worker-first handling for the blocked path patterns and disabled asset HTML/404 rewrites that could bypass Next routing. Added asset-tree leak checks to preflight and blocked-path checks to the local Worker smoke script.
+- Added focused tests for error-page rendering, sensitive-path matching, and middleware responses.
+
+### Verification record
+
+Final local checks (2026-11-14):
+
+| Check | Result |
+|---|---|
+| `npm test -- --run` | Pass: 15 files, 158 tests |
+| `npm run typecheck` | Pass |
+| `npm run lint -- --quiet` | Pass: no lint errors |
+| `npm run preflight:dev` | Pass: dev config and Worker-first path rules validated; 80 assets scanned with no blocked or sensitive asset paths |
+| OpenNext static-asset config validation | Pass for `wrangler.dev.jsonc` |
+| Tracked sensitive-artifact path scan | Pass; expected D1 migration SQL sources were excluded from database-dump detection |
+| Live Worker HTTP smoke | Not run: no verified isolated Worker/D1 runtime was available; the smoke script contains the new route checks |
+| Production build, deployment, remote D1 access | Not run |
+
+**Staging readiness:** error pages and path filtering passed local code/config checks. A live isolated Worker/D1 smoke and successful production build are still required before staging readiness can be confirmed.

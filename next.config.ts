@@ -7,6 +7,7 @@ if (process.env.OPENNEXT_CLOUDFLARE_DEV === "true") {
 }
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // OpenNext packages the standalone server output into the Worker bundle.
   // On Windows this emits a junction that scripts/prepare-opennext-windows.mjs
   // dereferences before OpenNext copies the tree.

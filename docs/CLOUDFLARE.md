@@ -122,6 +122,14 @@ Default limits are per fixed window and are enforced in D1 after the optional ed
 
 For each staged browser flow, open DevTools Console and Network and check for CSP report-only violations on home, practice, learn/story, games, login, profile, results, leaderboard, Turnstile verification, and OAuth callbacks. Current Next.js pages use inline bootstrap code and React `style` attributes; these will be reported. Review each violation and remove unnecessary inline use or introduce a nonce/hash-compatible per-request rendering path before enforcement. Next nonce CSP requires dynamic rendering, which changes static/CDN behavior; OpenNext Worker response behavior must be revalidated before enabling it. Do not copy `unsafe-inline`/`unsafe-eval` into an enforced policy to silence reports.
 
+### 3.10 Error pages and sensitive-path probes
+
+- Unknown application routes render the branded `src/app/not-found.tsx` page with noindex metadata and an actual 404 status. Unexpected route failures use `error.tsx`; root-layout failures use `global-error.tsx`. These screens do not render error messages, stack traces, secrets, or internal IDs to visitors.
+- The app has no admin panel. Edge middleware returns a minimal, no-store plain-text 404 for Git metadata, environment/configuration files, backup/database extensions, and common admin-panel scanner paths such as `/admin`, `/wp-admin`, and `/phpmyadmin`. Authorization for any future admin feature must be enforced in its server route; this path filter is not an authorization system.
+- Next 16’s `proxy` convention requires Node.js by default. This Cloudflare integration keeps the edge `middleware` convention so the guard runs in the Worker’s edge middleware path supported by the current adapter.
+- The Wrangler asset bindings set `run_worker_first` only for sensitive path patterns, with `html_handling` and `not_found_handling` set to `none`. This routes matching requests through middleware before a matching static asset can be returned. Do not change those asset settings without reviewing middleware bypass behavior.
+- `npm run preflight:dev` also scans `.open-next/assets` and fails if repository metadata, environment files, project configuration, database/backup files, or blocked admin paths would be published. It reports the count, not sensitive file contents or names.
+
 ## 4. Build
 
 OpenNext creates symlinks during bundling. Windows returns `EPERM` unless Developer Mode/symlink privilege is enabled. The repository includes a Windows workaround:
@@ -141,7 +149,7 @@ The build must produce:
 - `.open-next/worker.js`
 - `.open-next/assets/` with a non-trivial file count
 
-The preflight checks both, rejects `.env`/`.git`/database files in the asset tree, validates the D1 binding, rejects placeholder IDs, rejects secret-like `vars`, and verifies Worker secret names with `wrangler secret list`.
+The preflight checks both, rejects repository metadata, env files, project configuration, admin paths, database/backup files in the asset tree, validates the D1 binding, rejects placeholder IDs, rejects secret-like `vars`, and verifies Worker secret names with `wrangler secret list`.
 
 ```bash
 npm run preflight:staging

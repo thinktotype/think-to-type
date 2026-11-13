@@ -77,6 +77,8 @@ npm run deploy:production
 - Turnstile is verified server-side; D1-backed rate limits use only validated `CF-Connecting-IP` and fail closed when D1 is unavailable.
 - Authenticated practice uses a server-issued, expiring, single-use challenge. The server derives score metrics and achievements from the issued prompt and final typed text; browser automation remains possible.
 - Profile history is cursor-paginated; public rankings return only each account’s best verified result and are rate limited.
+- Unknown routes have a branded noindex 404; unexpected rendering failures show a generic retry screen without stack or error-message details. Repository, environment, backup, and common admin-probe paths are rejected with a generic no-store 404.
+- Cloudflare runs the Worker before static asset resolution for sensitive path patterns, and preflight rejects repository metadata, project config, environment, database, backup, and admin-path assets.
 - A restrictive Content-Security-Policy-Report-Only header is active. It does not block resources; review browser console reports before any enforcement change.
 - Security remediation is local-only until isolated Worker validation and staging checks are complete. See `docs/CLOUDFLARE.md` and `docs/MIGRATION-LOG.md`.
 - Report security issues privately to the maintainers; do not open a public issue with exploit details.

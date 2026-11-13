@@ -182,22 +182,35 @@ function checkBuildArtifacts(mainPath) {
   }
   ok(`static assets present (${assets.length} files)`);
 
+  const forbiddenRoots = new Set([
+    "git", ".git", ".hg", ".svn", ".env", "env", ".dev.vars", ".next", ".open-next", ".wrangler",
+    "admin", "administrator", "wp-admin", "wp-login.php", "phpmyadmin", "adminer", "pma",
+    "server-status", "actuator", "debug", "console", "cgi-bin",
+  ]);
+  const forbiddenFiles = new Set([
+    ".gitignore", ".gitattributes", ".npmrc", "package.json", "package-lock.json", "pnpm-lock.yaml",
+    "yarn.lock", "bun.lockb", "tsconfig.json", "next.config.js", "next.config.mjs", "next.config.ts",
+    "open-next.config.js", "open-next.config.ts", "readme.md", "agents.md", "claude.md", "wp-config.php",
+    "xmlrpc.php", "admin.php", "adminer.php", "administrator.php",
+  ]);
+  const forbiddenExtensions = [".db", ".sqlite", ".sqlite3", ".sql", ".pem", ".key", ".p12", ".pfx", ".bak", ".backup", ".orig"];
   const forbidden = assets.filter((file) => {
-    const base = path.basename(file).toLowerCase();
+    const relative = path.relative(assetsDir, file);
+    const segments = relative.split(path.sep).map((segment) => segment.toLowerCase());
+    const base = segments.at(-1) ?? "";
     return (
-      base === ".env" ||
-      base === ".dev.vars" ||
-      base === "dev.db" ||
-      base.endsWith(".db") ||
-      base.endsWith(".sqlite") ||
-      base.endsWith(".sqlite3") ||
-      file.split(path.sep).includes(".git")
+      segments.some((segment) => segment.startsWith(".env") || segment.startsWith(".dev.vars")) ||
+      segments.some((segment) => [".git", ".hg", ".svn"].includes(segment)) ||
+      forbiddenRoots.has(segments[0] ?? "") ||
+      forbiddenFiles.has(base) ||
+      /^wrangler(?:\.[a-z0-9_-]+)?\.jsonc?$/.test(base) ||
+      forbiddenExtensions.some((extension) => base.endsWith(extension))
     );
   });
   if (forbidden.length > 0) {
-    fail(`sensitive files would be published: ${forbidden.map((file) => path.relative(ROOT, file)).join(", ")}`);
+    fail(`${forbidden.length} sensitive or blocked-path asset(s) would be published; inspect the local asset output before publishing`);
   } else {
-    ok("asset directory contains no .env, .git, or database files");
+    ok("asset directory contains no repository metadata, environment files, database backups, admin paths, or project configuration");
   }
 }
 
@@ -222,6 +235,23 @@ function checkD1(config, expectedName) {
   }
   if (!binding.migrations_dir) {
     fail("D1 migrations_dir is missing");
+  }
+}
+
+function checkSensitiveAssetRouting(config) {
+  const assets = config.assets && typeof config.assets === "object" ? config.assets : {};
+  const rules = Array.isArray(assets.run_worker_first) ? assets.run_worker_first : [];
+  const requiredRules = ["/.git*", "/git*", "/.env*", "/admin*", "/wp-admin*", "/phpmyadmin*", "/.wrangler*"];
+  const missing = requiredRules.filter((rule) => !rules.includes(rule));
+  if (missing.length > 0) fail("Worker-first asset routing is missing required sensitive-path rules");
+  if (rules.some((rule) => typeof rule === "string" && rule.startsWith("!"))) {
+    fail("negative Worker-first asset exceptions are not allowed for protected paths");
+  }
+  if (assets.html_handling !== "none" || assets.not_found_handling !== "none") {
+    fail("sensitive-path Worker-first routing requires html_handling and not_found_handling to be none");
+  }
+  if (missing.length === 0 && assets.html_handling === "none" && assets.not_found_handling === "none") {
+    ok("sensitive asset paths run through the Worker before static assets");
   }
 }
 
@@ -352,6 +382,7 @@ function main() {
     if (!String(config.name).includes("local")) fail("dev config name must contain 'local'");
     if (config.vars?.APP_ENV !== "development") fail("dev vars.APP_ENV must be 'development'");
     checkD1(config, "think-to-type-staging-local");
+    checkSensitiveAssetRouting(config);
     checkRateLimits(config, "dev");
     if (!skipBuild) checkBuildArtifacts(config.main);
     else warn("build artifact check skipped");
@@ -363,6 +394,7 @@ function main() {
     if (!String(config.vars?.APP_ORIGIN ?? "").startsWith("https://")) fail("staging vars.APP_ORIGIN must be https");
     if (config.workers_dev !== true) warn("workers_dev is not true; confirm the staging route is intentional");
     checkD1(config, "think-to-type-staging");
+    checkSensitiveAssetRouting(config);
     checkRateLimits(config, "staging");
     checkLocalFixtureFlagsDisabled(config);
     checkVars(config, REQUIRED_VARS);
@@ -380,6 +412,7 @@ function main() {
       fail("set CONFIRM_PRODUCTION=think-to-type-production to authorize a production preflight");
     }
     checkD1(config, "think-to-type-production");
+    checkSensitiveAssetRouting(config);
     checkRateLimits(config, "production");
     checkLocalFixtureFlagsDisabled(config);
     checkVars(config, REQUIRED_VARS);
