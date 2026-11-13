@@ -18,6 +18,13 @@
       "migrations_dir": "prisma/d1-migrations"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "vars": {
     "APP_ENV": "staging",
     "APP_ORIGIN": "https://think-to-type-staging.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",

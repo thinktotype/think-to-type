@@ -77,6 +77,8 @@ export default function PracticePage() {
   const difficulty = wordMode !== "english" ? wordMode : (includePunctuation && includeNumbers) ? "hard" : (includePunctuation || includeNumbers) ? "medium" : "easy";
   
   const [text, setText] = useState<string>("");
+  const [, setChallengeId] = useState<string | null>(null);
+  const [challengeError, setChallengeError] = useState("");
   const [inputState, setInputState] = useState<{ typed: string; errors: number[] }>({ typed: "", errors: [] });
   const [timeLeft, setTimeLeft] = useState<number>(60);
   const [isTyping, setIsTyping] = useState<boolean>(false);
@@ -87,6 +89,13 @@ export default function PracticePage() {
   const [capsLockOn, setCapsLockOn] = useState<boolean>(false);
   
   const missedKeysRef = useRef<Record<string, number>>({});
+  const challengeIdRef = useRef<string | null>(null);
+  const challengeSequenceRef = useRef(0);
+  const challengeStartedRef = useRef(false);
+  const challengeStartPendingRef = useRef(false);
+  const pendingChallengeKeysRef = useRef<string[]>([]);
+  const typingStartedRef = useRef(false);
+  const finishGuardRef = useRef(false);
   
   const typingAreaRef = useRef<HTMLDivElement>(null);
 
@@ -95,9 +104,18 @@ export default function PracticePage() {
   }, [includePunctuation, includeNumbers, wordMode]);
 
   const initPractice = useCallback(() => {
-    const initialTime = timerSetting === "custom" ? customTime : parseInt(timerSetting);
+    const initialTime = Math.max(15, Math.min(120, timerSetting === "custom" ? customTime : parseInt(timerSetting)));
     setTimeLeft(initialTime);
     setText(getRandomText());
+    const sequence = ++challengeSequenceRef.current;
+    challengeIdRef.current = null;
+    setChallengeId(null);
+    setChallengeError("");
+    challengeStartedRef.current = false;
+    challengeStartPendingRef.current = false;
+    pendingChallengeKeysRef.current = [];
+    typingStartedRef.current = false;
+    finishGuardRef.current = false;
     setInputState({ typed: "", errors: [] });
     setIsTyping(false);
     setStartTime(null);
@@ -105,7 +123,29 @@ export default function PracticePage() {
     setAccuracy(100);
     missedKeysRef.current = {};
     if (typingAreaRef.current) typingAreaRef.current.focus();
-  }, [getRandomText, timerSetting, customTime]);
+
+    void fetch("/api/typing/challenges", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mode: wordMode,
+        durationSeconds: initialTime,
+        punctuation: wordMode === "english" && includePunctuation,
+        numbers: wordMode === "english" && includeNumbers,
+      }),
+    }).then(async (response) => {
+      if (!response.ok) return null;
+      return await response.json() as { id?: string; prompt?: string };
+    }).then((issued) => {
+      if (
+        sequence !== challengeSequenceRef.current || typingStartedRef.current ||
+        !issued || typeof issued.id !== "string" || typeof issued.prompt !== "string"
+      ) return;
+      challengeIdRef.current = issued.id;
+      setChallengeId(issued.id);
+      setText(issued.prompt);
+    }).catch(() => undefined);
+  }, [getRandomText, timerSetting, customTime, wordMode, includePunctuation, includeNumbers]);
 
   useEffect(() => {
     initPractice();
@@ -184,6 +224,8 @@ export default function PracticePage() {
   }, []);
 
   const finishPractice = () => {
+    if (finishGuardRef.current) return;
+    finishGuardRef.current = true;
     setIsTyping(false);
     const timeElapsedSec = timerSetting === "custom" ? customTime - timeLeft : parseInt(timerSetting) - timeLeft;
     const timeElapsedMin = Math.max(0.01, timeElapsedSec / 60);
@@ -215,10 +257,36 @@ export default function PracticePage() {
       rawHistory: rawHistoryRef.current,
       errorHistory: errorHistoryRef.current,
       missedKeys: missedKeysRef.current,
+      typedText: inputStateRef.current.typed,
+      challengeId: challengeIdRef.current,
+      idempotencyKey: challengeIdRef.current ? crypto.randomUUID() : null,
       difficulty,
       completedAt: new Date().toISOString(),
     }));
     router.push("/results");
+  };
+
+  const recordCharacter = (character: string) => {
+    const previous = inputStateRef.current;
+    const currentIndex = previous.typed.length;
+    if (currentIndex >= text.length) return;
+    const isError = character !== text[currentIndex];
+    if (isError) {
+      const targetChar = text[currentIndex];
+      missedKeysRef.current[targetChar] = (missedKeysRef.current[targetChar] || 0) + 1;
+    }
+    const next = {
+      typed: previous.typed + character,
+      errors: isError ? [...previous.errors, currentIndex] : previous.errors,
+    };
+    inputStateRef.current = next;
+    setInputState(next);
+    const totalTyped = currentIndex + 1;
+    const correctTyped = totalTyped - next.errors.length;
+    setAccuracy(Math.round((correctTyped / totalTyped) * 100));
+    if (!challengeIdRef.current && currentIndex + 1 >= text.length - 10) {
+      setText((previousText) => previousText + " " + getRandomText());
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -234,45 +302,58 @@ export default function PracticePage() {
     
     if (e.key === "Backspace") {
       if (difficulty === "hard") return; // Hard mode: no backspace
-      setInputState((prev) => ({
-        typed: prev.typed.slice(0, -1),
-        errors: prev.errors.filter(idx => idx < prev.typed.length - 1)
-      }));
+      const previous = inputStateRef.current;
+      const next = {
+        typed: previous.typed.slice(0, -1),
+        errors: previous.errors.filter((idx) => idx < previous.typed.length - 1),
+      };
+      inputStateRef.current = next;
+      setInputState(next);
       return;
     }
 
     if (e.key.length !== 1) return;
 
-    if (!isTyping) {
-      setIsTyping(true);
-      setStartTime(Date.now());
-    }
-
     e.preventDefault();
-    
-    const currentIndex = inputState.typed.length;
-    if (currentIndex >= text.length) return; // Prevent typing beyond length, or append more text
-
-    const isError = e.key !== text[currentIndex];
-    
-    if (isError) {
-      const targetChar = text[currentIndex];
-      missedKeysRef.current[targetChar] = (missedKeysRef.current[targetChar] || 0) + 1;
+    if (challengeIdRef.current && !challengeStartedRef.current) {
+      pendingChallengeKeysRef.current.push(e.key);
+      if (challengeStartPendingRef.current) return;
+      challengeStartPendingRef.current = true;
+      const requestSequence = challengeSequenceRef.current;
+      const currentChallengeId = challengeIdRef.current;
+      void fetch(`/api/typing/challenges/${encodeURIComponent(currentChallengeId)}/start`, { method: "POST" })
+        .then((response) => {
+          if (!response.ok) throw new Error("challenge_start_failed");
+          if (requestSequence !== challengeSequenceRef.current) return;
+          challengeStartedRef.current = true;
+          typingStartedRef.current = true;
+          const localStart = Date.now();
+          startTimeRef.current = localStart;
+          setStartTime(localStart);
+          setIsTyping(true);
+          const queuedKeys = pendingChallengeKeysRef.current.splice(0);
+          for (const queuedKey of queuedKeys) recordCharacter(queuedKey);
+          setChallengeError("");
+        })
+        .catch(() => {
+          if (requestSequence !== challengeSequenceRef.current) return;
+          pendingChallengeKeysRef.current = [];
+          setChallengeError("Could not start the verified practice. Press Escape to reset and try again.");
+        })
+        .finally(() => {
+          if (requestSequence === challengeSequenceRef.current) challengeStartPendingRef.current = false;
+        });
+      return;
     }
 
-    setInputState(prev => ({
-      typed: prev.typed + e.key,
-      errors: isError ? [...prev.errors, currentIndex] : prev.errors
-    }));
-
-    // Accuracy
-    const totalTyped = currentIndex + 1;
-    const correctTyped = totalTyped - (isError ? inputState.errors.length + 1 : inputState.errors.length);
-    setAccuracy(Math.round((correctTyped / totalTyped) * 100));
-
-    if (currentIndex + 1 >= text.length - 10) {
-      setText(prev => prev + " " + getRandomText());
+    if (!isTyping) {
+      typingStartedRef.current = true;
+      setIsTyping(true);
+      const localStart = Date.now();
+      startTimeRef.current = localStart;
+      setStartTime(localStart);
     }
+    recordCharacter(e.key);
   };
 
   return (
@@ -371,7 +452,9 @@ export default function PracticePage() {
           <input 
             type="number" 
             value={customTime}
-            onChange={(e) => setCustomTime(parseInt(e.target.value) || 60)}
+            min={15}
+            max={120}
+            onChange={(e) => setCustomTime(Math.max(15, Math.min(120, parseInt(e.target.value) || 60)))}
             className="bg-background border border-border px-3 py-1.5 outline-none focus:border-primary w-20 text-center rounded-sm"
           />
         )}
@@ -391,6 +474,7 @@ export default function PracticePage() {
           <AlertCircle className="w-4 h-4" /> Caps lock is on
         </div>
       )}
+      {challengeError ? <p role="alert" className="mb-4 font-mono text-xs text-red-400">{challengeError}</p> : null}
 
       {/* Typing Area */}
       <div 

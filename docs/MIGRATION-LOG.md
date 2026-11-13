@@ -111,15 +111,15 @@ The dry-run bundle contains a 7.0 MB `worker.js` plus a 1.99 MB Prisma WASM engi
 - Removed an unnecessary client dependency and a broken install hook.
 - Kept existing baseline headers (`nosniff`, frame denial, referrer policy, permissions policy, HSTS in production); full CSP and CORS enforcement remain P2 work.
 
-### 9. Known limitations / P1 handoff
+### 9. Known limitations at the P0 cutoff
 
-- **Auth.js is still in place.** P0 deliberately avoids a half-migrated auth state. P1 replaces it with Cloudflare-native OAuth, hashed opaque D1 sessions, PKCE/state/nonce, Turnstile, revocation, and logout.
-- **Scores are still client-trusted.** P2 adds server-issued challenges, replay/idempotency protection, plausibility checks, and marks leaderboard entries unverified until then.
-- **No rate limiting yet.** P2 adds edge/account limits and consistent `429`/`Retry-After` behavior.
+- **Auth.js was still in place at this cutoff.** It is replaced by the P1 implementation below.
+- **Scores are still client-trusted.** A later phase should add server-issued challenges, replay/idempotency protection, plausibility checks, and mark leaderboard entries unverified until then.
+- **Typing-score routes do not use the new auth rate limits.** Add challenge and abuse controls to score submission in a later phase.
 - **No CSP yet.** P2 starts in report-only mode, verifies the app, then enforces.
 - **No backups/restore drill yet.** P4 adds D1 export → R2, retention, and a tested restore.
 - **Staging/production are unproven.** No Cloudflare account authentication, real D1 IDs, OAuth apps, Turnstile keys, or Worker secrets were available. The preflight correctly blocks them.
-- **`APP_ORIGIN` conflict for local Worker dev:** `wrangler.dev.jsonc` currently uses `http://localhost:3000` because Auth.js trusts the request host. P1 must resolve this explicitly (derive from the request origin with a strict allowlist, or use separate local origins for `next dev` and `wrangler dev`).
+- **At the P0 cutoff, `APP_ORIGIN` behavior for local Worker dev was unresolved.** P1 uses strict origin resolution and a local-origin allowance for local development.
 - **Lint warnings:** 43 pre-existing warnings remain; the React Compiler rules are downgraded, not fixed. P3 restores them after refactoring the game loops.
 - **Windows packaging** is validated locally but remains secondary to a Linux CI build.
 
@@ -133,4 +133,78 @@ The dry-run bundle contains a 7.0 MB `worker.js` plus a 1.99 MB Prisma WASM engi
 
 ## P1 — Cloudflare-native authentication and Turnstile
 
-**Status:** Not started. Handoff items are listed in section 9 and `docs/CLOUDFLARE.md`.
+**Status:** Implemented and verified locally (2026-11-13). No remote migration, secret configuration, or deployment was performed.
+
+### Implemented
+
+- Replaced Auth.js with Google OIDC and GitHub OAuth authorization-code flows, state/PKCE validation, Google nonce and ID-token checks, verified GitHub email handling, and explicit account-link confirmation.
+- Added D1-backed opaque sessions. Only SHA-256 token hashes are stored; cookies are HttpOnly, SameSite=Lax, Secure on HTTPS, and server-side revocation/expiration/logout are enforced.
+- Added OAuth state, session, and rate-limit tables in `prisma/d1-migrations/0002_cloudflare_auth.sql`. Existing users, provider links, scores, usernames, achievements, and relationships are retained. Legacy provider tokens are nulled and legacy raw sessions are invalidated; users will need to sign in again after migration.
+- Integrated Turnstile validation for account creation and username changes, with server-side hostname/action/freshness checks.
+- Added exact-origin POST validation, Cloudflare edge plus atomic D1 rate limiting, `429`/`Retry-After`, and only use `CF-Connecting-IP` for rate-limit identities.
+- Removed Auth.js routes, provider integration, dependencies, and session UI plumbing after the replacement was ready.
+- Updated local smoke tests and Cloudflare setup documentation. Real OAuth credentials remain operator-configured Wrangler secrets.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npm test -- --run` | Pass: 10 files, 106 tests |
+| `npm run typecheck` | Pass |
+| `npx next build --webpack` | Pass; all routes compiled |
+| OpenNext Windows packaging | Pass; `.open-next/worker.js` generated |
+| Wrangler local Worker smoke | Pass: public SSR, D1/Prisma, OAuth fail-closed paths, sessions, protected profile, CSRF/logout, expiry |
+| Production OAuth provider round trip | Not run; no provider credentials were supplied |
+| Remote D1 migration/deployment | Not run; no remote database or production state was touched |
+
+### Launch steps remaining
+
+1. Configure separate staging Google/GitHub apps and Turnstile keys through Wrangler secrets; register the exact callback URIs documented in `docs/CLOUDFLARE.md`.
+2. Back up staging D1, apply migration 0002 there, and validate both provider logins plus logout and account linking end to end.
+3. Review the remaining score-submission trust issue, CSP, leaderboard query/index work, and backup/restore drill before calling the broader security launch complete.
+
+---
+
+## P1 security remediation — local implementation
+
+**Status:** Implementation changes are present locally; isolated D1/Worker verification and staging validation are still required. No remote D1 migration or deployment has been run.
+
+### Changes in this remediation
+
+- Moved auth initiation's D1/IP quota before Turnstile Siteverify. Only a valid `CF-Connecting-IP` is accepted for rate identities; missing/malformed values and D1 failures fail closed.
+- Logout UI checks the server response, reports retryable failures, and prevents duplicate in-flight requests.
+- Required exact same-origin `Origin` and same-origin Fetch Metadata on authenticated score and username mutations.
+- Required Google `azp` for multiple audiences and validated the audience structure.
+- Added the `Account(userId, provider)` unique index in migration 0003. The migration does not resolve duplicates automatically; operator preflight query and backup requirements are in `docs/CLOUDFLARE.md`.
+- Added migration 0004 for server-issued expiring typing challenges and verified-score fields. D1 conditionally consumes a challenge, inserts the score, and grants achievements in one batch. Exact same-key/result retries are idempotent; altered replays conflict.
+- Kept old scores and achievements. Historical score rows default to unverified, with no guessed metrics; only verified scores appear on public rankings.
+- Added per-user/IP score and challenge limits, profile pagination, a fixed-size/rate-limited public leaderboard, and indexes for history, challenge lookup/expiry, verification, and ranking.
+- Added a restrictive CSP in Report-Only mode. Inline Next.js bootstraps and React style attributes remain report-only violations until a nonce/hash-compatible enforcement design is validated.
+- Expanded local unit and Worker smoke coverage, including actual D1 race/replay paths. Browser-based score verification still cannot prove human input or stop capable real-time automation.
+
+### Migration and data handling
+
+- 0003: adds `UNIQUE(Account.userId, Account.provider)`; must follow a no-duplicate preflight on populated staging/production D1.
+- 0004: adds nullable score measurements plus `verified DEFAULT 0`, unique challenge references, `TypingChallenge`, and indexes. No existing scores, users, or achievements are deleted; no historic measurement backfill is fabricated.
+- Existing D1 user rows and historical scores/achievements are preserved. Real duplicate account data cannot be inspected from this local-only task; migration 0003 must not be applied to staging until the operator preflight returns no rows.
+
+### Verification record
+
+Final local checks (2026-11-13):
+
+| Check | Result |
+|---|---|
+| `npm test -- --run` | Pass: 13 files, 124 tests |
+| `npm run typecheck` | Pass |
+| `npm run lint` | Pass: 0 errors, 40 warnings |
+| `npx prisma validate` / `npx prisma generate` | Pass |
+| Disposable SQLite migration compatibility check | Pass: migrations 0001–0004 applied; historical scores and achievements remained intact; provider uniqueness, challenge consumption, score replay suppression, and indexes behaved as expected. This is not a Cloudflare D1 runtime test. |
+| `git diff --check` | Pass; Git reported only its LF-to-CRLF working-copy notices |
+| `npm run preflight:dev -- --skip-build --skip-secrets` | Pass: local dev config, D1 binding, and edge rate-limit binding validated |
+| `npm run preflight:staging -- --skip-build --skip-secrets` | Blocked: `wrangler.staging.jsonc` is absent. No Cloudflare account or remote service was contacted. |
+| `npm run d1:apply:local` | Blocked: Wrangler failed before reporting/applying migrations because its local network fetch failed. No remote flag was used. |
+| `npx next build --webpack` | Failed before compilation output: Windows `EPERM` while creating `.next/static/chunks/app/api/typing`. |
+| `npm run build:worker` | Failed in Next 16 Turbopack while spawning its CSS/PostCSS worker (`node process exited before we could connect`); OpenNext packaging was not reached. |
+| `npm run test:worker` | Not run: there is no verified isolated Worker/D1 runtime to target. |
+
+**Staging readiness:** not yet ready for isolated staging validation. Unit/type checks and SQLite migration compatibility pass, but a successful production build and real isolated Cloudflare D1/Worker smoke run are still required. Migration 0003 also requires the documented read-only duplicate-account preflight against the isolated target before application. No production credentials, remote D1, remote migration, or deployment were used.

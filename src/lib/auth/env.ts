@@ -1,0 +1,26 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import type { AuthEnv } from "./env-core";
+
+export type { AuthEnv, RateLimitBinding } from "./env-core";
+export {
+  getAppEnv,
+  getTurnstileSecret,
+  getTurnstileSiteKey,
+  requireAuthSecret,
+  requireProviderCredentials,
+} from "./env-core";
+
+/**
+ * Cloudflare bindings/secrets in the Worker; `.env.local` + process.env during
+ * plain `next dev`. Never fall back to an unbound environment in a production
+ * Worker: doing so would silently disable required security configuration.
+ */
+export async function getAuthEnv(): Promise<AuthEnv> {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    return env as unknown as AuthEnv;
+  } catch (error) {
+    if (process.env.NODE_ENV === "production") throw error;
+    return process.env as unknown as AuthEnv;
+  }
+}

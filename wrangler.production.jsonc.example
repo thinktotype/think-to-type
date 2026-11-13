@@ -18,6 +18,13 @@
       "migrations_dir": "prisma/d1-migrations"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "vars": {
     "APP_ENV": "production",
     "APP_ORIGIN": "https://REPLACE_WITH_PRODUCTION_DOMAIN",

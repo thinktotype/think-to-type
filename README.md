@@ -29,7 +29,7 @@ npm run dev                      # Next.js dev server (Node + local SQLite)
 For the Wrangler/Workerd runtime with a local D1 binding:
 
 ```bash
-npm run d1:apply:local
+npm run d1:apply:local -- --persist-to ./.wrangler/codex-local-d1
 npm run dev:cloudflare           # Next dev with Wrangler platform proxy
 # or build and preview the packaged Worker (Linux/WSL recommended)
 npm run build:worker
@@ -72,9 +72,13 @@ npm run deploy:production
 
 ## Security
 
-- Sessions are server-issued; secrets never reach the browser bundle.
-- All mutations are authorized server-side and scoped to the authenticated user.
-- Turnstile, rate limiting, server-validated score challenges, CSP, and D1 indexing are implemented in the hardening phases (see `docs/MIGRATION-LOG.md`).
+- Google and GitHub OAuth use server-side validation, PKCE/state/nonce checks, and D1-backed hashed opaque sessions; secrets never reach the browser bundle.
+- Protected mutations are authorized server-side and scoped to the authenticated user.
+- Turnstile is verified server-side; D1-backed rate limits use only validated `CF-Connecting-IP` and fail closed when D1 is unavailable.
+- Authenticated practice uses a server-issued, expiring, single-use challenge. The server derives score metrics and achievements from the issued prompt and final typed text; browser automation remains possible.
+- Profile history is cursor-paginated; public rankings return only each account’s best verified result and are rate limited.
+- A restrictive Content-Security-Policy-Report-Only header is active. It does not block resources; review browser console reports before any enforcement change.
+- Security remediation is local-only until isolated Worker validation and staging checks are complete. See `docs/CLOUDFLARE.md` and `docs/MIGRATION-LOG.md`.
 - Report security issues privately to the maintainers; do not open a public issue with exploit details.
 
 ## Cost

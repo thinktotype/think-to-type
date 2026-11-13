@@ -225,6 +225,36 @@ function checkD1(config, expectedName) {
   }
 }
 
+function checkRateLimits(config, envName) {
+  const bindings = Array.isArray(config.ratelimits) ? config.ratelimits : [];
+  const binding = bindings.find((entry) => entry.name === "AUTH_RATE_LIMITER");
+  if (!binding) {
+    fail("no rate limit binding named AUTH_RATE_LIMITER");
+    return;
+  }
+  if (
+    typeof binding.namespace_id !== "string" ||
+    !/^[A-Za-z0-9_-]{1,32}$/.test(binding.namespace_id)
+  ) {
+    fail("AUTH_RATE_LIMITER.namespace_id must be a 1-32 character string");
+  } else if (envName !== "dev" && PLACEHOLDER.test(binding.namespace_id)) {
+    fail("AUTH_RATE_LIMITER.namespace_id still contains a placeholder");
+  }
+  if (!binding.simple || typeof binding.simple !== "object") {
+    fail("AUTH_RATE_LIMITER.simple configuration is missing");
+    return;
+  }
+  if (!Number.isInteger(binding.simple.limit) || binding.simple.limit < 1 || binding.simple.limit > 10_000) {
+    fail("AUTH_RATE_LIMITER.simple.limit must be an integer between 1 and 10000");
+  }
+  if (![10, 60].includes(binding.simple.period)) {
+    fail("AUTH_RATE_LIMITER.simple.period must be 10 or 60 seconds");
+  }
+  ok(
+    `rate limit binding AUTH_RATE_LIMITER (${binding.simple.limit}/${binding.simple.period}s)`,
+  );
+}
+
 function checkVars(config, required) {
   const vars = config.vars && typeof config.vars === "object" ? config.vars : {};
   const secretLike = Object.entries(vars).filter(([key, value]) => {
@@ -292,6 +322,13 @@ function checkSecrets(configPath) {
   }
 }
 
+function checkLocalFixtureFlagsDisabled(config) {
+  for (const key of ["STAGING_AUTH_FIXTURE_ENABLED", "STAGING_D1_PROBE_ENABLED"]) {
+    if (config.vars?.[key] === "true") fail(`${key} must not be enabled outside the local development Worker`);
+  }
+  ok("local authentication fixture and D1 probe are not enabled");
+}
+
 function main() {
   if (!env || !(env in CONFIGS)) {
     console.error("Usage: node scripts/preflight.mjs --env dev|staging|production [--skip-build] [--skip-secrets] [--first-deploy]");
@@ -315,6 +352,7 @@ function main() {
     if (!String(config.name).includes("local")) fail("dev config name must contain 'local'");
     if (config.vars?.APP_ENV !== "development") fail("dev vars.APP_ENV must be 'development'");
     checkD1(config, "think-to-type-staging-local");
+    checkRateLimits(config, "dev");
     if (!skipBuild) checkBuildArtifacts(config.main);
     else warn("build artifact check skipped");
   }
@@ -325,6 +363,8 @@ function main() {
     if (!String(config.vars?.APP_ORIGIN ?? "").startsWith("https://")) fail("staging vars.APP_ORIGIN must be https");
     if (config.workers_dev !== true) warn("workers_dev is not true; confirm the staging route is intentional");
     checkD1(config, "think-to-type-staging");
+    checkRateLimits(config, "staging");
+    checkLocalFixtureFlagsDisabled(config);
     checkVars(config, REQUIRED_VARS);
     if (!skipBuild) checkBuildArtifacts(config.main);
     else warn("build artifact check skipped");
@@ -340,6 +380,8 @@ function main() {
       fail("set CONFIRM_PRODUCTION=think-to-type-production to authorize a production preflight");
     }
     checkD1(config, "think-to-type-production");
+    checkRateLimits(config, "production");
+    checkLocalFixtureFlagsDisabled(config);
     checkVars(config, REQUIRED_VARS);
     if (!skipBuild) checkBuildArtifacts(config.main);
     else warn("build artifact check skipped");

@@ -1,8 +1,21 @@
 # Copy to .dev.vars for local Wrangler development.
 # Never commit .dev.vars. Never place these values in NEXT_PUBLIC_* variables.
+#
+# Cloudflare Turnstile publishes non-secret test keys that always pass:
+#   site key:   1x00000000000000000000AA
+#   secret key: 1x0000000000000000000000000000000AA
+# If TURNSTILE_SECRET_KEY is empty in development, sign-in start skips the
+# challenge. Staging and production preflight require the real secret.
 AUTH_SECRET=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 TURNSTILE_SECRET_KEY=
+
+# Optional D1-backed per-action limits (defaults are documented in docs/CLOUDFLARE.md).
+# AUTH_INIT_LIMIT=10
+# AUTH_SCORE_LIMIT=12
+# AUTH_CHALLENGE_LIMIT=12
+# AUTH_PROFILE_LIMIT=30
+# AUTH_LEADERBOARD_LIMIT=60

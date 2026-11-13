@@ -15,6 +15,15 @@ function getLocalPrisma() {
   return globalForPrisma.localPrisma;
 }
 
+export async function getCloudflareD1(): Promise<D1Database | null> {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    return env.DB ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Return a Prisma client bound to this Worker's D1 instance. Plain `next dev`
  * and `next start` retain the existing SQLite workflow; a Worker without its

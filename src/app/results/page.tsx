@@ -24,6 +24,9 @@ interface TypingResults {
   missedKeys?: Record<string, number>;
   difficulty?: string;
   completedAt?: string;
+  typedText?: string;
+  challengeId?: string | null;
+  idempotencyKey?: string | null;
 }
 
 export default function ResultsPage() {
@@ -46,7 +49,7 @@ export default function ResultsPage() {
   const [copied, setCopied] = useState(false);
   const [levelUp, setLevelUp] = useState(false);
   const [userXP, setUserXP] = useState(0);
-  const [scoreStatus, setScoreStatus] = useState<"pending" | "saved" | "error" | "unauthorized">("pending");
+  const [scoreStatus, setScoreStatus] = useState<"pending" | "saved" | "error" | "unauthorized" | "guest">("pending");
   const [newBadges, setNewBadges] = useState<string[]>([]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -70,20 +73,43 @@ export default function ResultsPage() {
             : (parsed.wpmHistory || []).map(() => 0)
         }));
 
-        // Attempt to save score to the DB
+        if (
+          typeof parsed.challengeId !== "string" ||
+          typeof parsed.typedText !== "string" ||
+          typeof parsed.idempotencyKey !== "string"
+        ) {
+          setScoreStatus("guest");
+          return;
+        }
+
+        // Only the server-issued challenge and final typed text are submitted.
+        // Metrics shown by the browser are never accepted as authoritative.
         fetch("/api/scores", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            wpm: parsed.wpm,
-            accuracy: parsed.accuracy,
-            gameMode: parsed.difficulty || "practice",
-            missedKeys: parsed.missedKeys || null
+            challengeId: parsed.challengeId,
+            typedText: parsed.typedText,
+            idempotencyKey: parsed.idempotencyKey,
           }),
         }).then(async (res) => {
           if (res.ok) {
+            const data = await res.json() as {
+              score?: { wpm: number; accuracy: number; correctChars: number; incorrectChars: number; missedChars: number; durationMs: number };
+              newAchievements?: string[];
+            };
+            if (data.score) {
+              setResults((previous) => ({
+                ...previous,
+                wpm: data.score!.wpm,
+                accuracy: data.score!.accuracy,
+                charsTyped: data.score!.correctChars + data.score!.incorrectChars,
+                correctChars: data.score!.correctChars,
+                incorrectChars: data.score!.incorrectChars,
+                timeTaken: Math.round(data.score!.durationMs / 1_000),
+              }));
+            }
             setScoreStatus("saved");
-            const data = await res.json();
             if (data.newAchievements && data.newAchievements.length > 0) {
               setNewBadges(data.newAchievements);
               sound.playLevelUp(); // you can play a fanfare here
@@ -96,7 +122,7 @@ export default function ResultsPage() {
         });
 
       } catch (e) {
-        console.error("Failed to parse typingResults", e);
+        console.error("Failed to load typing results:", e instanceof Error ? e.name : "unknown");
       }
     }
 
@@ -299,6 +325,16 @@ export default function ResultsPage() {
             {scoreStatus === "unauthorized" && (
               <span className="font-mono text-[10px] text-amber-500 uppercase tracking-widest">
                 Log in and set a Username to save scores.
+              </span>
+            )}
+            {scoreStatus === "guest" && (
+              <span className="font-mono text-[10px] text-muted uppercase tracking-widest">
+                Guest practice is not saved to the leaderboard.
+              </span>
+            )}
+            {scoreStatus === "error" && (
+              <span role="alert" className="font-mono text-[10px] text-red-400 uppercase tracking-widest">
+                Score could not be saved. Reload this page to retry safely.
               </span>
             )}
           </div>

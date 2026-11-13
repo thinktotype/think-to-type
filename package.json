@@ -20,26 +20,27 @@
     "d1:apply:local": "wrangler d1 migrations apply think-to-type-staging-local --local --config wrangler.dev.jsonc",
     "d1:apply:staging": "wrangler d1 migrations apply think-to-type-staging --remote --config wrangler.staging.jsonc",
     "d1:apply:production": "wrangler d1 migrations apply think-to-type-production --remote --config wrangler.production.jsonc",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "test:worker": "node scripts/smoke-worker.mjs",
     "test:local": "node scripts/smoke-local.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@auth/prisma-adapter": "^2.11.3",
     "@opennextjs/cloudflare": "^1.20.17",
     "@prisma/adapter-d1": "^5.22.0",
     "@prisma/client": "^5.22.0",
     "framer-motion": "^13.2.0",
+    "jose": "^6.2.17",
     "lucide-react": "^1.41.0",
     "next": "^16.4.6",
-    "next-auth": "^5.0.0-beta.32",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24.19.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
@@ -47,6 +48,7 @@
     "prisma": "^5.22.0",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vitest": "^5.1.0",
     "wrangler": "^4.161.0"
   }
 }
