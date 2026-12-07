@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
 import { cookieName, SESSION_COOKIE_BASE } from "./cookies";
-import { getAuthEnv, isNetlifyRuntime } from "./env";
+import { getAuthEnv, isPreviewSandboxRuntime } from "./env";
 import { isSecureOrigin } from "./redirects";
 import { readSession } from "./session";
 import type { AuthUser } from "@/types/auth";
@@ -31,7 +31,7 @@ export async function getServerAuth(): Promise<ServerAuth> {
     const session = await readSession(prisma, token, { rotate: false });
     return { user: session?.user ?? null, secure };
   } catch (error) {
-    if (isNetlifyRuntime()) return { user: null, secure };
+    if (isPreviewSandboxRuntime()) return { user: null, secure };
     throw error;
   }
 }

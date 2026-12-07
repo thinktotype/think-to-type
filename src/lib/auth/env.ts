@@ -19,18 +19,31 @@ export function isNetlifyRuntime(): boolean {
   );
 }
 
+export function isVercelRuntime(): boolean {
+  return (
+    process.env.VERCEL === "1" &&
+    (process.env.VERCEL_ENV === "preview" ||
+      process.env.VERCEL_ENV === "production" ||
+      process.env.VERCEL_ENV === "development")
+  );
+}
+
+export function isPreviewSandboxRuntime(): boolean {
+  return isNetlifyRuntime() || isVercelRuntime();
+}
+
 /**
  * Cloudflare bindings/secrets in the Worker; `.env.local` + process.env during
- * plain `next dev` or Netlify UI preview deployments. Never fall back to an
- * unbound environment in a production Worker: doing so would silently disable
- * required security configuration.
+ * plain `next dev`, Netlify previews, or Vercel redirector builds. Never fall
+ * back to an unbound environment in a production Worker: doing so would
+ * silently disable required security configuration.
  */
 export async function getAuthEnv(): Promise<AuthEnv> {
   try {
     const { env } = await getCloudflareContext({ async: true });
     return env as unknown as AuthEnv;
   } catch (error) {
-    if (process.env.NODE_ENV !== "production" || isNetlifyRuntime()) {
+    if (process.env.NODE_ENV !== "production" || isPreviewSandboxRuntime()) {
       return process.env as unknown as AuthEnv;
     }
     throw error;

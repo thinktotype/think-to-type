@@ -1,4 +1,4 @@
-import { getAuthEnv, isNetlifyRuntime } from "@/lib/auth/env";
+import { getAuthEnv, isPreviewSandboxRuntime } from "@/lib/auth/env";
 import { linkErrorMessage } from "@/lib/auth/errors";
 import { getServerAuth } from "@/lib/auth/server-session";
 import { getPrisma } from "@/lib/prisma";
@@ -13,7 +13,7 @@ export default async function ProfilePage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const previewMode = isNetlifyRuntime();
+  const previewMode = isPreviewSandboxRuntime();
   const { user } = await getServerAuth();
 
   let linkedProviders: string[] = [];

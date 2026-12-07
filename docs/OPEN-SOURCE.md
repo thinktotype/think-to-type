@@ -46,3 +46,12 @@ Required Environment variables/secrets (only needed once Cloudflare deploy autom
    - Every Pull Request gets a live `deploy-preview-<id>--<site>.netlify.app` preview URL.
    - All typing practice, velocity graphs, lessons, stories, and arcade games run fully in the browser.
    - `/login`, `/profile`, and `/leaderboard` detect Netlify's runtime safely (`NETLIFY=true` and `CONTEXT` in `deploy-preview`/`branch-deploy`/`production`) and display a clean read-only sandbox notice instead of throwing server errors.
+
+---
+
+## 3. Vercel Redirector Integration (Optional Companion Mirror)
+
+If you also link **`thinktotype/think-to-type`** to a **Vercel** project:
+1. `vercel.json` builds cleanly with `npx prisma generate && npm run build`.
+2. Any traffic arriving on the Vercel runtime (`VERCEL=1`) is gated in `src/app/layout.tsx` to render `src/components/VercelRedirect.tsx`, which redirects visitors using `window.location.replace(...)` after 2 seconds while preserving the requested path and query string.
+3. To activate the redirect destination, set **`NEXT_PUBLIC_LIVE_SITE_URL`** in **Vercel -> Project Settings -> Environment Variables** (e.g. `https://your-live-domain.com`) or update `DEFAULT_LIVE_SITE_URL` in `src/lib/redirect-config.ts`.
