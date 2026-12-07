@@ -3,47 +3,25 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, RotateCcw } from "lucide-react";
+import {
+  TYPING_CONTENT_MODES,
+  WORD_SETS_BY_MODE,
+  type TypingContentMode,
+} from "@/content/word-sets";
 
-const commonWords = [
-  "the", "be", "to", "of", "and", "a", "in", "that", "have", "i", "it", "for", "not", "on", "with", "he", "as", "you", "do", "at", 
-  "this", "but", "his", "by", "from", "they", "we", "say", "her", "she", "or", "an", "will", "my", "one", "all", "would", "there", 
-  "their", "what", "so", "up", "out", "if", "about", "who", "get", "which", "go", "me", "when", "make", "can", "like", "time", "no", 
-  "just", "him", "know", "take", "people", "into", "year", "your", "good", "some", "could", "them", "see", "other", "than", "then", 
-  "now", "look", "only", "come", "its", "over", "think", "also", "back", "after", "use", "two", "how", "our", "work", "first", "well", 
-  "way", "even", "new", "want", "because", "any", "these", "give", "day", "most", "us", "are", "is", "was", "right", "lead", "under", 
-  "thing", "never", "seem", "run", "person", "school", "great", "ask", "late", "keep", "interest", "small", "much", "where", "through"
-];
-
-const jsSnippets = [
-  "const", "let", "function", "=>", "return", "if", "else", "for", "while", "console.log();", "document.getElementById()", 
-  "addEventListener()", "setTimeout()", "Promise", "async", "await", "import", "export", "class", "constructor", "this", 
-  "Array.isArray()", "Object.keys()", "JSON.stringify()", "JSON.parse()", "map()", "filter()", "reduce()", "{}", "[]", "==="
-];
-
-const pythonSnippets = [
-  "def", "class", "import", "from", "return", "if", "elif", "else", "for", "while", "print()", "len()", "range()", "str()", 
-  "int()", "float()", "list()", "dict()", "set()", "tuple()", "open()", "with", "as", "try:", "except:", "finally:", 
-  "True", "False", "None", "self", "lambda", "yield", "pass", "break", "continue"
-];
-
-const htmlSnippets = [
-  "<div>", "</div>", "<span>", "</span>", "<a>", "</a>", "<p>", "</p>", "<h1>", "</h1>", "<img>", "<input>", "<button>", 
-  "</button>", "<ul>", "</ul>", "<li>", "</li>", "<form>", "</form>", "<table>", "</table>", "<tr>", "</tr>", "<td>", 
-  "</td>", "class=\"\"", "id=\"\"", "href=\"\"", "src=\"\"", "alt=\"\"", "style=\"\""
-];
-
-const generatePracticeText = (wordCount: number, includePunctuation: boolean, includeNumbers: boolean, mode: string) => {
+const generatePracticeText = (
+  wordCount: number,
+  includePunctuation: boolean,
+  includeNumbers: boolean,
+  mode: TypingContentMode,
+) => {
   const result: string[] = [];
   const puncMarks = [",", ".", "?", "!", ";", ":", '"', "'"];
-  
-  let sourceArray = commonWords;
-  if (mode === "javascript") sourceArray = jsSnippets;
-  if (mode === "python") sourceArray = pythonSnippets;
-  if (mode === "html") sourceArray = htmlSnippets;
+  const sourceArray = WORD_SETS_BY_MODE[mode];
 
   for (let i = 0; i < wordCount; i++) {
     let word = sourceArray[Math.floor(Math.random() * sourceArray.length)];
-    
+
     if (includeNumbers && Math.random() < 0.15 && mode === "english") {
       word = Math.floor(Math.random() * 1000).toString();
     } else {
@@ -54,9 +32,9 @@ const generatePracticeText = (wordCount: number, includePunctuation: boolean, in
         if (Math.random() < 0.15) {
           const mark = puncMarks[Math.floor(Math.random() * puncMarks.length)];
           if (mark === '"' || mark === "'") {
-             word = `${mark}${word}${mark}`;
+            word = `${mark}${word}${mark}`;
           } else {
-             word = `${word}${mark}`;
+            word = `${word}${mark}`;
           }
         }
       }
@@ -72,7 +50,7 @@ export default function PracticePage() {
   const [customTime, setCustomTime] = useState<number>(60);
   const [includePunctuation, setIncludePunctuation] = useState<boolean>(false);
   const [includeNumbers, setIncludeNumbers] = useState<boolean>(false);
-  const [wordMode, setWordMode] = useState<string>("english");
+  const [wordMode, setWordMode] = useState<TypingContentMode>("english");
   
   const difficulty = wordMode !== "english" ? wordMode : (includePunctuation && includeNumbers) ? "hard" : (includePunctuation || includeNumbers) ? "medium" : "easy";
   
@@ -391,7 +369,7 @@ export default function PracticePage() {
           <div className="flex items-center gap-1.5 px-3 py-1.5 text-primary">
             <span>&lt;/&gt;</span> mode
           </div>
-          {["english", "javascript", "python", "html"].map((mode) => (
+          {TYPING_CONTENT_MODES.map((mode) => (
             <button
               key={mode}
               onClick={() => setWordMode(mode)}

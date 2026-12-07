@@ -13,10 +13,12 @@ export function LoginForm({
   siteKey,
   redirectTo,
   error,
+  previewMode = false,
 }: {
   siteKey: string;
   redirectTo: string;
   error: string;
+  previewMode?: boolean;
 }) {
   const [token, setToken] = useState<string | null>(null);
   const [pendingProvider, setPendingProvider] = useState<string | null>(null);
@@ -40,6 +42,12 @@ export function LoginForm({
           </p>
         </div>
 
+        {previewMode ? (
+          <p role="status" className="mb-4 border border-amber-500/40 bg-amber-500/10 px-4 py-3 font-mono text-xs text-amber-300 leading-relaxed">
+            Preview sandbox mode: sign-in requires the live database and OAuth environment. All typing practice, lessons, and arcade games work without signing in.
+          </p>
+        ) : null}
+
         <form method="post" action="/api/auth/start" className="flex flex-col gap-3">
           <input type="hidden" name="redirect" value={redirectTo} />
           {siteKey ? (
@@ -53,7 +61,7 @@ export function LoginForm({
               type="submit"
               name="provider"
               value={id}
-              disabled={Boolean(siteKey) && !token}
+              disabled={previewMode || (Boolean(siteKey) && !token)}
               onClick={() => setPendingProvider(id)}
               className="flex items-center justify-center gap-3 w-full font-mono text-xs tracking-widest uppercase py-4 border border-border text-foreground hover:bg-background hover:border-primary transition-colors disabled:opacity-50"
             >

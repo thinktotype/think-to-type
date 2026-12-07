@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { Trophy, Medal, Award, User } from "lucide-react";
 import { getPrisma } from "@/lib/prisma";
-import { getAuthEnv } from "@/lib/auth/env";
+import { getAuthEnv, isNetlifyRuntime } from "@/lib/auth/env";
 import { requireAuthSecret } from "@/lib/auth/env-core";
 import { getClientIp } from "@/lib/auth/http";
 import { enforceRateLimitForSubjects } from "@/lib/auth/rate-limit";
@@ -33,7 +33,9 @@ export default async function LeaderboardPage() {
     }
   } catch (error) {
     console.error("Leaderboard request failed:", error instanceof Error ? error.name : "unknown");
-    notice = "Rankings are temporarily unavailable. Please try again shortly.";
+    notice = isNetlifyRuntime()
+      ? "Preview sandbox mode: global rankings are disabled in UI previews."
+      : "Rankings are temporarily unavailable. Please try again shortly.";
   }
 
   return (

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getAuthEnv } from "@/lib/auth/env";
+import { getAuthEnv, isNetlifyRuntime } from "@/lib/auth/env";
 import { loginErrorMessage } from "@/lib/auth/errors";
 import { safeRedirectPath } from "@/lib/auth/redirects";
 import { getServerAuth } from "@/lib/auth/server-session";
@@ -25,6 +25,7 @@ export default async function LoginPage({
       siteKey={env.TURNSTILE_SITE_KEY?.trim() ?? ""}
       redirectTo={redirectTo}
       error={errorCode ? loginErrorMessage(errorCode) : ""}
+      previewMode={isNetlifyRuntime()}
     />
   );
 }

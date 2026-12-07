@@ -1,0 +1,14 @@
+# Replace @thinktotype/maintainers with your @github-username (for a personal
+# account) or create the "maintainers" team inside the thinktotype Organization.
+* @thinktotype/maintainers
+
+# Protected security, auth, database, and deployment boundaries
+/src/lib/auth/       @thinktotype/maintainers
+/src/lib/security/   @thinktotype/maintainers
+/src/middleware.ts   @thinktotype/maintainers
+/src/app/api/        @thinktotype/maintainers
+/prisma/             @thinktotype/maintainers
+/scripts/            @thinktotype/maintainers
+/.github/            @thinktotype/maintainers
+/next.config.ts      @thinktotype/maintainers
+/wrangler.*          @thinktotype/maintainers

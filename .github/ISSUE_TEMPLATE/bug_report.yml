@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a bug in Think to Type
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Affected Page or Route
+      placeholder: "/practice, /learn/home-row-anchors, /games/typing-ninja"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Type '...'
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & OS
+      placeholder: "Chrome 130 on Windows 11"

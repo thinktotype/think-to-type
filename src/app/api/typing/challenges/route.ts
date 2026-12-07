@@ -7,9 +7,10 @@ import { getClientIp, isSameOriginPost } from "@/lib/auth/http";
 import { requireAuthSecret } from "@/lib/auth/env-core";
 import { enforceRateLimitForSubjects } from "@/lib/auth/rate-limit";
 import { randomToken } from "@/lib/auth/crypto";
-import { createTypingPrompt, type TypingContentMode } from "@/lib/typing/content";
+import { createTypingPrompt } from "@/lib/typing/content";
+import { TYPING_CONTENT_MODES, type TypingContentMode } from "@/content/word-sets";
 
-const CONTENT_MODES = new Set<TypingContentMode>(["english", "javascript", "python", "html"]);
+const CONTENT_MODES = new Set<TypingContentMode>(TYPING_CONTENT_MODES);
 
 export async function POST(request: NextRequest) {
   try {

@@ -2,89 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Swords, Gauge, Rocket, Brain, Binary, Star, Play, Search, Filter } from "lucide-react";
+import { Swords, Gauge, Rocket, Brain, Binary, Gamepad2, Star, Play, Search } from "lucide-react";
+import { ARCADE_GAMES, type ArcadeGameInfo } from "@/modules/arcade/registry";
 
-interface GameInfo {
-  slug: string;
-  title: string;
-  icon: typeof Swords;
-  category: "Reflex" | "Speed" | "Action" | "Puzzle" | "Numbers";
-  difficulty: "Easy" | "Medium" | "Hard";
-  stars: number;
-  desc: string;
-  skills: string;
-  badgeColor: string;
+function GameIcon({ name }: { name: ArcadeGameInfo["iconName"] }) {
+  const className = "w-6 h-6 text-primary group-hover:scale-110 transition-transform";
+  switch (name) {
+    case "Swords":
+      return <Swords className={className} />;
+    case "Gauge":
+      return <Gauge className={className} />;
+    case "Rocket":
+      return <Rocket className={className} />;
+    case "Brain":
+      return <Brain className={className} />;
+    case "Binary":
+      return <Binary className={className} />;
+    default:
+      return <Gamepad2 className={className} />;
+  }
 }
-
-const GAMES: GameInfo[] = [
-  {
-    slug: "typing-ninja",
-    title: "Typing Ninja",
-    icon: Swords,
-    category: "Reflex",
-    difficulty: "Hard",
-    stars: 5,
-    desc: "Slice falling words with katana speed before they strike the ground. Chain uninterrupted combos for massive point multipliers.",
-    skills: "Reaction Speed • Combo Multipliers • Reflex",
-    badgeColor: "text-red-400 border-red-500/30 bg-red-500/10",
-  },
-  {
-    slug: "word-race",
-    title: "Word Race",
-    icon: Gauge,
-    category: "Speed",
-    difficulty: "Medium",
-    stars: 5,
-    desc: "Compete in high-velocity 4-lane circuit races against AI drivers (Nova, Cipher, and Apex). First across the finish line takes the gold trophy.",
-    skills: "Sustained WPM • Precision Pacing • Racing Telemetry",
-    badgeColor: "text-blue-400 border-blue-500/30 bg-blue-500/10",
-  },
-  {
-    slug: "asteroid-defense",
-    title: "Asteroid Defense",
-    icon: Rocket,
-    category: "Action",
-    difficulty: "Medium",
-    stars: 5,
-    desc: "Defend your orbital planetary station from incoming meteorites. Swivel your laser turret and disintegrate threats before shield breach.",
-    skills: "Target Acquisition • Laser Cannon • Wave Defense",
-    badgeColor: "text-amber-400 border-amber-500/30 bg-amber-500/10",
-  },
-  {
-    slug: "word-puzzle",
-    title: "Word Puzzle",
-    icon: Brain,
-    category: "Puzzle",
-    difficulty: "Easy",
-    stars: 4,
-    desc: "Decipher scrambled cybernetic anagrams with tactical intelligence hints. Stack streaks before the 60-second timer expires.",
-    skills: "Anagram Solving • Vocabulary • Speed Deciphering",
-    badgeColor: "text-emerald-400 border-emerald-500/30 bg-emerald-500/10",
-  },
-  {
-    slug: "number-game",
-    title: "Number Matrix",
-    icon: Binary,
-    category: "Numbers",
-    difficulty: "Medium",
-    stars: 4,
-    desc: "Descend into the numerical code matrix. Train rapid numpad and top-row number keys against descending digit streams.",
-    skills: "Numpad Velocity • Numerical Accuracy • PIN Entry",
-    badgeColor: "text-cyan-400 border-cyan-500/30 bg-cyan-500/10",
-  },
-];
 
 export default function GamesHubPage() {
   const [activeTab, setActiveTab] = useState<"ALL" | "EASY" | "MEDIUM" | "HARD">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
 
-  const filteredGames = GAMES.filter(g => {
-    // Difficulty filter
+  const filteredGames = ARCADE_GAMES.filter((g) => {
     if (activeTab !== "ALL" && g.difficulty.toUpperCase() !== activeTab) return false;
-    // Category filter
     if (selectedCategory !== "ALL" && g.category.toUpperCase() !== selectedCategory) return false;
-    // Search
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       return (
@@ -128,7 +74,7 @@ export default function GamesHubPage() {
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         {/* Difficulty Tabs */}
         <div className="flex items-center gap-1 bg-background-2 border border-border p-1">
-          {(["ALL", "EASY", "MEDIUM", "HARD"] as const).map(tab => (
+          {(["ALL", "EASY", "MEDIUM", "HARD"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -150,7 +96,7 @@ export default function GamesHubPage() {
             <input
               type="text"
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter games..."
               className="w-full pl-9 pr-4 py-2 bg-background-2 border border-border text-foreground font-mono text-xs placeholder:text-muted/60 focus:outline-none focus:border-primary transition-colors"
             />
@@ -158,7 +104,7 @@ export default function GamesHubPage() {
 
           <select
             value={selectedCategory}
-            onChange={e => setSelectedCategory(e.target.value)}
+            onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Filter games by category"
             className="px-3 py-2 bg-background-2 border border-border text-foreground font-mono text-xs uppercase tracking-wider focus:outline-none focus:border-primary cursor-pointer"
           >
@@ -189,70 +135,67 @@ export default function GamesHubPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredGames.map(game => {
-            const Icon = game.icon;
-            return (
-              <div
-                key={game.slug}
-                className="flex flex-col justify-between p-6 sm:p-8 border border-border bg-background-2 group hover:border-primary transition-all duration-200 relative overflow-hidden"
-              >
-                {/* Neon highlight top bar on hover */}
-                <div className="absolute top-0 left-0 w-full h-0.5 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+          {filteredGames.map((game) => (
+            <div
+              key={game.slug}
+              className="flex flex-col justify-between p-6 sm:p-8 border border-border bg-background-2 group hover:border-primary transition-all duration-200 relative overflow-hidden"
+            >
+              {/* Neon highlight top bar on hover */}
+              <div className="absolute top-0 left-0 w-full h-0.5 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
 
-                <div>
-                  {/* Top Badges */}
-                  <div className="flex items-center justify-between gap-2 mb-6">
-                    <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-border bg-background text-muted">
-                      {game.category}
-                    </span>
-                    <span className={`font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border ${game.badgeColor}`}>
-                      {game.difficulty}
-                    </span>
-                  </div>
-
-                  {/* Icon & Title */}
-                  <div className="w-12 h-12 rounded-none border border-border bg-background flex items-center justify-center mb-5 group-hover:border-primary/60 transition-colors">
-                    <Icon className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-
-                  <h3 className="text-2xl font-medium tracking-tight uppercase mb-3 flex items-center justify-between">
-                    <span>{game.title}</span>
-                  </h3>
-
-                  {/* Star Rating */}
-                  <div className="flex items-center gap-1 mb-4 text-amber-400">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-3.5 h-3.5 ${i < game.stars ? "fill-amber-400" : "text-border/60 fill-none"}`}
-                      />
-                    ))}
-                  </div>
-
-                  <p className="text-muted text-sm leading-relaxed mb-6 line-clamp-3">
-                    {game.desc}
-                  </p>
-
-                  <div className="border-t border-border/60 pt-4 mb-6">
-                    <span className="font-mono text-[10px] uppercase text-muted tracking-widest block mb-1">
-                      Skills Trained
-                    </span>
-                    <span className="font-mono text-xs text-foreground/90">
-                      {game.skills}
-                    </span>
-                  </div>
+              <div>
+                {/* Top Badges */}
+                <div className="flex items-center justify-between gap-2 mb-6">
+                  <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-border bg-background text-muted">
+                    {game.category}
+                  </span>
+                  <span className={`font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border ${game.badgeColor}`}>
+                    {game.difficulty}
+                  </span>
                 </div>
 
-                {/* Action Button */}
-                <Link
-                  href={`/games/${game.slug}`}
-                  className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 border border-border bg-background text-foreground hover:bg-primary hover:text-background hover:border-primary transition-all duration-150 font-bold group-hover:shadow-[0_0_15px_rgba(216,255,62,0.2)]"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" /> Play Now
-                </Link>
+                {/* Icon & Title */}
+                <div className="w-12 h-12 rounded-none border border-border bg-background flex items-center justify-center mb-5 group-hover:border-primary/60 transition-colors">
+                  <GameIcon name={game.iconName} />
+                </div>
+
+                <h3 className="text-2xl font-medium tracking-tight uppercase mb-3 flex items-center justify-between">
+                  <span>{game.title}</span>
+                </h3>
+
+                {/* Star Rating */}
+                <div className="flex items-center gap-1 mb-4 text-amber-400">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-3.5 h-3.5 ${i < game.stars ? "fill-amber-400" : "text-border/60 fill-none"}`}
+                    />
+                  ))}
+                </div>
+
+                <p className="text-muted text-sm leading-relaxed mb-6 line-clamp-3">
+                  {game.desc}
+                </p>
+
+                <div className="border-t border-border/60 pt-4 mb-6">
+                  <span className="font-mono text-[10px] uppercase text-muted tracking-widest block mb-1">
+                    Skills Trained
+                  </span>
+                  <span className="font-mono text-xs text-foreground/90">
+                    {game.skills}
+                  </span>
+                </div>
               </div>
-            );
-          })}
+
+              {/* Action Button */}
+              <Link
+                href={`/games/${game.slug}`}
+                className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 border border-border bg-background text-foreground hover:bg-primary hover:text-background hover:border-primary transition-all duration-150 font-bold group-hover:shadow-[0_0_15px_rgba(216,255,62,0.2)]"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" /> Play Now
+              </Link>
+            </div>
+          ))}
         </div>
       )}
 

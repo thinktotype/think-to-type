@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose a new feature, typing drill, story, or mini-game
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - Stories, Lessons & Word Packs (src/content/)
+        - Arcade Mini-Games (src/modules/arcade/)
+        - Practice Engine, Telemetry & Results UI
+        - Profile, Auth & Leaderboard
+        - Performance, Accessibility & CI/CD
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Feature Proposal
+      description: Describe the feature and how it improves the typing experience.
+    validations:
+      required: true

@@ -1,28 +1,6 @@
-const WORDS = [
-  "the", "be", "to", "of", "and", "a", "in", "that", "have", "it", "for", "not", "on", "with", "you",
-  "this", "but", "from", "they", "we", "say", "her", "or", "an", "will", "one", "all", "there", "what",
-  "so", "up", "out", "if", "about", "who", "get", "which", "go", "when", "make", "can", "like", "time",
-  "know", "take", "people", "into", "your", "good", "some", "could", "them", "see", "other", "than", "then",
-  "now", "look", "only", "come", "over", "think", "also", "back", "after", "use", "how", "work", "first",
-  "well", "way", "even", "new", "want", "because", "these", "give", "day", "most", "right", "under", "never",
-];
-const JAVASCRIPT = [
-  "const", "let", "function", "=>", "return", "if", "else", "for", "while", "console.log();", "addEventListener()",
-  "setTimeout()", "Promise", "async", "await", "import", "export", "class", "constructor", "this", "Array.isArray()",
-  "Object.keys()", "JSON.stringify()", "JSON.parse()", "map()", "filter()", "reduce()", "{}", "[]", "===",
-];
-const PYTHON = [
-  "def", "class", "import", "from", "return", "if", "elif", "else", "for", "while", "print()", "len()", "range()",
-  "str()", "int()", "float()", "list()", "dict()", "set()", "tuple()", "open()", "with", "as", "try:", "except:",
-  "finally:", "True", "False", "None", "self", "lambda", "yield", "pass", "break", "continue",
-];
-const HTML = [
-  "<div>", "</div>", "<span>", "</span>", "<a>", "</a>", "<p>", "</p>", "<h1>", "</h1>", "<img>", "<input>",
-  "<button>", "</button>", "<ul>", "</ul>", "<li>", "</li>", "<form>", "</form>", "<table>", "</table>", "<tr>",
-  "</tr>", "<td>", "</td>", 'class=""', 'id=""', 'href=""', 'src=""', 'alt=""', 'style=""',
-];
+import { WORD_SETS_BY_MODE, type TypingContentMode } from "@/content/word-sets";
 
-export type TypingContentMode = "english" | "javascript" | "python" | "html";
+export type { TypingContentMode } from "@/content/word-sets";
 
 function randomIndex(max: number): number {
   const sample = new Uint32Array(1);
@@ -36,7 +14,7 @@ export function createTypingPrompt(input: {
   punctuation?: boolean;
   numbers?: boolean;
 }): string {
-  const source = input.mode === "javascript" ? JAVASCRIPT : input.mode === "python" ? PYTHON : input.mode === "html" ? HTML : WORDS;
+  const source = WORD_SETS_BY_MODE[input.mode];
   const targetLength = Math.min(3_200, input.durationSeconds * 25 + 100);
   const words: string[] = [];
   let length = 0;

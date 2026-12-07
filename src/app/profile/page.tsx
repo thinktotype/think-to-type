@@ -1,4 +1,4 @@
-import { getAuthEnv } from "@/lib/auth/env";
+import { getAuthEnv, isNetlifyRuntime } from "@/lib/auth/env";
 import { linkErrorMessage } from "@/lib/auth/errors";
 import { getServerAuth } from "@/lib/auth/server-session";
 import { getPrisma } from "@/lib/prisma";
@@ -13,28 +13,38 @@ export default async function ProfilePage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
+  const previewMode = isNetlifyRuntime();
   const { user } = await getServerAuth();
 
   let linkedProviders: string[] = [];
   if (user) {
-    const prisma = await getPrisma();
-    const accounts = await prisma.account.findMany({
-      where: { userId: user.id },
-      select: { provider: true },
-    });
-    linkedProviders = [...new Set(accounts.map((account) => account.provider))];
+    try {
+      const prisma = await getPrisma();
+      const accounts = await prisma.account.findMany({
+        where: { userId: user.id },
+        select: { provider: true },
+      });
+      linkedProviders = [...new Set(accounts.map((account) => account.provider))];
+    } catch (error) {
+      if (!previewMode) throw error;
+    }
   }
 
   const env = await getAuthEnv();
   const linked = parseAuthProvider(params.linked);
   const errorCode = typeof params.error === "string" ? params.error : undefined;
+  const notice = linked
+    ? `${linked === "google" ? "Google" : "GitHub"} linked successfully.`
+    : previewMode
+      ? "Preview sandbox mode: sign-in and persistent profile history are disabled in UI previews."
+      : "";
 
   return (
     <ProfileClient
       user={user}
       linkedProviders={linkedProviders}
       siteKey={env.TURNSTILE_SITE_KEY?.trim() ?? ""}
-      notice={linked ? `${linked === "google" ? "Google" : "GitHub"} linked successfully.` : ""}
+      notice={notice}
       linkError={errorCode ? linkErrorMessage(errorCode) : ""}
     />
   );

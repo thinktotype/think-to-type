@@ -1,0 +1,44 @@
+# Contributing to Think to Type
+
+Welcome! **Think to Type** is an open-source tactical touch-typing platform featuring guided lessons, interactive stories, retro arcade mini-games, and real-time WPM velocity telemetry.
+
+Everything lives in this single repository, organized into clean modules so writers, game developers, and core engineers can contribute smoothly:
+
+| Directory | Purpose | Notes |
+|---|---|---|
+| `src/content/` | Stories (`stories.ts`), finger drills (`lessons.ts`), and practice word/code sets (`word-sets.ts`) | Validated by `tests/content.test.ts` |
+| `src/modules/arcade/` | Playable typing mini-games (`games/*.tsx`), registry (`registry.ts`), and runner | Validated by `tests/arcade.test.ts` |
+| `src/app/` & `src/components/` | Next.js App Router pages, Practice engine, Results velocity chart, Profile & Leaderboard UI | Tested locally & on Netlify Deploy Previews |
+| `src/lib/` & `src/app/api/` | Auth, sessions, rate limiting, scoring verification, and APIs | Protected by `.github/CODEOWNERS` |
+
+## Local Development
+
+```bash
+npm install
+npx prisma generate
+cp .dev.vars.example .dev.vars   # PowerShell: Copy-Item .dev.vars.example .dev.vars
+npm run dev
+```
+
+Visit `http://localhost:3000`. All typing practice, curriculum lessons, stories, and arcade mini-games work locally without OAuth keys.
+
+## Live Netlify Deploy Previews on Pull Requests
+
+When you open a Pull Request against `staging` or `main`, **Netlify** automatically builds a unique Deploy Preview URL (`deploy-preview-<id>--<site>.netlify.app`) for your branch so you and maintainers can test UI, story, and mini-game changes live in the browser. (In preview mode without a live database, login and persistent score history safely stay in read-only sandbox mode.)
+
+## Verification Checklist Before Opening a PR
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+```
+
+- Never commit secrets (`.env*`, `.dev.vars`, `wrangler.staging.jsonc`, `wrangler.production.jsonc`, or `*.db` files).
+- Do not weaken server-side validation, rate limiting, origin checks, or CSP rules.
+
+## Branching Workflow
+
+- **`main`**: Protected production branch (PR + passing CI + maintainer approval required; production deploys require manual approval).
+- **`staging`**: Integration branch for testing combined features before merging to `main`.
+- **Feature branches**: `feat/<topic>`, `fix/<topic>`, `story/<slug>`, `game/<slug>`.

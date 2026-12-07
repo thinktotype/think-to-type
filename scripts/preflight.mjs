@@ -287,6 +287,11 @@ function checkRateLimits(config, envName) {
 
 function checkVars(config, required) {
   const vars = config.vars && typeof config.vars === "object" ? config.vars : {};
+  for (const forbiddenVar of ["NETLIFY", "CONTEXT", "VERCEL", "VERCEL_ENV"]) {
+    if (forbiddenVar in vars) {
+      fail(`vars.${forbiddenVar} must not be set in Cloudflare Worker configs`);
+    }
+  }
   const secretLike = Object.entries(vars).filter(([key, value]) => {
     if (!/SECRET|PASSWORD|PRIVATE|CLIENT_SECRET|API_KEY|TOKEN/i.test(key)) return false;
     if (key === "TURNSTILE_SITE_KEY") return false;
