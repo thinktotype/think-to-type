@@ -1,88 +1,61 @@
 # Think to Type
 
-A typing practice application built with Next.js 16 and deployed **entirely on Cloudflare**.
+An open-source tactical touch-typing platform featuring structured finger-placement lessons, interactive stories, retro typing arcade mini-games, and real-time WPM velocity telemetry.
 
-## Architecture
+## Features
 
-| Layer | Service |
-|---|---|
-| SSR, route handlers, APIs | Cloudflare Workers via `@opennextjs/cloudflare` |
-| Static assets / CDN | Cloudflare Workers Static Assets (Cloudflare edge) |
-| Relational database | Cloudflare D1 (SQLite) |
-| ORM | Prisma 5 + `@prisma/adapter-d1` |
-| Cache / temporary data | Cloudflare KV (when a binding is configured) |
-| Backups / object storage | Cloudflare R2 (Phase 11) |
-| Bot protection | Cloudflare Turnstile |
-| CLI / deployments | Wrangler |
-| DNS, TLS, WAF | Cloudflare |
+- **Typing Practice & Live Telemetry (`/practice`, `/results`)**
+  - Configurable timers (`15s`, `30s`, `60s`, `120s`, or custom), punctuation/number toggles, and programming snippet modes (**English**, **JavaScript**, **Python**, **HTML**).
+  - Second-by-second interactive SVG velocity chart tracking **Net WPM**, **Raw Speed**, **Burst**, and **Errors**.
+- **Guided Typing Academy & Stories (`/learn`)**
+  - Progressive touch-typing curriculum from home-row anchors (`F` & `J`) through upper/bottom rows, number row, N-grams, and developer syntax.
+  - Real-time on-screen mechanical keyboard highlighting target keys, plus interactive story chapters and a visual progress tracker.
+- **Retro Typing Arcade (`/games`)**
+  - Five playable mini-games with synthesized Web Audio FX: **Typing Ninja**, **Word Race**, **Asteroid Defense**, **Word Puzzle**, and **Number Matrix**.
+- **Operative Profile & Leaderboard (`/profile`, `/leaderboard`)**
+  - OAuth login (Google & GitHub), claimable public usernames, verified leaderboard standings, achievement badges, and a key-error heatmap.
 
-There is **no Firebase, Supabase, Vercel, Google Cloud Run, or external hosting/database fallback** in this repository. The obsolete `legacy/` Firebase static site was archived outside the project on 2026-11-13; it is recoverable from Git history and the archive path documented in the migration log.
+## Tech Stack
 
-## Local development
+- **Framework:** Next.js 16 (App Router) & React 19
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4, Framer Motion, Lucide Icons
+- **Database / ORM:** Prisma (SQLite for local development)
+- **Testing & Quality:** Vitest, ESLint, TypeScript (`tsc --noEmit`)
+
+## Project Structure
+
+```text
+src/
+├── app/              # Next.js App Router pages and API routes
+├── components/       # Shared UI components (Navbar, Footer, etc.)
+├── content/          # Lessons, interactive stories, and word/code snippet packs
+├── lib/              # Auth, session, typing verification, and sound utilities
+└── modules/arcade/   # Playable arcade mini-games and game registry
+tests/                # Unit and security tests
+```
+
+## Local Development
 
 ```bash
 npm install
+npx prisma generate
 cp .dev.vars.example .dev.vars   # PowerShell: Copy-Item .dev.vars.example .dev.vars
-npm run dev                      # Next.js dev server (Node + local SQLite)
+npm run dev
 ```
 
-For the Wrangler/Workerd runtime with a local D1 binding:
+Open `http://localhost:3000` in your browser. All typing practice, lessons, stories, and arcade mini-games work locally without external OAuth credentials.
+
+## Verification
 
 ```bash
-npm run d1:apply:local -- --persist-to ./.wrangler/codex-local-d1
-npm run dev:cloudflare           # Next dev with Wrangler platform proxy
-# or build and preview the packaged Worker (Linux/WSL recommended)
-npm run build:worker
-npm run preview:worker
+npm run typecheck
+npm run lint
+npm test
 ```
 
-## Configuration
+## Contributing & Security
 
-| File | Committed? | Purpose |
-|---|---|---|
-| `wrangler.dev.jsonc` | Yes | Local development, local-only D1 |
-| `wrangler.staging.jsonc` | **No** (gitignored) | Staging Worker + staging D1 |
-| `wrangler.production.jsonc` | **No** (gitignored) | Production Worker + production D1 |
-| `*.jsonc.example` | Yes | Templates with explicit `REPLACE_WITH_*` placeholders |
-| `.dev.vars` | **No** (gitignored) | Local secrets |
-| `.dev.vars.example` | Yes | Names only, no values |
-
-Never put credentials in `vars`, source files, `NEXT_PUBLIC_*` variables, or committed JSONC. Use `wrangler secret put` and `wrangler secret list`.
-
-## Deployment
-
-See [`docs/CLOUDFLARE.md`](docs/CLOUDFLARE.md) for the full pipeline, secret rotation, migrations, rollback, and recovery.
-
-The short version:
-
-```bash
-npm run build:worker:staging
-npm run preflight:staging
-npm run deploy:staging
-```
-
-Production additionally requires explicit confirmation:
-
-```bash
-$env:CONFIRM_PRODUCTION = "think-to-type-production"   # PowerShell
-npm run build:worker:production
-npm run preflight:production
-npm run deploy:production
-```
-
-## Security
-
-- Google and GitHub OAuth use server-side validation, PKCE/state/nonce checks, and D1-backed hashed opaque sessions; secrets never reach the browser bundle.
-- Protected mutations are authorized server-side and scoped to the authenticated user.
-- Turnstile is verified server-side; D1-backed rate limits use only validated `CF-Connecting-IP` and fail closed when D1 is unavailable.
-- Authenticated practice uses a server-issued, expiring, single-use challenge. The server derives score metrics and achievements from the issued prompt and final typed text; browser automation remains possible.
-- Profile history is cursor-paginated; public rankings return only each account’s best verified result and are rate limited.
-- Unknown routes have a branded noindex 404; unexpected rendering failures show a generic retry screen without stack or error-message details. Repository, environment, backup, and common admin-probe paths are rejected with a generic no-store 404.
-- Cloudflare runs the Worker before static asset resolution for sensitive path patterns, and preflight rejects repository metadata, project config, environment, database, backup, and admin-path assets.
-- A restrictive Content-Security-Policy-Report-Only header is active. It does not block resources; review browser console reports before any enforcement change.
-- Security remediation is local-only until isolated Worker validation and staging checks are complete. See `docs/CLOUDFLARE.md` and `docs/MIGRATION-LOG.md`.
-- Report security issues privately to the maintainers; do not open a public issue with exploit details.
-
-## Cost
-
-The baseline target is the Cloudflare Workers Paid plan ($5/month) because the Workers Free CPU limit (10 ms/request) is too tight for SSR + auth + D1. D1 and static-asset requests have generous included allowances. Measured estimates and assumptions live in `docs/CLOUDFLARE.md`.
+- Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines and workflow.
+- To report a security vulnerability privately, see [SECURITY.md](SECURITY.md).
+- Licensed under the [MIT License](LICENSE).
