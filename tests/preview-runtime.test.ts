@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { NextRequest } from "next/server";
 
 vi.mock("@opennextjs/cloudflare", () => ({
   getCloudflareContext: async () => {
@@ -12,7 +13,17 @@ import {
   isPreviewSandboxRuntime,
   isVercelRuntime,
 } from "@/lib/auth/env";
-import { buildRedirectDestination, getLiveSiteOrigin } from "@/lib/redirect-config";
+import { middleware } from "@/middleware";
+import {
+  buildRedirectDestination,
+  DEFAULT_LIVE_SITE_URL,
+  getLiveSiteOrigin,
+  VERCEL_REDIRECT_DELAY_MS,
+} from "@/lib/redirect-config";
+
+function mockRequest(pathname: string, search = "", method = "GET"): NextRequest {
+  return { nextUrl: { pathname, search }, method } as unknown as NextRequest;
+}
 
 describe("runtime environment fallback guard", () => {
   const originalEnv = { ...process.env };
@@ -70,12 +81,24 @@ describe("runtime environment fallback guard", () => {
   });
 });
 
-describe("Vercel live redirector target validation", () => {
+describe("Vercel live redirector target validation and instant edge redirect", () => {
+  const originalEnv = { ...process.env };
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  it("defaults to https://think-to-type.pages.dev with zero delay", () => {
+    expect(DEFAULT_LIVE_SITE_URL).toBe("https://think-to-type.pages.dev");
+    expect(VERCEL_REDIRECT_DELAY_MS).toBe(0);
+    expect(getLiveSiteOrigin()).toBe("https://think-to-type.pages.dev");
+  });
+
   it("accepts explicit https non-placeholder destinations and preserves paths", () => {
-    const origin = getLiveSiteOrigin("https://thinktotype.com/practice");
-    expect(origin).toBe("https://thinktotype.com");
+    const origin = getLiveSiteOrigin("https://think-to-type.pages.dev/practice");
+    expect(origin).toBe("https://think-to-type.pages.dev");
     expect(buildRedirectDestination(origin!, "/learn/home-row-anchors", "?mode=focus")).toBe(
-      "https://thinktotype.com/learn/home-row-anchors?mode=focus",
+      "https://think-to-type.pages.dev/learn/home-row-anchors?mode=focus",
     );
   });
 
@@ -85,5 +108,19 @@ describe("Vercel live redirector target validation", () => {
     expect(getLiveSiteOrigin("https://think-to-type.vercel.app")).toBeNull();
     expect(getLiveSiteOrigin("http://thinktotype.com")).toBeNull();
     expect(getLiveSiteOrigin("javascript:alert(1)")).toBeNull();
+  });
+
+  it("performs an instant 307 redirect in middleware on Vercel while preserving sensitive 404 guards", () => {
+    process.env = { ...originalEnv, VERCEL: "1", VERCEL_ENV: "production" };
+    delete process.env.NEXT_PUBLIC_LIVE_SITE_URL;
+
+    const redirectResponse = middleware(mockRequest("/practice", "?mode=js"));
+    expect(redirectResponse.status).toBe(307);
+    expect(redirectResponse.headers.get("location")).toBe(
+      "https://think-to-type.pages.dev/practice?mode=js",
+    );
+
+    const sensitiveResponse = middleware(mockRequest("/.env.local"));
+    expect(sensitiveResponse.status).toBe(404);
   });
 });

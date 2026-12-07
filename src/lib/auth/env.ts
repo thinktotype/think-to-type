@@ -1,4 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { isVercelRuntimeEnv } from "@/lib/redirect-config";
 import type { AuthEnv } from "./env-core";
 
 export type { AuthEnv, RateLimitBinding } from "./env-core";
@@ -20,12 +21,7 @@ export function isNetlifyRuntime(): boolean {
 }
 
 export function isVercelRuntime(): boolean {
-  return (
-    process.env.VERCEL === "1" &&
-    (process.env.VERCEL_ENV === "preview" ||
-      process.env.VERCEL_ENV === "production" ||
-      process.env.VERCEL_ENV === "development")
-  );
+  return isVercelRuntimeEnv();
 }
 
 export function isPreviewSandboxRuntime(): boolean {

@@ -1,7 +1,16 @@
-// Edit this URL to your live production site origin (or set NEXT_PUBLIC_LIVE_SITE_URL in Vercel).
-export const DEFAULT_LIVE_SITE_URL = "https://YOUR-LIVE-SITE-URL.example";
+// Live production destination URL (can also be overridden via NEXT_PUBLIC_LIVE_SITE_URL in Vercel).
+export const DEFAULT_LIVE_SITE_URL = "https://think-to-type.pages.dev";
 
-export const VERCEL_REDIRECT_DELAY_MS = 2_000;
+export const VERCEL_REDIRECT_DELAY_MS = 0;
+
+export function isVercelRuntimeEnv(): boolean {
+  return (
+    process.env.VERCEL === "1" &&
+    (process.env.VERCEL_ENV === "preview" ||
+      process.env.VERCEL_ENV === "production" ||
+      process.env.VERCEL_ENV === "development")
+  );
+}
 
 /**
  * Validate and normalize the external destination origin for the Vercel
@@ -32,7 +41,7 @@ export function getLiveSiteOrigin(
 export function buildRedirectDestination(
   targetOrigin: string,
   pathname: string,
-  search: string,
+  search = "",
 ): string {
   const safePath = pathname.startsWith("/") ? pathname : "/";
   const safeSearch = search.startsWith("?") ? search : "";

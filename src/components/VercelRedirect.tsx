@@ -1,17 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ArrowRight, Keyboard } from "lucide-react";
-import {
-  buildRedirectDestination,
-  VERCEL_REDIRECT_DELAY_MS,
-} from "@/lib/redirect-config";
+import { buildRedirectDestination } from "@/lib/redirect-config";
 
 export function VercelRedirect({ targetOrigin }: { targetOrigin: string | null }) {
-  const [secondsLeft, setSecondsLeft] = useState(
-    Math.ceil(VERCEL_REDIRECT_DELAY_MS / 1000),
-  );
-
   useEffect(() => {
     if (!targetOrigin) return;
     const nextUrl = buildRedirectDestination(
@@ -19,19 +12,7 @@ export function VercelRedirect({ targetOrigin }: { targetOrigin: string | null }
       window.location.pathname,
       window.location.search,
     );
-
-    const countdown = setInterval(() => {
-      setSecondsLeft((prev) => Math.max(0, prev - 1));
-    }, 1000);
-
-    const timer = setTimeout(() => {
-      window.location.replace(nextUrl);
-    }, VERCEL_REDIRECT_DELAY_MS);
-
-    return () => {
-      clearInterval(countdown);
-      clearTimeout(timer);
-    };
+    window.location.replace(nextUrl);
   }, [targetOrigin]);
 
   const handleManualRedirect = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -58,14 +39,13 @@ export function VercelRedirect({ targetOrigin }: { targetOrigin: string | null }
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-medium tracking-tight uppercase mb-3">
-          {targetOrigin ? "Redirecting to Live Site" : "Live Link Not Set"}
+          {targetOrigin ? "Redirecting..." : "Live Link Not Set"}
         </h1>
 
         {targetOrigin ? (
           <>
             <p className="font-mono text-xs text-muted leading-relaxed mb-6">
-              You are being transferred to the primary Think to Type deployment in{" "}
-              <span className="text-primary font-bold">{secondsLeft}s</span>.
+              Opening Think to Type...
             </p>
             <a
               href={targetOrigin}

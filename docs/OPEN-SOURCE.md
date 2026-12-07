@@ -53,5 +53,5 @@ Required Environment variables/secrets (only needed once Cloudflare deploy autom
 
 If you also link **`thinktotype/think-to-type`** to a **Vercel** project:
 1. `vercel.json` builds cleanly with `npx prisma generate && npm run build`.
-2. Any traffic arriving on the Vercel runtime (`VERCEL=1`) is gated in `src/app/layout.tsx` to render `src/components/VercelRedirect.tsx`, which redirects visitors using `window.location.replace(...)` after 2 seconds while preserving the requested path and query string.
-3. To activate the redirect destination, set **`NEXT_PUBLIC_LIVE_SITE_URL`** in **Vercel -> Project Settings -> Environment Variables** (e.g. `https://your-live-domain.com`) or update `DEFAULT_LIVE_SITE_URL` in `src/lib/redirect-config.ts`.
+2. Any traffic arriving on the Vercel runtime (`VERCEL=1`) receives an instant Edge HTTP `307` redirect in `src/middleware.ts` (with zero-delay `window.location.replace(...)` in `src/components/VercelRedirect.tsx` as fallback) to `https://think-to-type.pages.dev`, preserving the requested path and query string.
+3. To change the destination later, set **`NEXT_PUBLIC_LIVE_SITE_URL`** in **Vercel -> Project Settings -> Environment Variables** or update `DEFAULT_LIVE_SITE_URL` in `src/lib/redirect-config.ts`.
