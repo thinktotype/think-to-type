@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { NextRequest } from "next/server";
-import { middleware } from "@/middleware";
+import { handleSensitiveMiddlewareRequest } from "@/lib/security/sensitive-middleware";
 import { isSensitiveRequestPath } from "@/lib/security/sensitive-paths";
-
-function mockRequest(pathname: string, method = "GET"): NextRequest {
-  return { nextUrl: { pathname }, method } as unknown as NextRequest;
-}
 
 describe("sensitive request path guard", () => {
   it.each([
@@ -40,14 +35,17 @@ describe("sensitive request path guard", () => {
     "/learn/home-row-anchors",
     "/profile",
     "/api/auth/session",
-    "/_next/static/chunks/app.js",
-    "/images/keyboard.png",
+    "/assets/index.js",
+    "/icon.png",
   ])("allows application path %s", (pathname) => {
     expect(isSensitiveRequestPath(pathname)).toBe(false);
   });
 
   it("returns a generic, uncached 404 for blocked requests", async () => {
-    const response = middleware(mockRequest("/.git/config"));
+    const response = await handleSensitiveMiddlewareRequest(
+      new Request("https://app.example.com/.git/config"),
+      async () => new Response("should not run"),
+    );
 
     expect(response.status).toBe(404);
     expect(response.headers.get("cache-control")).toContain("no-store");
@@ -57,15 +55,22 @@ describe("sensitive request path guard", () => {
   });
 
   it("returns no body for a blocked HEAD request", async () => {
-    const response = middleware(mockRequest("/admin", "HEAD"));
+    const response = await handleSensitiveMiddlewareRequest(
+      new Request("https://app.example.com/admin", { method: "HEAD" }),
+      async () => new Response("should not run"),
+    );
 
     expect(response.status).toBe(404);
     expect(await response.text()).toBe("");
   });
 
-  it("passes normal application routes to Next.js", () => {
-    const response = middleware(mockRequest("/practice"));
+  it("passes normal application routes through to the downstream handler", async () => {
+    const response = await handleSensitiveMiddlewareRequest(
+      new Request("https://app.example.com/api/auth/session"),
+      async () => new Response("ok", { status: 200 }),
+    );
 
-    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("ok");
   });
 });

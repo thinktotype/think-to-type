@@ -5,10 +5,14 @@
 # Protected security, auth, database, and deployment boundaries
 /src/lib/auth/       @thinktotype/maintainers
 /src/lib/security/   @thinktotype/maintainers
-/src/middleware.ts   @thinktotype/maintainers
-/src/app/api/        @thinktotype/maintainers
-/prisma/             @thinktotype/maintainers
+/src/lib/db/         @thinktotype/maintainers
+/src/lib/api/        @thinktotype/maintainers
+/functions/          @thinktotype/maintainers
+/migrations/         @thinktotype/maintainers
+/public/_routes.json @thinktotype/maintainers
+/public/_headers     @thinktotype/maintainers
 /scripts/            @thinktotype/maintainers
 /.github/            @thinktotype/maintainers
-/next.config.ts      @thinktotype/maintainers
 /wrangler.*          @thinktotype/maintainers
+/vercel.json         @thinktotype/maintainers
+/netlify.toml        @thinktotype/maintainers

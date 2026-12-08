@@ -1,29 +1,21 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { NextRequest } from "next/server";
-
-vi.mock("@opennextjs/cloudflare", () => ({
-  getCloudflareContext: async () => {
-    throw new Error("Cloudflare context unavailable");
-  },
-}));
-
+import fs from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it } from "vitest";
+import { VercelRedirect } from "@/components/VercelRedirect";
 import {
-  getAuthEnv,
   isNetlifyRuntime,
   isPreviewSandboxRuntime,
   isVercelRuntime,
+  resolvePagesEnv,
 } from "@/lib/auth/env";
-import { middleware } from "@/middleware";
 import {
   buildRedirectDestination,
   DEFAULT_LIVE_SITE_URL,
   getLiveSiteOrigin,
   VERCEL_REDIRECT_DELAY_MS,
 } from "@/lib/redirect-config";
-
-function mockRequest(pathname: string, search = "", method = "GET"): NextRequest {
-  return { nextUrl: { pathname, search }, method } as unknown as NextRequest;
-}
+import { handleSensitiveMiddlewareRequest } from "@/lib/security/sensitive-middleware";
 
 describe("runtime environment fallback guard", () => {
   const originalEnv = { ...process.env };
@@ -32,7 +24,7 @@ describe("runtime environment fallback guard", () => {
     process.env = { ...originalEnv };
   });
 
-  it("fails closed in production when neither Cloudflare context nor preview runtime is active", async () => {
+  it("fails closed in production when neither Cloudflare bindings nor preview runtime is active", () => {
     process.env = { ...originalEnv, NODE_ENV: "production" };
     delete process.env.NETLIFY;
     delete process.env.CONTEXT;
@@ -42,10 +34,12 @@ describe("runtime environment fallback guard", () => {
     expect(isNetlifyRuntime()).toBe(false);
     expect(isVercelRuntime()).toBe(false);
     expect(isPreviewSandboxRuntime()).toBe(false);
-    await expect(getAuthEnv()).rejects.toThrow("Cloudflare context unavailable");
+    expect(() => resolvePagesEnv(undefined)).toThrow(
+      "Cloudflare Pages environment bindings are unavailable.",
+    );
   });
 
-  it("detects Netlify deploy-preview, branch-deploy, and production UI sandbox runtimes safely", async () => {
+  it("detects Netlify deploy-preview, branch-deploy, and production UI sandbox runtimes safely", () => {
     process.env = {
       ...originalEnv,
       NODE_ENV: "production",
@@ -57,13 +51,13 @@ describe("runtime environment fallback guard", () => {
     expect(isNetlifyRuntime()).toBe(true);
     expect(isVercelRuntime()).toBe(false);
     expect(isPreviewSandboxRuntime()).toBe(true);
-    await expect(getAuthEnv()).resolves.toMatchObject({
+    expect(resolvePagesEnv(undefined)).toMatchObject({
       NETLIFY: "true",
       CONTEXT: "deploy-preview",
     });
   });
 
-  it("detects Vercel deployments safely without triggering Netlify flag", async () => {
+  it("detects Vercel deployments safely without triggering Netlify flag", () => {
     process.env = {
       ...originalEnv,
       NODE_ENV: "production",
@@ -74,7 +68,7 @@ describe("runtime environment fallback guard", () => {
     expect(isVercelRuntime()).toBe(true);
     expect(isNetlifyRuntime()).toBe(false);
     expect(isPreviewSandboxRuntime()).toBe(true);
-    await expect(getAuthEnv()).resolves.toMatchObject({
+    expect(resolvePagesEnv(undefined)).toMatchObject({
       VERCEL: "1",
       VERCEL_ENV: "production",
     });
@@ -110,17 +104,26 @@ describe("Vercel live redirector target validation and instant edge redirect", (
     expect(getLiveSiteOrigin("javascript:alert(1)")).toBeNull();
   });
 
-  it("performs an instant 307 redirect in middleware on Vercel while preserving sensitive 404 guards", () => {
-    process.env = { ...originalEnv, VERCEL: "1", VERCEL_ENV: "production" };
-    delete process.env.NEXT_PUBLIC_LIVE_SITE_URL;
+  it("configures instant 307 edge redirect in vercel.json and preserves sensitive 404 guards", async () => {
+    const vercelConfig = JSON.parse(fs.readFileSync("vercel.json", "utf8")) as {
+      redirects?: Array<{ source: string; destination: string; statusCode: number }>;
+    };
+    expect(vercelConfig.redirects).toContainEqual({
+      source: "/:path*",
+      destination: "https://think-to-type.pages.dev/:path*",
+      statusCode: 307,
+    });
 
-    const redirectResponse = middleware(mockRequest("/practice", "?mode=js"));
-    expect(redirectResponse.status).toBe(307);
-    expect(redirectResponse.headers.get("location")).toBe(
-      "https://think-to-type.pages.dev/practice?mode=js",
+    const html = renderToStaticMarkup(
+      createElement(VercelRedirect, { targetOrigin: "https://think-to-type.pages.dev" }),
     );
+    expect(html).toContain("Redirecting...");
+    expect(html).toContain('href="https://think-to-type.pages.dev"');
 
-    const sensitiveResponse = middleware(mockRequest("/.env.local"));
+    const sensitiveResponse = await handleSensitiveMiddlewareRequest(
+      new Request("https://think-to-type.pages.dev/.env.local"),
+      async () => new Response("ok"),
+    );
     expect(sensitiveResponse.status).toBe(404);
   });
 });

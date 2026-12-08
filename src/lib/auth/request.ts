@@ -1,37 +1,51 @@
-import { getPrisma } from "@/lib/prisma";
-import { getAuthEnv, type AuthEnv } from "./env";
+import { createD1Db, type AppDb } from "@/lib/db";
+import { AuthError } from "./errors";
+import { resolvePagesEnv, type AuthEnv } from "./env";
 import { isSecureContext, readSessionToken } from "./cookies";
 import { readSession, type ReadSession } from "./session";
 import type { AuthUser } from "@/types/auth";
 
+export interface PagesBindings extends AuthEnv {
+  DB?: D1Database;
+}
+
 export interface RequestAuth {
   env: AuthEnv;
+  db: AppDb;
   user: AuthUser | null;
   rawToken: string | null;
   secure: boolean;
   session: ReadSession | null;
 }
 
+export function requireD1Db(bindings: PagesBindings): AppDb {
+  if (!bindings?.DB) {
+    throw new AuthError("unavailable", 503);
+  }
+  return createD1Db(bindings.DB);
+}
+
 /**
  * Resolve the opaque session cookie for a request. Rotation is opt-in because
- * an API route cannot always replace the cookie; only the session endpoint and
- * the OAuth callback rotate.
+ * only the session endpoint and OAuth callback mutate cookies cleanly.
  */
 export async function getRequestAuth(
   request: Request,
+  bindings: PagesBindings,
   options: { rotate?: boolean } = {},
 ): Promise<RequestAuth> {
-  const env = await getAuthEnv();
+  const env = resolvePagesEnv(bindings);
+  const db = requireD1Db(bindings);
   const secure = isSecureContext(request, env);
   const rawToken = readSessionToken(request.headers.get("cookie"), secure);
   if (!rawToken) {
-    return { env, user: null, rawToken: null, secure, session: null };
+    return { env, db, user: null, rawToken: null, secure, session: null };
   }
 
-  const prisma = await getPrisma();
-  const session = await readSession(prisma, rawToken, { rotate: options.rotate ?? false });
+  const session = await readSession(db, rawToken, { rotate: options.rotate ?? false });
   return {
     env,
+    db,
     user: session?.user ?? null,
     rawToken,
     secure,

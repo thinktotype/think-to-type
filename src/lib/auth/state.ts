@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { AppDb } from "@/lib/db";
 import { decryptString, encryptString, randomToken, sha256Hex } from "./crypto";
 import { AuthError } from "./errors";
 import { safeRedirectPath } from "./redirects";
@@ -20,7 +20,7 @@ export interface ConsumedOAuthState extends OAuthStatePayload {
 }
 
 export async function createOAuthState(
-  prisma: PrismaClient,
+  db: AppDb,
   input: {
     provider: AuthProvider;
     redirectTo: string;
@@ -45,31 +45,29 @@ export async function createOAuthState(
     turnstileVerifiedAt: now.getTime(),
   };
   const expiresAt = new Date(now.getTime() + STATE_TTL_MS);
-  await prisma.oauthState.create({
-    data: {
-      stateHash,
-      provider: input.provider,
-      encryptedPayload: await encryptString(JSON.stringify(payload), input.secret),
-      redirectTo: input.redirectTo,
-      linkUserId: input.linkUserId ?? null,
-      createdAt: now,
-      expiresAt,
-    },
+  await db.createOAuthStateRow({
+    stateHash,
+    provider: input.provider,
+    encryptedPayload: await encryptString(JSON.stringify(payload), input.secret),
+    redirectTo: input.redirectTo,
+    linkUserId: input.linkUserId ?? null,
+    createdAt: now,
+    expiresAt,
   });
   if (Math.random() < 0.02) {
-    await prisma.oauthState
-      .deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 86_400_000) } } })
+    await db
+      .pruneExpiredOAuthStates(new Date(now.getTime() - 86_400_000))
       .catch(() => undefined);
   }
   return { state, expiresAt };
 }
 
 /**
- * Atomically consume a state row. A second callback for the same state gets
- * zero updated rows, so replay is rejected even under concurrent requests.
+ * Atomically consume a state row. A second callback for the same state receives
+ * null from consumeOAuthStateRow, so replay is rejected even under concurrent requests.
  */
 export async function consumeOAuthState(
-  prisma: PrismaClient,
+  db: AppDb,
   input: {
     state: string;
     provider: AuthProvider;
@@ -80,18 +78,7 @@ export async function consumeOAuthState(
   const now = input.now ?? new Date();
   if (input.state.length < 20 || input.state.length > 256) throw new AuthError("invalid_state", 400);
   const stateHash = await sha256Hex(input.state);
-  const consumed = await prisma.oauthState.updateMany({
-    where: {
-      stateHash,
-      provider: input.provider,
-      consumedAt: null,
-      expiresAt: { gt: now },
-    },
-    data: { consumedAt: now },
-  });
-  if (consumed.count !== 1) throw new AuthError("invalid_state", 400);
-
-  const row = await prisma.oauthState.findUnique({ where: { stateHash } });
+  const row = await db.consumeOAuthStateRow(stateHash, input.provider, now);
   if (!row) throw new AuthError("invalid_state", 400);
 
   const provider = parseAuthProvider(row.provider);

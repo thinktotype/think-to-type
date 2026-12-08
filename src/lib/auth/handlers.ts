@@ -1,6 +1,4 @@
-import { getPrisma } from "@/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
-import { getAuthEnv, type AuthEnv } from "./env";
+import type { AuthEnv } from "./env";
 import {
   clearOAuthStateCookie,
   clearSessionCookie,
@@ -15,29 +13,31 @@ import { getClientIp, isSameOriginPost, readFormBody } from "./http";
 import { logAuthEvent } from "./log";
 import { enforceRateLimit, hashRateLimitSubject } from "./rate-limit";
 import { resolveRequestOrigin, safeRedirectPath } from "./redirects";
-import { getRequestAuth } from "./request";
+import { getRequestAuth, requireD1Db, type PagesBindings } from "./request";
 import {
   authEnvOrigin,
   noStoreJson,
+  noStoreRedirect,
   redirectToLogin,
   redirectWithError,
 } from "./responses";
 import { revokeSession } from "./session";
-import { requireAuthSecret } from "./env-core";
+import { getTurnstileSiteKey, requireAuthSecret, resolvePagesEnv } from "./env";
 import { parseAuthProvider } from "@/types/auth";
 
-function clearState(response: NextResponse, secure: boolean): NextResponse {
+function clearState(response: Response, secure: boolean): Response {
   clearOAuthStateCookie(response, secure);
   response.headers.set("Cache-Control", "no-store");
   return response;
 }
+
 function failureResponse(
   error: unknown,
   origin: string | null,
   secure: boolean,
   fallback: "/login" | "/profile",
   retryAfter?: number,
-): NextResponse {
+): Response {
   const authError = error instanceof AuthError ? error : null;
   const code = authError?.code ?? "unavailable";
   logAuthEvent("auth_failed", { code, fallback });
@@ -54,12 +54,12 @@ function failureResponse(
   );
 }
 
-export async function handleStart(request: NextRequest): Promise<NextResponse> {
+export async function handleStart(request: Request, bindings: PagesBindings): Promise<Response> {
   let env: AuthEnv | null = null;
   let origin: string | null = null;
   let secure = false;
   try {
-    env = await getAuthEnv();
+    env = resolvePagesEnv(bindings);
     origin = resolveRequestOrigin(request.url, env);
     secure = isSecureContext(request, env);
     if (!isSameOriginPost(request, origin)) {
@@ -70,9 +70,9 @@ export async function handleStart(request: NextRequest): Promise<NextResponse> {
     const provider = parseAuthProvider(form.get("provider"));
     if (!provider) return redirectToLogin(origin, "invalid_request");
 
-    const prisma = await getPrisma();
+    const db = requireD1Db(bindings);
     const result = await beginAuth({
-      prisma,
+      db,
       env,
       requestUrl: request.url,
       provider,
@@ -81,8 +81,7 @@ export async function handleStart(request: NextRequest): Promise<NextResponse> {
       clientIp: getClientIp(request),
     });
 
-    const response = NextResponse.redirect(result.authorizationUrl, 303);
-    response.headers.set("Cache-Control", "no-store");
+    const response = noStoreRedirect(result.authorizationUrl, 303);
     setOAuthStateCookie(response, result.state, secure);
     return response;
   } catch (error) {
@@ -93,28 +92,27 @@ export async function handleStart(request: NextRequest): Promise<NextResponse> {
   }
 }
 
-export async function handleLink(request: NextRequest): Promise<NextResponse> {
+export async function handleLink(request: Request, bindings: PagesBindings): Promise<Response> {
   let env: AuthEnv | null = null;
   let origin: string | null = null;
   let secure = false;
   try {
-    env = await getAuthEnv();
+    env = resolvePagesEnv(bindings);
     origin = resolveRequestOrigin(request.url, env);
     secure = isSecureContext(request, env);
     if (!isSameOriginPost(request, origin)) {
       return noStoreJson({ error: "Cross-origin request rejected." }, { status: 403 });
     }
 
-    const auth = await getRequestAuth(request);
+    const auth = await getRequestAuth(request, bindings);
     if (!auth.user) return redirectToLogin(origin, "unauthorized");
 
     const form = await readFormBody(request);
     const provider = parseAuthProvider(form.get("provider"));
     if (!provider) return redirectWithError(origin, "/profile", "invalid_request");
 
-    const prisma = await getPrisma();
     const result = await beginAuth({
-      prisma,
+      db: auth.db,
       env,
       requestUrl: request.url,
       provider,
@@ -124,8 +122,7 @@ export async function handleLink(request: NextRequest): Promise<NextResponse> {
       clientIp: getClientIp(request),
     });
 
-    const response = NextResponse.redirect(result.authorizationUrl, 303);
-    response.headers.set("Cache-Control", "no-store");
+    const response = noStoreRedirect(result.authorizationUrl, 303);
     setOAuthStateCookie(response, result.state, secure);
     return response;
   } catch (error) {
@@ -137,27 +134,28 @@ export async function handleLink(request: NextRequest): Promise<NextResponse> {
 }
 
 export async function handleCallback(
-  request: NextRequest,
+  request: Request,
+  bindings: PagesBindings,
   providerParam: string,
-): Promise<NextResponse> {
+): Promise<Response> {
   let env: AuthEnv | null = null;
   let origin: string | null = null;
   let secure = false;
   let consumedLink: boolean | null = null;
   try {
-    env = await getAuthEnv();
+    env = resolvePagesEnv(bindings);
     origin = resolveRequestOrigin(request.url, env);
     secure = isSecureContext(request, env);
     const provider = parseAuthProvider(providerParam);
     if (!provider) throw new AuthError("invalid_request", 400);
 
-    const prisma = await getPrisma();
+    const db = requireD1Db(bindings);
 
     // Rate limit before parsing callback query parameters. This also covers
     // provider error callbacks and malformed/replayed requests.
     const subject = await hashRateLimitSubject(getClientIp(request), requireAuthSecret(env));
     const limit = await enforceRateLimit({
-      prisma,
+      db,
       env,
       action: "callback",
       subject,
@@ -173,7 +171,7 @@ export async function handleCallback(
     const state = url.searchParams.get("state");
     const stateCookie = readOAuthStateCookie(request.headers.get("cookie"), secure);
     const consumed = await consumeStateFromRequest({
-      prisma,
+      db,
       env,
       provider,
       state,
@@ -187,9 +185,9 @@ export async function handleCallback(
       return clearState(redirectWithError(origin, target, "provider_error"), secure);
     }
 
-    const auth = await getRequestAuth(request);
+    const auth = await getRequestAuth(request, bindings);
     const result = await completeAuth({
-      prisma,
+      db,
       env,
       requestUrl: request.url,
       consumed,
@@ -202,8 +200,7 @@ export async function handleCallback(
     const destination = consumedLink
       ? `/profile?linked=${encodeURIComponent(provider)}`
       : result.redirectTo;
-    const response = NextResponse.redirect(new URL(destination, origin), 303);
-    response.headers.set("Cache-Control", "no-store");
+    const response = noStoreRedirect(new URL(destination, origin), 303);
     clearOAuthStateCookie(response, secure);
     setSessionCookie(response, result.session.token, result.session.expiresAt, secure);
     return response;
@@ -216,12 +213,13 @@ export async function handleCallback(
   }
 }
 
-export async function handleSession(request: NextRequest): Promise<NextResponse> {
+export async function handleSession(request: Request, bindings: PagesBindings): Promise<Response> {
   try {
-    const env = await getAuthEnv();
+    const env = resolvePagesEnv(bindings);
+    const db = requireD1Db(bindings);
     const subject = await hashRateLimitSubject(getClientIp(request), requireAuthSecret(env));
     const limit = await enforceRateLimit({
-      prisma: await getPrisma(),
+      db,
       env,
       action: "session",
       subject,
@@ -233,8 +231,13 @@ export async function handleSession(request: NextRequest): Promise<NextResponse>
       );
     }
 
-    const auth = await getRequestAuth(request, { rotate: true });
-    const response = noStoreJson({ user: auth.user });
+    const auth = await getRequestAuth(request, bindings, { rotate: true });
+    const linkedProviders = auth.user ? await db.listUserProviders(auth.user.id) : [];
+    const response = noStoreJson({
+      user: auth.user,
+      linkedProviders,
+      turnstileSiteKey: getTurnstileSiteKey(env),
+    });
     if (auth.session?.token) {
       setSessionCookie(response, auth.session.token, auth.session.expiresAt, auth.secure);
     } else if (auth.rawToken && !auth.user) {
@@ -247,18 +250,17 @@ export async function handleSession(request: NextRequest): Promise<NextResponse>
   }
 }
 
-export async function handleLogout(request: NextRequest): Promise<NextResponse> {
-  let env: AuthEnv | null = null;
+export async function handleLogout(request: Request, bindings: PagesBindings): Promise<Response> {
   try {
-    env = await getAuthEnv();
+    const env = resolvePagesEnv(bindings);
     const origin = resolveRequestOrigin(request.url, env);
     if (!isSameOriginPost(request, origin)) {
       return noStoreJson({ error: "Cross-origin request rejected." }, { status: 403 });
     }
 
+    const db = requireD1Db(bindings);
     const subject = await hashRateLimitSubject(getClientIp(request), requireAuthSecret(env));
-    const prisma = await getPrisma();
-    const limit = await enforceRateLimit({ prisma, env, action: "logout", subject });
+    const limit = await enforceRateLimit({ db, env, action: "logout", subject });
     if (!limit.allowed) {
       return noStoreJson(
         { error: "Too many logout requests. Try again shortly." },
@@ -266,8 +268,8 @@ export async function handleLogout(request: NextRequest): Promise<NextResponse> 
       );
     }
 
-    const auth = await getRequestAuth(request);
-    await revokeSession(prisma, auth.rawToken);
+    const auth = await getRequestAuth(request, bindings);
+    await revokeSession(db, auth.rawToken);
     logAuthEvent("sign_out", {}, "info");
 
     const response = noStoreJson({ ok: true });

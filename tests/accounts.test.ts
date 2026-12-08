@@ -6,7 +6,7 @@ import {
   type AccountDecisionInput,
 } from "@/lib/auth/accounts";
 import type { AccountIdentity } from "@/lib/auth/providers";
-import { FakePrisma } from "./helpers/fake-prisma";
+import { FakeDb } from "./helpers/fake-db";
 
 const base: AccountDecisionInput = {
   existingAccountUserId: null,
@@ -96,8 +96,8 @@ describe("account linking policy", () => {
 
 describe("account decision application", () => {
   it("creates the user and provider account", async () => {
-    const prisma = new FakePrisma();
-    const result = await applyAccountDecision(prisma.asPrisma(), identity, { action: "create" });
+    const prisma = new FakeDb();
+    const result = await applyAccountDecision(prisma.asDb(), identity, { action: "create" });
     expect(result.created).toBe(true);
     expect(prisma.users).toHaveLength(1);
     expect(prisma.accounts).toHaveLength(1);
@@ -110,9 +110,9 @@ describe("account decision application", () => {
   });
 
   it("links a provider to the existing authenticated user without merging users", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const user = prisma.seedUser({ email: "owner@example.com", emailVerified: new Date() });
-    const result = await applyAccountDecision(prisma.asPrisma(), identity, {
+    const result = await applyAccountDecision(prisma.asDb(), identity, {
       action: "link",
       userId: user.id,
     });
@@ -122,32 +122,32 @@ describe("account decision application", () => {
   });
 
   it("allows a different provider for the same user", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const user = prisma.seedUser({ email: "owner@example.com" });
-    await applyAccountDecision(prisma.asPrisma(), identity, { action: "link", userId: user.id });
+    await applyAccountDecision(prisma.asDb(), identity, { action: "link", userId: user.id });
     const otherProvider: AccountIdentity = { ...identity, provider: "github", providerAccountId: "github-1" };
-    await applyAccountDecision(prisma.asPrisma(), otherProvider, { action: "link", userId: user.id });
+    await applyAccountDecision(prisma.asDb(), otherProvider, { action: "link", userId: user.id });
     expect(prisma.accounts.map((row) => row.provider).sort()).toEqual(["github", "google"]);
   });
 
   it("rejects a provider identity already owned by another user", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const firstUser = prisma.seedUser();
     const secondUser = prisma.seedUser();
-    await applyAccountDecision(prisma.asPrisma(), identity, { action: "link", userId: firstUser.id });
-    await expect(applyAccountDecision(prisma.asPrisma(), identity, { action: "link", userId: secondUser.id }))
+    await applyAccountDecision(prisma.asDb(), identity, { action: "link", userId: firstUser.id });
+    await expect(applyAccountDecision(prisma.asDb(), identity, { action: "link", userId: secondUser.id }))
       .rejects.toMatchObject({ code: "provider_conflict" });
     expect(prisma.accounts).toHaveLength(1);
   });
 
   it("uses the unique provider-per-user constraint for concurrent different identity links", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const user = prisma.seedUser();
     const first = { ...identity, providerAccountId: "google-one" };
     const second = { ...identity, providerAccountId: "google-two" };
     const outcomes = await Promise.allSettled([
-      applyAccountDecision(prisma.asPrisma(), first, { action: "link", userId: user.id }),
-      applyAccountDecision(prisma.asPrisma(), second, { action: "link", userId: user.id }),
+      applyAccountDecision(prisma.asDb(), first, { action: "link", userId: user.id }),
+      applyAccountDecision(prisma.asDb(), second, { action: "link", userId: user.id }),
     ]);
     expect(outcomes.filter((entry) => entry.status === "fulfilled")).toHaveLength(1);
     expect(outcomes.filter((entry) => entry.status === "rejected")).toHaveLength(1);
@@ -155,7 +155,7 @@ describe("account decision application", () => {
   });
 
   it("recovers from a concurrent account insert instead of creating a duplicate user", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const user = prisma.seedUser({ email: "new@example.com", emailVerified: new Date() });
     prisma.accounts.push({
       id: "account_existing",
@@ -165,19 +165,19 @@ describe("account decision application", () => {
       providerAccountId: "provider-1",
     });
 
-    const result = await applyAccountDecision(prisma.asPrisma(), identity, { action: "create" });
+    const result = await applyAccountDecision(prisma.asDb(), identity, { action: "create" });
     expect(result.userId).toBe(user.id);
     expect(prisma.users).toHaveLength(1);
   });
 
   it("throws a generic conflict when an unauthenticated email match exists", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     prisma.seedUser({ email: "new@example.com", emailVerified: new Date() });
 
-    const decision = await resolveAccountDecision(prisma.asPrisma(), identity, null);
+    const decision = await resolveAccountDecision(prisma.asDb(), identity, null);
     expect(decision).toEqual({ action: "reject", code: "account_conflict" });
     await expect(
-      applyAccountDecision(prisma.asPrisma(), identity, decision),
+      applyAccountDecision(prisma.asDb(), identity, decision),
     ).rejects.toMatchObject({ code: "account_conflict" });
     expect(prisma.accounts).toHaveLength(0);
   });

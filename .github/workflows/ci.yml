@@ -31,9 +31,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate Prisma client
-        run: npx prisma generate
-
       - name: Run TypeScript typecheck
         run: npm run typecheck
 
@@ -43,8 +40,8 @@ jobs:
       - name: Run Vitest suite
         run: npm test
 
-      - name: Validate dev Wrangler config & routes
-        run: node scripts/preflight.mjs --env dev --skip-build --skip-secrets
-
-      - name: Run Next.js production build
+      - name: Run Vite production build
         run: npm run build
+
+      - name: Validate Cloudflare Pages configuration & build output
+        run: node scripts/preflight.mjs --env dev --skip-secrets

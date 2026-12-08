@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { ArrowRight, Keyboard } from "lucide-react";
 import { buildRedirectDestination } from "@/lib/redirect-config";
@@ -57,7 +55,7 @@ export function VercelRedirect({ targetOrigin }: { targetOrigin: string | null }
           </>
         ) : (
           <p className="font-mono text-xs text-amber-300 leading-relaxed">
-            Set <code className="text-foreground">NEXT_PUBLIC_LIVE_SITE_URL</code> in your
+            Set <code className="text-foreground">VITE_LIVE_SITE_URL</code> in your
             Vercel project settings (or edit{" "}
             <code className="text-foreground">DEFAULT_LIVE_SITE_URL</code> in{" "}
             <code className="text-foreground">src/lib/redirect-config.ts</code>) to enable

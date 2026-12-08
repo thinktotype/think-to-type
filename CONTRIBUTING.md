@@ -8,14 +8,13 @@ Everything lives in this single repository, organized into clean modules so writ
 |---|---|---|
 | `src/content/` | Stories (`stories.ts`), finger drills (`lessons.ts`), and practice word/code sets (`word-sets.ts`) | Validated by `tests/content.test.ts` |
 | `src/modules/arcade/` | Playable typing mini-games (`games/*.tsx`), registry (`registry.ts`), and runner | Validated by `tests/arcade.test.ts` |
-| `src/app/` & `src/components/` | Next.js App Router pages, Practice engine, Results velocity chart, Profile & Leaderboard UI | Tested locally & on Netlify Deploy Previews |
-| `src/lib/` & `src/app/api/` | Auth, sessions, rate limiting, scoring verification, and APIs | Protected by `.github/CODEOWNERS` |
+| `src/pages/` & `src/components/` | React Router pages, Practice engine, Results velocity chart, Profile & Leaderboard UI | Tested locally & on Netlify Deploy Previews |
+| `src/lib/` & `functions/api/` | Auth, sessions, rate limiting, scoring verification, and serverless API endpoints | Protected by `.github/CODEOWNERS` |
 
 ## Local Development
 
 ```bash
 npm install
-npx prisma generate
 cp .dev.vars.example .dev.vars   # PowerShell: Copy-Item .dev.vars.example .dev.vars
 npm run dev
 ```
@@ -32,6 +31,7 @@ When you open a Pull Request against `staging` or `main`, **Netlify** automatica
 npm run typecheck
 npm run lint
 npm test
+npm run build
 ```
 
 - Never commit secrets (`.env*`, `.dev.vars`, `wrangler.staging.jsonc`, `wrangler.production.jsonc`, or `*.db` files).

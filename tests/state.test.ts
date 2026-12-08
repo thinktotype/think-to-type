@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { decryptString } from "@/lib/auth/crypto";
 import { createOAuthState, consumeOAuthState } from "@/lib/auth/state";
-import { FakePrisma } from "./helpers/fake-prisma";
+import { FakeDb } from "./helpers/fake-db";
 
 const secret = "state-test-secret-0123456789-0123456789";
 const verifier = "a".repeat(43);
 
 describe("OAuth state", () => {
   it("stores an encrypted one-time payload and consumes it once", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const now = new Date("2026-11-13T12:00:00.000Z");
-    const { state, expiresAt } = await createOAuthState(prisma.asPrisma(), {
+    const { state, expiresAt } = await createOAuthState(prisma.asDb(), {
       provider: "google",
       redirectTo: "/practice",
       codeVerifier: verifier,
@@ -25,7 +25,7 @@ describe("OAuth state", () => {
     expect(prisma.oauthStates[0].encryptedPayload).not.toContain("nonce-value");
     expect(await decryptString(prisma.oauthStates[0].encryptedPayload, secret)).not.toBeNull();
 
-    const consumed = await consumeOAuthState(prisma.asPrisma(), {
+    const consumed = await consumeOAuthState(prisma.asDb(), {
       state,
       provider: "google",
       secret,
@@ -41,13 +41,13 @@ describe("OAuth state", () => {
     });
 
     await expect(
-      consumeOAuthState(prisma.asPrisma(), { state, provider: "google", secret, now }),
+      consumeOAuthState(prisma.asDb(), { state, provider: "google", secret, now }),
     ).rejects.toMatchObject({ code: "invalid_state" });
   });
 
   it("rejects a provider mismatch and leaves the state consumable once", async () => {
-    const prisma = new FakePrisma();
-    const { state } = await createOAuthState(prisma.asPrisma(), {
+    const prisma = new FakeDb();
+    const { state } = await createOAuthState(prisma.asDb(), {
       provider: "google",
       redirectTo: "/profile",
       codeVerifier: verifier,
@@ -57,18 +57,18 @@ describe("OAuth state", () => {
     });
 
     await expect(
-      consumeOAuthState(prisma.asPrisma(), { state, provider: "github", secret }),
+      consumeOAuthState(prisma.asDb(), { state, provider: "github", secret }),
     ).rejects.toMatchObject({ code: "invalid_state" });
 
     await expect(
-      consumeOAuthState(prisma.asPrisma(), { state, provider: "google", secret }),
+      consumeOAuthState(prisma.asDb(), { state, provider: "google", secret }),
     ).resolves.toMatchObject({ provider: "google" });
   });
 
   it("rejects expired states", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const now = new Date("2026-11-13T12:00:00.000Z");
-    const { state } = await createOAuthState(prisma.asPrisma(), {
+    const { state } = await createOAuthState(prisma.asDb(), {
       provider: "google",
       redirectTo: "/profile",
       codeVerifier: verifier,
@@ -79,7 +79,7 @@ describe("OAuth state", () => {
     });
 
     await expect(
-      consumeOAuthState(prisma.asPrisma(), {
+      consumeOAuthState(prisma.asDb(), {
         state,
         provider: "google",
         secret,
@@ -89,8 +89,8 @@ describe("OAuth state", () => {
   });
 
   it("rejects a payload encrypted with a different secret", async () => {
-    const prisma = new FakePrisma();
-    const { state } = await createOAuthState(prisma.asPrisma(), {
+    const prisma = new FakeDb();
+    const { state } = await createOAuthState(prisma.asDb(), {
       provider: "google",
       redirectTo: "/profile",
       codeVerifier: verifier,
@@ -100,7 +100,7 @@ describe("OAuth state", () => {
     });
 
     await expect(
-      consumeOAuthState(prisma.asPrisma(), {
+      consumeOAuthState(prisma.asDb(), {
         state,
         provider: "google",
         secret: "different-secret-0123456789-0123456789",
@@ -109,8 +109,8 @@ describe("OAuth state", () => {
   });
 
   it("rejects a tampered encrypted payload", async () => {
-    const prisma = new FakePrisma();
-    const { state } = await createOAuthState(prisma.asPrisma(), {
+    const prisma = new FakeDb();
+    const { state } = await createOAuthState(prisma.asDb(), {
       provider: "google",
       redirectTo: "/profile",
       codeVerifier: verifier,
@@ -124,14 +124,14 @@ describe("OAuth state", () => {
     prisma.oauthStates[0].encryptedPayload = parts.join(".");
 
     await expect(
-      consumeOAuthState(prisma.asPrisma(), { state, provider: "google", secret }),
+      consumeOAuthState(prisma.asDb(), { state, provider: "google", secret }),
     ).rejects.toMatchObject({ code: "invalid_state" });
   });
 
   it("rejects arbitrary redirect targets and preserves link user ids", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     await expect(
-      createOAuthState(prisma.asPrisma(), {
+      createOAuthState(prisma.asDb(), {
         provider: "github",
         redirectTo: "https://evil.example",
         codeVerifier: verifier,
@@ -141,7 +141,7 @@ describe("OAuth state", () => {
       }),
     ).rejects.toMatchObject({ code: "invalid_request" });
 
-    const { state } = await createOAuthState(prisma.asPrisma(), {
+    const { state } = await createOAuthState(prisma.asDb(), {
       provider: "github",
       redirectTo: "/profile",
       codeVerifier: verifier,
@@ -150,7 +150,7 @@ describe("OAuth state", () => {
       secret,
     });
     await expect(
-      consumeOAuthState(prisma.asPrisma(), { state, provider: "github", secret }),
+      consumeOAuthState(prisma.asDb(), { state, provider: "github", secret }),
     ).resolves.toMatchObject({ linkUserId: "user_1" });
   });
 });

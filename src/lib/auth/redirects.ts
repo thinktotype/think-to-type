@@ -69,6 +69,7 @@ export function callbackUrl(origin: string, provider: AuthProvider): string {
 export function safeRedirectPath(value: unknown, fallback = "/profile"): string {
   if (typeof value !== "string" || value.length === 0 || value.length > 256) return fallback;
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
+  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(value)) return fallback;
 
   let url: URL;

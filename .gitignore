@@ -1,58 +1,42 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 /node_modules
 /.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
-# testing
+# Build & testing
+/dist
 /coverage
-
-# next.js
-/.next/
-/.open-next/
 /.wrangler/
 /.wrangler-config/
-/out/
 
-# cloudflare wrangler
+# Environment-specific Wrangler configs (keep .example templates tracked)
 /wrangler.staging.jsonc
 /wrangler.production.jsonc
 
-# local databases (never commit user/session data)
+# Local databases
 *.db
 *.db-journal
 *.sqlite
 *.sqlite3
-/prisma/dev.db
 
-# production
-/build
-
-# misc
+# Misc
 .DS_Store
 *.pem
 
-# debug
+# Debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Local secrets & env files
 .env*
 .dev.vars*
 !.dev.vars.example
 
-# netlify
+# Hosting tool state
 .netlify
 .vercel
 
-# typescript
+# TypeScript incremental cache
 *.tsbuildinfo
-next-env.d.ts

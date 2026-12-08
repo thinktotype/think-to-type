@@ -1,7 +1,5 @@
-"use client";
-
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Volume2, VolumeX, RotateCcw, Brain, Lightbulb, SkipForward, Award } from "lucide-react";
 import { sound } from "@/lib/sound";
 
@@ -154,7 +152,7 @@ export default function WordPuzzleGame() {
       {/* Top Header Controls */}
       <div className="flex items-center justify-between mb-6">
         <Link
-          href="/games"
+          to="/games"
           className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-primary transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Exit to Arcade
@@ -247,7 +245,7 @@ export default function WordPuzzleGame() {
                 Play Again (Shift+Enter)
               </button>
               <Link
-                href="/games"
+                to="/games"
                 className="px-6 py-3.5 border border-border bg-background font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors"
               >
                 Arcade Menu

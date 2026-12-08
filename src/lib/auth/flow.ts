@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { AppDb } from "@/lib/db";
 import type { JWTVerifyGetKey } from "jose";
 import { applyAccountDecision, resolveAccountDecision } from "./accounts";
 import { constantTimeEqual, pkceChallenge, randomToken } from "./crypto";
@@ -14,7 +14,7 @@ import { verifyTurnstileForAction } from "./turnstile";
 import { parseAuthProvider, type AuthUser } from "@/types/auth";
 
 export interface BeginAuthInput {
-  prisma: PrismaClient;
+  db: AppDb;
   env: AuthEnv;
   requestUrl: string;
   provider: unknown;
@@ -32,7 +32,7 @@ export interface BeginAuthResult {
 }
 
 export interface CompleteAuthInput {
-  prisma: PrismaClient;
+  db: AppDb;
   env: AuthEnv;
   requestUrl: string;
   consumed: ConsumedOAuthState;
@@ -76,7 +76,7 @@ export async function beginAuth(input: BeginAuthInput): Promise<BeginAuthResult>
   if (!input.clientIp || input.clientIp === "unknown") throw new AuthError("unavailable", 503);
   const subject = await hashRateLimitSubject(input.clientIp, secret);
   const limit = await enforceRateLimit({
-    prisma: input.prisma,
+    db: input.db,
     env: input.env,
     action: "init",
     subject,
@@ -98,7 +98,7 @@ export async function beginAuth(input: BeginAuthInput): Promise<BeginAuthResult>
   const codeVerifier = randomToken(32);
   const nonce = provider === "google" ? randomToken(16) : null;
   const challenge = await pkceChallenge(codeVerifier);
-  const { state, expiresAt } = await createOAuthState(input.prisma, {
+  const { state, expiresAt } = await createOAuthState(input.db, {
     provider,
     redirectTo,
     linkUserId,
@@ -155,7 +155,7 @@ export async function completeAuth(input: CompleteAuthInput): Promise<CompleteAu
   });
 
   const decision = await resolveAccountDecision(
-    input.prisma,
+    input.db,
     identity,
     input.consumed.linkUserId,
   );
@@ -163,7 +163,7 @@ export async function completeAuth(input: CompleteAuthInput): Promise<CompleteAu
   if (decision.action === "create") {
     const subject = await hashRateLimitSubject(`create:${input.clientIp}`, secret);
     const limit = await enforceRateLimit({
-      prisma: input.prisma,
+      db: input.db,
       env: input.env,
       action: "create",
       subject,
@@ -172,18 +172,22 @@ export async function completeAuth(input: CompleteAuthInput): Promise<CompleteAu
     if (!limit.allowed) throw new AuthError("rate_limited", 429, limit.retryAfter);
   }
 
-  const applied = await applyAccountDecision(input.prisma, identity, decision, { now });
-  const user = await input.prisma.user.findUnique({
-    where: { id: applied.userId },
-    select: { id: true, name: true, username: true, email: true, image: true },
-  });
-  if (!user) throw new AuthError("unavailable", 503);
+  const applied = await applyAccountDecision(input.db, identity, decision, { now });
+  const userRecord = await input.db.findUserById(applied.userId);
+  if (!userRecord) throw new AuthError("unavailable", 503);
+  const user: AuthUser = {
+    id: userRecord.id,
+    name: userRecord.name,
+    username: userRecord.username,
+    email: userRecord.email,
+    image: userRecord.image,
+  };
 
   if (input.currentSessionToken) {
     // Rotate the existing session on a successful link to prevent fixation.
-    await revokeSession(input.prisma, input.currentSessionToken, now).catch(() => undefined);
+    await revokeSession(input.db, input.currentSessionToken, now).catch(() => undefined);
   }
-  const session = await createSession(input.prisma, user.id, { now });
+  const session = await createSession(input.db, user.id, { now });
 
   const event = applied.created
     ? "account_created"
@@ -202,7 +206,7 @@ export async function completeAuth(input: CompleteAuthInput): Promise<CompleteAu
 }
 
 export interface ConsumeStateInput {
-  prisma: PrismaClient;
+  db: AppDb;
   env: AuthEnv;
   provider: unknown;
   state: unknown;
@@ -229,7 +233,7 @@ export async function consumeStateFromRequest(
   }
 
   const secret = requireAuthSecret(input.env);
-  return consumeOAuthState(input.prisma, {
+  return consumeOAuthState(input.db, {
     state: input.state,
     provider,
     secret,

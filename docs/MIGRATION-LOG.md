@@ -1,6 +1,20 @@
 # Migration log
 
-Cloudflare-only migration for Think to Type. Each phase records what changed, what was verified, and what remains open. No phase is considered complete until its tests pass on this machine.
+## v2.0.0 — Vite + React SPA & Cloudflare Pages Functions Migration
+
+**Status:** Complete (2026-12-09)
+**Scope:** Archive the v1 Next.js 16 + OpenNext codebase to branch `v1-nextjs` / tag `v1.0.0`, and migrate `main` to Think to Type **v2.0.0** (`React 19`, `Vite 6`, `React Router v7`, `Tailwind CSS v4`) hosted natively as static Pages assets paired with `functions/api/*` Cloudflare Pages Functions and direct SQL D1 queries (removing Next.js, `@opennextjs/cloudflare`, and Prisma WASM).
+
+### Key Changes in v2.0.0
+
+- **Frontend (`src/pages/*`, `src/components/*`, `src/App.tsx`, `src/main.tsx`):** Migrated all App Router routes (`/`, `/practice`, `/results`, `/learn`, `/learn/:slug`, `/games`, `/games/:slug`, `/leaderboard`, `/profile`, `/login`, `*`) to React Router v7 with self-hosted `Space Grotesk` and `IBM Plex Mono` font packages (`@fontsource/*`).
+- **Static CDN vs. Serverless Isolation (`public/_routes.json`, `public/_headers`):** Scoped Pages Functions strictly to `/api/*` and scanner/config probe paths (`/.git*`, `/.env*`, `/wp-admin*`, etc.) so all page views and `/assets/*` serve directly from Cloudflare Pages static CDN with zero Function invocations, while retaining baseline security headers and `Content-Security-Policy-Report-Only`.
+- **Zero-WASM Direct D1 Layer (`src/lib/db/types.ts`, `src/lib/db/d1.ts`, `migrations/`):** Replaced Prisma + `@prisma/adapter-d1` with a typed `AppDb` repository over native `D1Database` prepared statements and atomic `db.batch()`, preserving identical D1 tables (`0001`–`0004`), `__Host-ttt_session` opaque cookie sessions, Turnstile Siteverify checks, per-action D1 + edge rate limits, server-issued typing challenges, and verified leaderboard queries.
+- **Deploy Previews & Redirector (`vercel.json`, `netlify.toml`):** Updated Netlify config for `dist` + `VITE_PREVIEW_SANDBOX=true` and switched Vercel instant `307` redirect to native edge redirect rules in `vercel.json` alongside `<VercelRedirect />`.
+
+---
+
+Cloudflare-only migration history from v1:
 
 ---
 

@@ -33,13 +33,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: setup-node
         with:
           node-version: "22"
           cache: "npm"
 
       - run: npm ci
-      - run: npx prisma generate
       - run: npm test
 
       - name: Materialize staging Wrangler config from Environment vars
@@ -56,7 +55,7 @@ jobs:
             let cfg = fs.readFileSync("wrangler.staging.jsonc.example", "utf8");
             cfg = cfg
               .replace("REPLACE_WITH_STAGING_D1_DATABASE_ID", process.env.D1_ID)
-              .replace("https://think-to-type-staging.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev", process.env.APP_ORIGIN)
+              .replace("https://think-to-type-staging.pages.dev", process.env.APP_ORIGIN)
               .replace("REPLACE_WITH_TURNSTILE_SITE_KEY", process.env.TURNSTILE_SITE_KEY);
             fs.writeFileSync("wrangler.staging.jsonc", cfg);
           '
@@ -67,10 +66,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler d1 migrations apply think-to-type-staging --remote --config wrangler.staging.jsonc
 
-      - name: Build Worker bundle
-        run: npm run build:worker:staging
-
-      - name: Run staging preflight & deploy
+      - name: Run staging preflight & deploy Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -93,7 +89,6 @@ jobs:
           cache: "npm"
 
       - run: npm ci
-      - run: npx prisma generate
       - run: npm run typecheck
       - run: npm test
 
@@ -111,7 +106,7 @@ jobs:
             let cfg = fs.readFileSync("wrangler.production.jsonc.example", "utf8");
             cfg = cfg
               .replace("REPLACE_WITH_PRODUCTION_D1_DATABASE_ID", process.env.D1_ID)
-              .replace("https://REPLACE_WITH_PRODUCTION_DOMAIN", process.env.APP_ORIGIN)
+              .replace("https://think-to-type.pages.dev", process.env.APP_ORIGIN)
               .replace("REPLACE_WITH_TURNSTILE_SITE_KEY", process.env.TURNSTILE_SITE_KEY);
             fs.writeFileSync("wrangler.production.jsonc", cfg);
           '
@@ -122,10 +117,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler d1 migrations apply think-to-type-production --remote --config wrangler.production.jsonc
 
-      - name: Build production Worker bundle
-        run: npm run build:worker:production
-
-      - name: Run production preflight & deploy
+      - name: Run production preflight & deploy Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

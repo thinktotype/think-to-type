@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/.git*",
+    "/git*",
+    "/.env*",
+    "/.dev.vars*",
+    "/.wrangler*",
+    "/admin*",
+    "/administrator*",
+    "/wp-admin*",
+    "/wp-login.php*",
+    "/phpmyadmin*",
+    "/phpMyAdmin*",
+    "/pma*",
+    "/cgi-bin*",
+    "/server-status*",
+    "/actuator*",
+    "/debug*",
+    "/console*",
+    "/wrangler.*",
+    "/package.json",
+    "/package-lock.json",
+    "/backup*"
+  ],
+  "exclude": []
+}

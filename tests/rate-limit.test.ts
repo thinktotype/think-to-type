@@ -6,7 +6,7 @@ import {
   rateLimitWindowStart,
 } from "@/lib/auth/rate-limit";
 import { baseEnv } from "./helpers/env";
-import { FakePrisma } from "./helpers/fake-prisma";
+import { FakeDb } from "./helpers/fake-db";
 
 describe("rate-limit policy", () => {
   it("uses secure defaults", () => {
@@ -44,11 +44,11 @@ describe("rate-limit policy", () => {
 
 describe("durable rate limiting", () => {
   it("allows the configured quota and rejects the next request", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const now = new Date("2026-11-13T12:00:30.000Z");
     for (let attempt = 1; attempt <= 10; attempt += 1) {
       const result = await enforceRateLimit({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: { ...baseEnv, AUTH_INIT_LIMIT: "2" },
         action: "init",
         subject: "hashed-ip",
@@ -57,7 +57,7 @@ describe("durable rate limiting", () => {
       expect(result.allowed).toBe(attempt <= 2);
     }
     const denied = await enforceRateLimit({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: { ...baseEnv, AUTH_INIT_LIMIT: "2" },
       action: "init",
       subject: "hashed-ip",
@@ -68,10 +68,10 @@ describe("durable rate limiting", () => {
   });
 
   it("skips D1 when the edge binding rejects the request", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const limiter = vi.fn(async () => ({ success: false }));
     const result = await enforceRateLimit({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: { ...baseEnv, AUTH_RATE_LIMITER: { limit: limiter } },
       action: "callback",
       subject: "hashed-ip",
@@ -82,9 +82,9 @@ describe("durable rate limiting", () => {
   });
 
   it("falls back to D1 when the edge binding throws", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const result = await enforceRateLimit({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: {
         ...baseEnv,
         AUTH_RATE_LIMITER: {
@@ -102,10 +102,10 @@ describe("durable rate limiting", () => {
   });
 
   it("fails closed when authoritative D1 rate-limit storage fails", async () => {
-    const prisma = new FakePrisma();
-    prisma.$queryRaw = async () => { throw new Error("database unavailable"); };
+    const prisma = new FakeDb();
+    prisma.incrementRateLimit = async () => { throw new Error("database unavailable"); };
     await expect(enforceRateLimit({
-      prisma: prisma.asPrisma(), env: baseEnv, action: "init", subject: "hashed-ip",
+      db: prisma.asDb(), env: baseEnv, action: "init", subject: "hashed-ip",
     })).rejects.toMatchObject({ code: "unavailable", status: 503 });
   });
 });

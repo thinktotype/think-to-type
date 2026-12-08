@@ -1,32 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "think-to-type-local",
-  "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-29",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
-    "run_worker_first": [
-      "/.git*", "/*/.git*", "/git*", "/.env*", "/.dev.vars*", "/env*",
-      "/admin*", "/wp-admin*", "/wp-login.php*", "/phpmyadmin*",
-      "/pma*", "/server-status*", "/actuator*", "/debug*", "/console*",
-      "/cgi-bin*", "/.next*", "/.open-next*", "/.wrangler*", "/api/admin*", "/api/*/admin*",
-      "/wrangler.*", "/package.json", "/package-lock.json", "/pnpm-lock.yaml", "/yarn.lock",
-      "/bun.lockb", "/.npmrc", "/README*", "/AGENTS.md",
-      "/CLAUDE.md", "/tsconfig.json", "/next.config.*", "/wp-config.php*", "/xmlrpc.php*",
-      "/*.db", "/*.sqlite", "/*.sqlite3", "/*.sql", "/*.pem", "/*.key", "/*.p12", "/*.pfx",
-      "/*.bak", "/*.backup", "/*.orig"
-    ],
-    "html_handling": "none",
-    "not_found_handling": "none"
-  },
+  "pages_build_output_dir": "dist",
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "think-to-type-staging-local",
       "database_id": "local-only-think-to-type-staging",
-      "migrations_dir": "prisma/d1-migrations"
+      "migrations_dir": "migrations"
     }
   ],
   "ratelimits": [

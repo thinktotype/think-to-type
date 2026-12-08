@@ -1,13 +1,12 @@
-"use client";
-
 import { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router-dom";
 import { Keyboard, Menu, X, Gamepad2, BookOpen, Target, Trophy, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/context/AuthContext";
 
 export function Navbar() {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
+  const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const links = [
@@ -18,25 +17,26 @@ export function Navbar() {
     { name: "Profile", href: "/profile", desc: "Stats & Achievements", icon: User },
   ];
 
+  const accountLabel = user ? (user.username ? `@${user.username}` : "Profile") : "Login";
+  const accountHref = user ? "/profile" : "/login";
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/85 backdrop-blur-md border-b border-border">
       <div className="flex items-center justify-between px-6 md:px-12 py-3.5">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-3 group">
+        <Link to="/" className="flex items-center gap-3 group">
           <Keyboard className="w-6 h-6 text-primary group-hover:text-white transition-colors" />
           <span className="font-semibold text-lg tracking-widest uppercase">
             Think <span className="text-primary">to</span> Type
           </span>
         </Link>
-        
-        {/* Desktop Navigation Links */}
+
         <nav className="hidden md:flex items-center gap-7">
           {links.map((link) => {
             const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`));
             return (
               <Link
                 key={link.name}
-                href={link.href}
+                to={link.href}
                 className={`font-mono text-xs tracking-[0.18em] uppercase transition-colors relative flex items-center gap-1.5 py-1 ${
                   isActive ? "text-foreground font-bold" : "text-muted hover:text-foreground"
                 }`}
@@ -58,17 +58,16 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right CTA & Mobile Hamburger */}
         <div className="flex items-center gap-4">
-          <Link 
-            href="/login"
+          <Link
+            to={accountHref}
             className="hidden sm:inline-flex font-mono text-xs tracking-[0.2em] uppercase text-primary border border-primary px-4 py-2 hover:bg-primary hover:text-background transition-colors font-bold"
           >
-            Login
+            {accountLabel}
           </Link>
 
-          {/* Mobile Menu Toggle Button */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-2 text-foreground hover:text-primary transition-colors focus:outline-none"
             aria-label="Toggle navigation menu"
@@ -78,7 +77,6 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer Navigation */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -94,11 +92,11 @@ export function Navbar() {
                 return (
                   <Link
                     key={link.name}
-                    href={link.href}
+                    to={link.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center justify-between p-3 border transition-colors ${
-                      isActive 
-                        ? "border-primary bg-primary/10 text-foreground" 
+                      isActive
+                        ? "border-primary bg-primary/10 text-foreground"
                         : "border-border/70 bg-background-2 text-muted hover:text-foreground hover:border-border"
                     }`}
                   >
@@ -123,11 +121,11 @@ export function Navbar() {
 
               <div className="pt-2">
                 <Link
-                  href="/login"
+                  to={accountHref}
                   onClick={() => setMobileMenuOpen(false)}
                   className="block w-full py-3 text-center font-mono text-xs tracking-widest uppercase text-background bg-primary font-bold"
                 >
-                  Operative Login
+                  {user ? `Operative Profile (${accountLabel})` : "Operative Login"}
                 </Link>
               </div>
             </div>

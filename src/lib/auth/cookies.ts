@@ -1,4 +1,3 @@
-import type { NextResponse } from "next/server";
 import type { AuthEnv } from "./env";
 import { isSecureOrigin } from "./redirects";
 
@@ -44,49 +43,83 @@ export function maxAgeUntil(expiresAt: Date, now = new Date()): number {
   return Math.max(0, Math.floor((expiresAt.getTime() - now.getTime()) / 1000));
 }
 
+function serializeCookie(
+  name: string,
+  value: string,
+  options: {
+    httpOnly?: boolean;
+    secure?: boolean;
+    sameSite?: "Lax" | "Strict" | "None";
+    path?: string;
+    maxAge?: number;
+    expires?: Date;
+  },
+): string {
+  const parts = [`${name}=${encodeURIComponent(value)}`];
+  if (options.path) parts.push(`Path=${options.path}`);
+  if (typeof options.maxAge === "number") parts.push(`Max-Age=${options.maxAge}`);
+  if (options.expires) parts.push(`Expires=${options.expires.toUTCString()}`);
+  if (options.httpOnly) parts.push("HttpOnly");
+  if (options.secure) parts.push("Secure");
+  if (options.sameSite) parts.push(`SameSite=${options.sameSite}`);
+  return parts.join("; ");
+}
+
 export function setSessionCookie(
-  response: NextResponse,
+  response: Response,
   token: string,
   expiresAt: Date,
   secure: boolean,
 ): void {
-  response.cookies.set(cookieName(SESSION_COOKIE_BASE, secure), token, {
-    httpOnly: true,
-    secure,
-    sameSite: "lax",
-    path: "/",
-    maxAge: maxAgeUntil(expiresAt),
-  });
+  response.headers.append(
+    "Set-Cookie",
+    serializeCookie(cookieName(SESSION_COOKIE_BASE, secure), token, {
+      httpOnly: true,
+      secure,
+      sameSite: "Lax",
+      path: "/",
+      maxAge: maxAgeUntil(expiresAt),
+    }),
+  );
 }
 
-export function clearSessionCookie(response: NextResponse, secure: boolean): void {
-  response.cookies.set(cookieName(SESSION_COOKIE_BASE, secure), "", {
-    httpOnly: true,
-    secure,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-    expires: new Date(0),
-  });
+export function clearSessionCookie(response: Response, secure: boolean): void {
+  response.headers.append(
+    "Set-Cookie",
+    serializeCookie(cookieName(SESSION_COOKIE_BASE, secure), "", {
+      httpOnly: true,
+      secure,
+      sameSite: "Lax",
+      path: "/",
+      maxAge: 0,
+      expires: new Date(0),
+    }),
+  );
 }
 
-export function setOAuthStateCookie(response: NextResponse, state: string, secure: boolean): void {
-  response.cookies.set(cookieName(OAUTH_STATE_COOKIE_BASE, secure), state, {
-    httpOnly: true,
-    secure,
-    sameSite: "lax",
-    path: "/",
-    maxAge: OAUTH_STATE_TTL_SECONDS,
-  });
+export function setOAuthStateCookie(response: Response, state: string, secure: boolean): void {
+  response.headers.append(
+    "Set-Cookie",
+    serializeCookie(cookieName(OAUTH_STATE_COOKIE_BASE, secure), state, {
+      httpOnly: true,
+      secure,
+      sameSite: "Lax",
+      path: "/",
+      maxAge: OAUTH_STATE_TTL_SECONDS,
+    }),
+  );
 }
 
-export function clearOAuthStateCookie(response: NextResponse, secure: boolean): void {
-  response.cookies.set(cookieName(OAUTH_STATE_COOKIE_BASE, secure), "", {
-    httpOnly: true,
-    secure,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-    expires: new Date(0),
-  });
+export function clearOAuthStateCookie(response: Response, secure: boolean): void {
+  response.headers.append(
+    "Set-Cookie",
+    serializeCookie(cookieName(OAUTH_STATE_COOKIE_BASE, secure), "", {
+      httpOnly: true,
+      secure,
+      sameSite: "Lax",
+      path: "/",
+      maxAge: 0,
+      expires: new Date(0),
+    }),
+  );
 }

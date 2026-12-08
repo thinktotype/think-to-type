@@ -46,7 +46,8 @@ export interface AuthEnv {
 }
 
 export function getAppEnv(env: AuthEnv): string {
-  return env.APP_ENV ?? (process.env.NODE_ENV === "development" ? "development" : "production");
+  const nodeEnv = typeof process !== "undefined" ? process.env?.NODE_ENV : undefined;
+  return env.APP_ENV ?? (nodeEnv === "development" ? "development" : "production");
 }
 
 export function requireAuthSecret(env: AuthEnv): string {

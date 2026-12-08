@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { beginAuth, completeAuth, consumeStateFromRequest } from "@/lib/auth/flow";
 import { createSession } from "@/lib/auth/session";
 import type { AuthProvider } from "@/types/auth";
-import { FakePrisma } from "./helpers/fake-prisma";
+import { FakeDb } from "./helpers/fake-db";
 import { baseEnv, productionEnv } from "./helpers/env";
 import { createGoogleSigner } from "./helpers/jwt";
 
@@ -16,7 +16,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 async function beginAndConsume(
-  prisma: FakePrisma,
+  prisma: FakeDb,
   options: {
     env?: typeof baseEnv;
     provider?: AuthProvider;
@@ -27,7 +27,7 @@ async function beginAndConsume(
   const env = options.env ?? baseEnv;
   const provider = options.provider ?? "google";
   const begin = await beginAuth({
-    prisma: prisma.asPrisma(),
+    db: prisma.asDb(),
     env,
     requestUrl: `${options.requestUrl ?? localUrl}/api/auth/start`,
     provider,
@@ -37,7 +37,7 @@ async function beginAndConsume(
     clientIp: "127.0.0.1",
   });
   const consumed = await consumeStateFromRequest({
-    prisma: prisma.asPrisma(),
+    db: prisma.asDb(),
     env,
     provider,
     state: begin.state,
@@ -52,9 +52,9 @@ function googleFetch(idToken: string) {
 
 describe("beginAuth", () => {
   it("builds a Google authorization URL with PKCE, nonce, and the strict callback", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const result = await beginAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/start`,
       provider: "google",
@@ -77,9 +77,9 @@ describe("beginAuth", () => {
   });
 
   it("builds a scoped GitHub URL without leaking a nonce", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const result = await beginAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/start`,
       provider: "github",
@@ -95,10 +95,10 @@ describe("beginAuth", () => {
   });
 
   it("rejects unknown providers, cross-origin requests, and unsafe redirects", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     await expect(
       beginAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         requestUrl: `${localUrl}/api/auth/start`,
         provider: "discord",
@@ -110,7 +110,7 @@ describe("beginAuth", () => {
 
     await expect(
       beginAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: productionEnv,
         requestUrl: "https://evil.example/api/auth/start",
         provider: "google",
@@ -121,7 +121,7 @@ describe("beginAuth", () => {
     ).rejects.toMatchObject({ code: "invalid_origin" });
 
     const result = await beginAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/start`,
       provider: "google",
@@ -135,10 +135,10 @@ describe("beginAuth", () => {
   });
 
   it("fails closed when production Turnstile or provider credentials are missing", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     await expect(
       beginAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: { ...productionEnv, TURNSTILE_SECRET_KEY: "" },
         requestUrl: "https://app.example.com/api/auth/start",
         provider: "google",
@@ -150,7 +150,7 @@ describe("beginAuth", () => {
 
     await expect(
       beginAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: { ...baseEnv, GOOGLE_CLIENT_SECRET: "" },
         requestUrl: `${localUrl}/api/auth/start`,
         provider: "google",
@@ -162,10 +162,10 @@ describe("beginAuth", () => {
   });
 
   it("rejects a failed Turnstile challenge", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     await expect(
       beginAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: { ...baseEnv, TURNSTILE_SECRET_KEY: "secret" },
         requestUrl: `${localUrl}/api/auth/start`,
         provider: "google",
@@ -179,7 +179,7 @@ describe("beginAuth", () => {
   });
 
   it("denies an exhausted initiation quota before calling Siteverify", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const fetchImpl = vi.fn(async () => jsonResponse({
       success: true,
       hostname: "localhost",
@@ -187,7 +187,7 @@ describe("beginAuth", () => {
       challenge_ts: new Date().toISOString(),
     }));
     const input = {
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: { ...baseEnv, AUTH_INIT_LIMIT: "1", TURNSTILE_SECRET_KEY: "configured" },
       requestUrl: `${localUrl}/api/auth/start`,
       provider: "google",
@@ -203,7 +203,7 @@ describe("beginAuth", () => {
   });
 
   it("limits auth initiation per subject", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     for (let attempt = 0; attempt < 10; attempt += 1) {
       await beginAndConsume(prisma);
     }
@@ -213,13 +213,13 @@ describe("beginAuth", () => {
 
 describe("completeAuth", () => {
   it("creates a new account, stores an opaque session, and redirects to the allowlisted page", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const signer = await createGoogleSigner();
     const { consumed } = await beginAndConsume(prisma);
     const idToken = await signer.sign({ nonce: consumed.nonce ?? "" });
 
     const result = await completeAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/google/callback`,
       consumed,
@@ -241,12 +241,12 @@ describe("completeAuth", () => {
   });
 
   it("signs in an already linked account without creating a duplicate", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const signer = await createGoogleSigner();
 
     const first = await beginAndConsume(prisma);
     await completeAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/google/callback`,
       consumed: first.consumed,
@@ -260,7 +260,7 @@ describe("completeAuth", () => {
 
     const second = await beginAndConsume(prisma);
     const result = await completeAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/google/callback`,
       consumed: second.consumed,
@@ -279,7 +279,7 @@ describe("completeAuth", () => {
   });
 
   it("does not auto-link an existing email and creates no session", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const existing = prisma.seedUser({
       email: "user@example.com",
       emailVerified: new Date(),
@@ -291,7 +291,7 @@ describe("completeAuth", () => {
 
     await expect(
       completeAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         requestUrl: `${localUrl}/api/auth/google/callback`,
         consumed,
@@ -311,15 +311,15 @@ describe("completeAuth", () => {
   });
 
   it("explicitly links a provider and rotates the existing session", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const user = prisma.seedUser({ name: "Owner" });
-    const oldSession = await createSession(prisma.asPrisma(), user.id);
+    const oldSession = await createSession(prisma.asDb(), user.id);
     const signer = await createGoogleSigner();
     const { consumed } = await beginAndConsume(prisma, { linkUserId: user.id });
     const idToken = await signer.sign({ nonce: consumed.nonce ?? "" });
 
     const result = await completeAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/google/callback`,
       consumed,
@@ -340,7 +340,7 @@ describe("completeAuth", () => {
   });
 
   it("rejects a link flow completed by a different or logged-out user", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const owner = prisma.seedUser({ name: "Owner" });
     const other = prisma.seedUser({ name: "Other" });
     const signer = await createGoogleSigner();
@@ -349,7 +349,7 @@ describe("completeAuth", () => {
 
     await expect(
       completeAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         requestUrl: `${localUrl}/api/auth/google/callback`,
         consumed,
@@ -368,11 +368,11 @@ describe("completeAuth", () => {
   it("rejects a mismatched nonce and provider errors", async () => {
     const signer = await createGoogleSigner();
 
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const first = await beginAndConsume(prisma);
     await expect(
       completeAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         requestUrl: `${localUrl}/api/auth/google/callback`,
         consumed: first.consumed,
@@ -388,7 +388,7 @@ describe("completeAuth", () => {
     const second = await beginAndConsume(prisma);
     await expect(
       completeAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         requestUrl: `${localUrl}/api/auth/google/callback`,
         consumed: second.consumed,
@@ -403,13 +403,13 @@ describe("completeAuth", () => {
   });
 
   it("limits new account creation independently of initiation limits", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const signer = await createGoogleSigner();
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const { consumed } = await beginAndConsume(prisma);
       await completeAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         requestUrl: `${localUrl}/api/auth/google/callback`,
         consumed,
@@ -431,7 +431,7 @@ describe("completeAuth", () => {
     const sixth = await beginAndConsume(prisma);
     await expect(
       completeAuth({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         requestUrl: `${localUrl}/api/auth/google/callback`,
         consumed: sixth.consumed,
@@ -454,7 +454,7 @@ describe("completeAuth", () => {
   });
 
   it("creates an account from GitHub's authenticated API with a verified email", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const { consumed } = await beginAndConsume(prisma, { provider: "github" });
 
     const fetchImpl = vi.fn(async (input: string | URL | Request) => {
@@ -478,7 +478,7 @@ describe("completeAuth", () => {
     });
 
     const result = await completeAuth({
-      prisma: prisma.asPrisma(),
+      db: prisma.asDb(),
       env: baseEnv,
       requestUrl: `${localUrl}/api/auth/github/callback`,
       consumed,
@@ -500,12 +500,12 @@ describe("completeAuth", () => {
 
 describe("callback state binding", () => {
   it("rejects a provider mismatch before consuming the state", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const { begin } = await beginAndConsume(prisma);
 
     await expect(
       consumeStateFromRequest({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         provider: "github",
         state: begin.state,
@@ -515,12 +515,12 @@ describe("callback state binding", () => {
   });
 
   it("requires the state cookie to match the query state", async () => {
-    const prisma = new FakePrisma();
+    const prisma = new FakeDb();
     const { begin } = await beginAndConsume(prisma);
 
     await expect(
       consumeStateFromRequest({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         provider: "google",
         state: begin.state,
@@ -530,7 +530,7 @@ describe("callback state binding", () => {
 
     await expect(
       consumeStateFromRequest({
-        prisma: prisma.asPrisma(),
+        db: prisma.asDb(),
         env: baseEnv,
         provider: "google",
         state: begin.state,

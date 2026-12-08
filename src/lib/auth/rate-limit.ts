@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { AppDb } from "@/lib/db";
 import { hmacHex } from "./crypto";
 import type { AuthEnv } from "./env";
 import { AuthError } from "./errors";
@@ -99,7 +99,7 @@ export async function hashRateLimitSubject(value: string, secret: string): Promi
 }
 
 export async function enforceRateLimitForSubjects(input: {
-  prisma: PrismaClient;
+  db: AppDb;
   env: AuthEnv;
   action: RateLimitAction;
   subjects: readonly string[];
@@ -110,7 +110,7 @@ export async function enforceRateLimitForSubjects(input: {
   for (const subject of new Set(input.subjects)) {
     const hashed = await hashRateLimitSubject(subject, input.secret);
     result = await enforceRateLimit({
-      prisma: input.prisma,
+      db: input.db,
       env: input.env,
       action: input.action,
       subject: hashed,
@@ -127,7 +127,7 @@ export async function enforceRateLimitForSubjects(input: {
  * limiter rejects the request.
  */
 export async function enforceRateLimit(input: {
-  prisma: PrismaClient;
+  db: AppDb;
   env: AuthEnv;
   action: RateLimitAction;
   subject: string;
@@ -154,21 +154,15 @@ export async function enforceRateLimit(input: {
   const expiresAt = new Date(windowStart.getTime() + policy.windowSeconds * 2000);
   let count: number;
   try {
-    const rows = await input.prisma.$queryRaw<Array<{ count: number | bigint }>>`
-      INSERT INTO "AuthRateLimit" ("key", "windowStart", "count", "expiresAt")
-      VALUES (${key}, ${windowStart}, 1, ${expiresAt})
-      ON CONFLICT("key", "windowStart") DO UPDATE SET "count" = "count" + 1
-      RETURNING "count"
-    `;
-    count = Number(rows[0]?.count ?? 1);
+    count = await input.db.incrementRateLimit(key, windowStart, expiresAt);
   } catch {
     logAuthEvent("rate_limiter_d1_error", { action: input.action });
     throw new AuthError("unavailable", 503);
   }
 
   if (Math.random() < 0.02) {
-    await input.prisma.authRateLimit
-      .deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 86_400_000) } } })
+    await input.db
+      .pruneExpiredRateLimits(new Date(now.getTime() - 86_400_000))
       .catch(() => undefined);
   }
 
