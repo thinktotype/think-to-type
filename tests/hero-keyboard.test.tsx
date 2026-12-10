@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { HeroKeyboardStage } from "@/components/HeroKeyboardStage";
+import { GamesHubPage } from "@/pages/GamesHubPage";
 import { HomePage } from "@/pages/HomePage";
 
 describe("HomePage and interactive 3D HeroKeyboardStage", () => {
@@ -33,5 +34,19 @@ describe("HomePage and interactive 3D HeroKeyboardStage", () => {
     expect(html).not.toContain("#D8FF3E");
     expect(html).not.toContain("SYSTEM ARCHITECTURE");
     expect(html).not.toContain("PROPRIETARY ENGINE");
+  });
+
+  it("renders GamesHubPage with blue theme, spotlight stage, and horizontal snap reel", () => {
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(GamesHubPage)));
+
+    expect(html).toContain("Typing<br/>Arcade");
+    expect(html).toContain("bg-[#2563EB]");
+    expect(html).toContain("snap-x");
+    expect(html).toContain("Typing Ninja");
+    expect(html).toContain("Word Race");
+    expect(html).toContain("Asteroid Defense");
+    expect(html).toContain("Word Puzzle");
+    expect(html).toContain("Number Matrix");
+    expect(html).not.toContain("Skill Games");
   });
 });
