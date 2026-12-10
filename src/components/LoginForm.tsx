@@ -25,8 +25,8 @@ export function LoginForm({
   const handleToken = useCallback((value: string | null) => setToken(value), []);
 
   return (
-    <div className="bg-[#F6EDD6] text-[#171510] py-16 px-6 flex items-center justify-center min-h-[82vh] relative overflow-hidden">
-      <ContourPattern stroke="#171510" opacity={0.05} className="absolute inset-0 w-full h-full" />
+    <div className="bg-[var(--page-bg)] text-[var(--page-ink)] py-16 px-6 flex items-center justify-center min-h-[82vh] relative overflow-hidden">
+      <ContourPattern stroke="currentColor" opacity={0.05} className="absolute inset-0 w-full h-full" />
 
       <div className="relative w-full max-w-md z-10">
         {/* Tilted Vermilion Accent Backing Frame */}
@@ -39,7 +39,7 @@ export function LoginForm({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 280, damping: 24 }}
-          className="relative rounded-[28px] bg-[#171510] text-[#F6EDD6] p-8 sm:p-10 shadow-2xl overflow-hidden"
+          className="relative rounded-[28px] bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-8 sm:p-10 shadow-2xl overflow-hidden"
         >
           <ContourPattern stroke="#F6EDD6" opacity={0.07} className="absolute inset-0 w-full h-full" />
 

@@ -175,12 +175,12 @@ export function LearnPage() {
         </div>
       </section>
 
-      {/* Warm Cream Curriculum Cards Stage */}
-      <section className="bg-[#F6EDD6] text-[#171510] py-14 md:py-20 px-6 md:px-12 flex-1">
+      {/* Curriculum Cards Stage (Charcoal in Dark Mode, Cream in Light Mode) */}
+      <section className="bg-[var(--page-bg)] text-[var(--page-ink)] py-14 md:py-20 px-6 md:px-12 flex-1">
         <div className="max-w-6xl mx-auto">
           {/* Filter and Search Bar */}
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-[#171510]/15">
-            <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-[#171510] p-1.5 shadow-md">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-[var(--page-border)]">
+            <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] p-1.5 shadow-md">
               {tracks.map(t => {
                 const active = selectedTrack === t.id;
                 return (
@@ -206,13 +206,13 @@ export function LearnPage() {
             </div>
 
             <div className="relative w-full lg:w-72">
-              <Search className="w-4 h-4 text-[#171510]/55 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[var(--page-ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search lessons & stories..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#FFFDF7] border border-[#171510]/20 text-[#171510] font-mono text-xs placeholder:text-[#171510]/45 focus:outline-none focus:border-[#171510] transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--card-surface)] border border-[var(--page-border)] text-[var(--page-ink)] font-mono text-xs placeholder:text-[var(--page-ink-muted)] focus:outline-none focus:border-[#D8FF3E] transition-colors"
               />
             </div>
           </div>
@@ -232,7 +232,7 @@ export function LearnPage() {
                     opacity: { duration: 0.25, delay: Math.min(idx * 0.03, 0.25) },
                     y: { type: "spring", stiffness: 360, damping: 24 },
                   }}
-                  className="rounded-3xl flex flex-col justify-between p-6 border border-[#171510]/15 bg-[#171510] text-[#F6EDD6] group hover:border-[#D8FF3E] hover:shadow-[0_24px_48px_-20px_rgba(20,19,15,0.65)] transition-colors duration-200 relative overflow-hidden"
+                  className="rounded-3xl flex flex-col justify-between p-6 border border-[var(--elevated-obsidian-border)] bg-[var(--elevated-obsidian)] text-[#F6EDD6] group hover:border-[#D8FF3E] hover:shadow-[0_24px_48px_-20px_rgba(0,0,0,0.65)] transition-colors duration-200 relative overflow-hidden"
                 >
                   {/* Animated Neon-Green Top Sweep */}
                   <div className="absolute top-0 left-0 w-full h-1 bg-[#D8FF3E] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />

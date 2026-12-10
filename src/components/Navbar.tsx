@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Gamepad2, BookOpen, Target, Trophy, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BrandLogo } from "@/components/BrandLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 export function Navbar() {
@@ -92,7 +93,11 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="hidden sm:inline-flex">
+            <ThemeToggle variant="compact" />
+          </div>
+
           <Link
             to={accountHref}
             className={`hidden sm:inline-flex items-center rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${user
@@ -148,7 +153,9 @@ export function Navbar() {
                 );
               })}
 
-              <div className="pt-2">
+              <div className="pt-2 space-y-2.5">
+                <ThemeToggle variant="full" />
+
                 <Link
                   to={accountHref}
                   onClick={() => setMobileMenuOpen(false)}

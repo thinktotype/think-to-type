@@ -203,7 +203,7 @@ export function ProfileClient({
   const handleUsernameToken = useCallback((token: string | null) => setUsernameToken(token), []);
 
   return (
-    <div className="bg-[#F6EDD6] text-[#171510] min-h-full py-12 md:py-16 px-6 md:px-12">
+    <div className="bg-[var(--page-bg)] text-[var(--page-ink)] min-h-full py-12 md:py-16 px-6 md:px-12">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center gap-3 mb-10">
           <StarburstMark className="w-6 h-6 text-[#FF6B2B]" />
@@ -231,7 +231,7 @@ export function ProfileClient({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Left Column: User Identity Card */}
-          <div className="md:col-span-1 rounded-3xl bg-[#171510] text-[#F6EDD6] p-8 flex flex-col items-center text-center shadow-xl">
+          <div className="md:col-span-1 rounded-3xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-8 flex flex-col items-center text-center shadow-xl">
             <div className="w-24 h-24 border-2 border-[#FF6B2B] rounded-full flex items-center justify-center mb-6 bg-black/40 relative overflow-hidden">
               {user?.image ? (
                 <img src={user.image} alt={user.name || "Profile"} className="w-full h-full object-cover" />
@@ -470,7 +470,7 @@ export function ProfileClient({
             </motion.div>
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-3xl bg-[#171510] text-[#F6EDD6] p-6 flex flex-col shadow-lg"
+              className="rounded-3xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-6 flex flex-col shadow-lg"
             >
               <div className="flex items-center gap-3 mb-4 text-[#EAE0C4]/70">
                 <Award className="w-4 h-4 text-[#FF6B2B]" />
@@ -480,20 +480,20 @@ export function ProfileClient({
             </motion.div>
             <motion.div
               whileHover={{ y: -4 }}
-              className="rounded-3xl bg-[#FFFDF7] text-[#171510] border border-[#171510]/10 p-6 flex flex-col shadow-lg"
+              className="rounded-3xl bg-[var(--card-surface)] text-[var(--page-ink)] border border-[var(--page-border)] p-6 flex flex-col shadow-lg"
             >
-              <div className="flex items-center gap-3 mb-4 text-[#171510]/70">
+              <div className="flex items-center gap-3 mb-4 text-[var(--page-ink-muted)]">
                 <Trophy className="w-4 h-4 text-[#FF6B2B]" />
                 <span className="font-mono text-[10px] font-bold tracking-widest uppercase">Badges Unlocked</span>
               </div>
-              <div className="text-4xl font-mono font-bold text-[#171510] tabular-nums">
+              <div className="text-4xl font-mono font-bold text-[var(--page-ink)] tabular-nums">
                 {profileData?.achievements?.length ?? 0}
               </div>
             </motion.div>
           </div>
 
           {/* Keyboard Heatmap */}
-          <div className="rounded-3xl bg-[#171510] text-[#F6EDD6] p-8 shadow-xl">
+          <div className="rounded-3xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-8 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
               <Flame className="w-5 h-5 text-[#FF6B2B]" />
               <h3 className="text-xl font-bold tracking-tight uppercase">Keyboard Heatmap</h3>
@@ -534,20 +534,20 @@ export function ProfileClient({
             </div>
           </div>
 
-          {profileError ? <p role="alert" className="font-mono text-xs text-red-700 font-semibold">{profileError}</p> : null}
+          {profileError ? <p role="alert" className="font-mono text-xs text-red-700 dark:text-red-400 font-semibold">{profileError}</p> : null}
           {profileData?.page.hasMore ? (
             <button
               type="button"
               onClick={loadMoreScores}
               disabled={loadingMore}
-              className="self-start rounded-full bg-[#171510] text-[#F6EDD6] px-6 py-3 font-mono text-xs uppercase tracking-widest hover:bg-[#FF6B2B] hover:text-[#171510] transition-colors disabled:opacity-50"
+              className="self-start rounded-full bg-[#171510] dark:bg-[#252833] border border-transparent dark:border-white/15 text-[#F6EDD6] px-6 py-3 font-mono text-xs uppercase tracking-widest hover:bg-[#FF6B2B] hover:text-[#171510] transition-colors disabled:opacity-50"
             >
               {loadingMore ? "Loading…" : "Load more typing history"}
             </button>
           ) : null}
 
           {/* Trophy Case */}
-          <div className="rounded-3xl bg-[#171510] text-[#F6EDD6] p-8 shadow-xl">
+          <div className="rounded-3xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-8 shadow-xl">
             <h3 className="text-xl font-bold tracking-tight uppercase mb-6 flex items-center gap-3">
               <Trophy className="w-5 h-5 text-[#F4D35E]" /> Trophy Case
             </h3>

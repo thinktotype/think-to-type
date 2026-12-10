@@ -19,8 +19,8 @@ export function NotFoundPage() {
   }, []);
 
   return (
-    <section className="min-h-[78svh] bg-[#F6EDD6] text-[#171510] px-6 py-16 flex items-center justify-center">
-      <div className="w-full max-w-lg rounded-2xl bg-[#171510] text-[#F6EDD6] p-8 sm:p-10 text-center border border-[#171510]/15 shadow-lg">
+    <section className="min-h-[78svh] bg-[var(--page-bg)] text-[var(--page-ink)] px-6 py-16 flex items-center justify-center">
+      <div className="w-full max-w-lg rounded-2xl bg-[var(--elevated-obsidian)] text-[#F6EDD6] p-8 sm:p-10 text-center border border-[var(--elevated-obsidian-border)] shadow-lg">
         <div className="mx-auto mb-6 w-full max-w-[300px] rounded-xl overflow-hidden bg-[#F6EDD6]">
           <img
             src="/404-broken-wire.svg"

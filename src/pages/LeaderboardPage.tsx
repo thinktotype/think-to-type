@@ -111,10 +111,10 @@ export function LeaderboardPage() {
         </div>
       </section>
 
-      {/* Cream Editorial Rankings Stage */}
-      <section className="bg-[#F6EDD6] text-[#171510] py-12 md:py-16 px-6 md:px-12 flex-1">
+      {/* Rankings Stage */}
+      <section className="bg-[var(--page-bg)] text-[var(--page-ink)] py-12 md:py-16 px-6 md:px-12 flex-1">
         <div className="max-w-5xl mx-auto">
-          <div className="flex flex-wrap gap-1.5 mb-8 rounded-2xl bg-[#171510] p-1.5 w-fit max-w-full shadow-md">
+          <div className="flex flex-wrap gap-1.5 mb-8 rounded-2xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] p-1.5 w-fit max-w-full shadow-md">
             {MODE_FILTERS.map((mode) => {
               const active = selectedMode === mode.id;
               return (
@@ -159,8 +159,8 @@ export function LeaderboardPage() {
                     idx === 0
                       ? "bg-[#F4D35E] text-[#171510] border-[#171510]/15 sm:rotate-[-1.5deg]"
                       : idx === 1
-                        ? "bg-[#FFFDF7] text-[#171510] border-[#171510]/15"
-                        : "bg-[#171510] text-[#F6EDD6] border-white/10 sm:rotate-[1.5deg]"
+                        ? "bg-[var(--card-surface)] text-[var(--page-ink)] border-[var(--page-border)]"
+                        : "bg-[var(--elevated-obsidian)] text-[#F6EDD6] border-[var(--elevated-obsidian-border)] sm:rotate-[1.5deg]"
                   }`}
                 >
                   <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider mb-3">
@@ -177,7 +177,7 @@ export function LeaderboardPage() {
             </div>
           )}
 
-          <div className="rounded-3xl bg-[#171510] text-[#F6EDD6] overflow-hidden overflow-x-auto shadow-[0_22px_50px_-20px_rgba(23,21,16,0.6)]">
+          <div className="rounded-3xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] overflow-hidden overflow-x-auto shadow-[0_22px_50px_-20px_rgba(0,0,0,0.6)]">
             <table className="w-full text-left font-mono text-sm">
               <thead>
                 <tr className="border-b border-white/10 text-[#EAE0C4]/70 text-[11px] tracking-wider uppercase bg-black/25">

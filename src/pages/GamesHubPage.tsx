@@ -593,10 +593,10 @@ export function GamesHubPage() {
         </motion.div>
       </section>
 
-      {/* Cream Editorial Footer Strip & Leaderboard Link */}
-      <section className="bg-[#F6EDD6] text-[#171510] py-12 px-6 md:px-12">
+      {/* Bottom Editorial Strip & Leaderboard Link */}
+      <section className="bg-[var(--page-bg)] text-[var(--page-ink)] py-12 px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
-          <div className="rounded-3xl p-8 bg-[#171510] text-[#F6EDD6] flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
+          <div className="rounded-3xl p-8 bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-2xl">
             <ContourPattern stroke="#60A5FA" opacity={0.09} className="absolute inset-0 w-full h-full" />
             <div className="relative z-10">
               <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#60A5FA] mb-1">

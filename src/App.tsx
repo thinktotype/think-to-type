@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { VercelRedirect } from "@/components/VercelRedirect";
 import { AuthProvider } from "@/context/AuthContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { isVercelRuntime } from "@/lib/auth/env";
 import { getLiveSiteOrigin } from "@/lib/redirect-config";
 import { isImmersiveArcadePath } from "@/modules/arcade";
@@ -75,12 +76,14 @@ export function App() {
 
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <AuthProvider>
-          <ScrollToTop />
-          <AppShell />
-        </AuthProvider>
-      </BrowserRouter>
+      <ThemeProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <ScrollToTop />
+            <AppShell />
+          </AuthProvider>
+        </BrowserRouter>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

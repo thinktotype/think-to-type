@@ -314,7 +314,7 @@ export function HomePage() {
 
         {/* Carved Bottom-Left Mode Switcher Tab Box (Hover previews 3D deck; click navigates directly) */}
         <div className="relative z-10 max-w-7xl mx-auto px-0 sm:px-6 md:px-12">
-          <div className="w-full sm:w-[340px] rounded-t-3xl sm:rounded-tr-3xl sm:rounded-tl-2xl bg-[#F6EDD6] p-3 sm:p-3.5 shadow-[0_-10px_30px_rgba(23,21,16,0.18)]">
+          <div className="w-full sm:w-[340px] rounded-t-3xl sm:rounded-tr-3xl sm:rounded-tl-2xl bg-[var(--page-bg)] p-3 sm:p-3.5 shadow-[0_-10px_30px_rgba(23,21,16,0.18)]">
             <div className="flex flex-col gap-1">
               {HERO_MODES.map((mode) => {
                 const isSelected = heroMode === mode.id;
@@ -326,20 +326,20 @@ export function HomePage() {
                     onFocus={() => setHeroMode(mode.id)}
                     onClick={() => setHeroMode(mode.id)}
                     className={`relative flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-colors text-left cursor-pointer ${
-                      isSelected ? "text-[#F6EDD6]" : "text-[#171510] hover:bg-[#171510]/8"
+                      isSelected ? "text-[#F6EDD6]" : "text-[var(--page-ink)] hover:bg-black/[0.06] dark:hover:bg-white/10"
                     }`}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="hero-mode-pill"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[#171510]"
+                        className="absolute inset-0 rounded-xl bg-[#171510] dark:bg-[#252833] border border-transparent dark:border-white/15"
                       />
                     )}
                     <span className="relative z-10">{mode.label}</span>
                     <ArrowRight
                       className={`relative z-10 w-3.5 h-3.5 transition-colors ${
-                        isSelected ? "text-[#FF6B2B]" : "text-[#171510]/60"
+                        isSelected ? "text-[#FF6B2B]" : "text-[var(--page-ink-muted)]"
                       }`}
                     />
                   </Link>
@@ -351,12 +351,12 @@ export function HomePage() {
       </section>
 
       {/* ================================================================= */}
-      {/* 2. CREAM EDITORIAL BAND — ACCORDION + FLOATING TILTED CHART CARD  */}
+      {/* 2. EDITORIAL BAND — ACCORDION + FLOATING TILTED CHART CARD        */}
       {/* ================================================================= */}
-      <section className="bg-[#F6EDD6] text-[#171510] py-20 md:py-28 px-6 md:px-12 relative overflow-hidden">
+      <section className="bg-[var(--page-bg)] text-[var(--page-ink)] py-20 md:py-28 px-6 md:px-12 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none hidden lg:block absolute right-6 top-16 font-bold uppercase tracking-tighter text-[11rem] leading-none text-[#171510]/[0.05]"
+          className="pointer-events-none select-none hidden lg:block absolute right-6 top-16 font-bold uppercase tracking-tighter text-[11rem] leading-none text-[#171510]/[0.05] dark:text-white/[0.04]"
         >
           FLOW
         </div>
@@ -382,8 +382,8 @@ export function HomePage() {
                     transition={{ type: "spring", stiffness: 360, damping: 30 }}
                     className={`rounded-2xl overflow-hidden border transition-colors ${
                       isOpen
-                        ? "bg-[#171510] text-[#F6EDD6] border-[#171510] shadow-[0_18px_36px_-18px_rgba(23,21,16,0.65)]"
-                        : "bg-transparent text-[#171510] border-[#171510]/15 hover:border-[#171510]/40"
+                        ? "bg-[var(--elevated-obsidian)] text-[#F6EDD6] border-[var(--elevated-obsidian-border)] shadow-[0_18px_36px_-18px_rgba(0,0,0,0.65)]"
+                        : "bg-transparent text-[var(--page-ink)] border-[var(--page-border)] hover:border-[#FF6B2B]/55"
                     }`}
                   >
                     <button
@@ -392,14 +392,14 @@ export function HomePage() {
                       className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
                     >
                       <span className="font-semibold text-sm sm:text-base flex items-center gap-3">
-                        <span className={isOpen ? "text-[#FF6B2B]" : "text-[#FF6B2B]"}>
+                        <span className="text-[#FF6B2B]">
                           {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                         </span>
                         {item.title}
                       </span>
                       <span
                         className={`font-mono text-[11px] uppercase ${
-                          isOpen ? "text-[#EAE0C4]/70" : "text-[#171510]/50"
+                          isOpen ? "text-[#EAE0C4]/70" : "text-[var(--page-ink-muted)]"
                         }`}
                       >
                         0{idx + 1}
@@ -494,7 +494,7 @@ export function HomePage() {
               </div>
             </motion.div>
 
-            <p className="text-xs sm:text-sm text-[#171510]/75 max-w-md mt-6 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--page-ink-muted)] max-w-md mt-6 leading-relaxed">
               Every keystroke records clean velocity, accuracy, and timing data locally in your browser—and optionally syncs verified sprints when you sign in.
             </p>
           </div>
@@ -504,10 +504,10 @@ export function HomePage() {
       {/* ================================================================= */}
       {/* 3. FLOATING OBSIDIAN SHOWCASE + TILTED FLOATING METRIC CARDS      */}
       {/* ================================================================= */}
-      <section className="bg-[#F6EDD6] pb-20 md:pb-28 px-6 md:px-12">
+      <section className="bg-[var(--page-bg)] pb-20 md:pb-28 px-6 md:px-12">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Dark Bento Card */}
-          <div className="lg:col-span-9 rounded-[28px] bg-[#171510] text-[#F6EDD6] p-7 sm:p-10 relative overflow-hidden">
+          <div className="lg:col-span-9 rounded-[28px] bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-7 sm:p-10 relative overflow-hidden">
             <ContourPattern stroke="#F6EDD6" opacity={0.07} className="absolute inset-0 w-full h-full" />
 
             <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
@@ -642,7 +642,7 @@ export function HomePage() {
       {/* ================================================================= */}
       {/* 4. GUIDED TOUCH TYPING — 3D FANNED PERSPECTIVE CARD DECK          */}
       {/* ================================================================= */}
-      <section className="bg-[#F6EDD6] text-[#171510] pb-20 md:pb-28 px-6 md:px-12 border-b border-[#171510]/10">
+      <section className="bg-[var(--page-bg)] text-[var(--page-ink)] pb-20 md:pb-28 px-6 md:px-12 border-b border-[var(--page-border)]">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <h2 className="text-4xl sm:text-5xl xl:text-6xl font-bold uppercase tracking-tight leading-[0.94]">
@@ -650,7 +650,7 @@ export function HomePage() {
               <br />
               <span className="text-[#FF6B2B]">Typing</span> By The Numbers.
             </h2>
-            <p className="text-sm text-[#171510]/75 max-w-sm leading-relaxed">
+            <p className="text-sm text-[var(--page-ink-muted)] max-w-sm leading-relaxed">
               Every key press in our curriculum lights an interactive mechanical guide with finger anchors before raw speed starts.
             </p>
           </div>
@@ -668,7 +668,7 @@ export function HomePage() {
                 {activeLesson.title}
               </h3>
 
-              <p className="text-sm sm:text-base text-[#171510]/80 leading-relaxed mb-5 max-w-md">
+              <p className="text-sm sm:text-base text-[var(--page-ink-muted)] leading-relaxed mb-5 max-w-md">
                 {activeLesson.desc}
               </p>
 
@@ -676,7 +676,7 @@ export function HomePage() {
                 {activeLesson.keys.map((k) => (
                   <span
                     key={k}
-                    className="rounded-md bg-[#FAF3E3] border border-[#171510]/20 border-b-[3px] px-2.5 py-1 font-mono text-xs font-bold text-[#171510]"
+                    className="rounded-md bg-[var(--card-surface-alt)] border border-[var(--page-border)] border-b-[3px] px-2.5 py-1 font-mono text-xs font-bold text-[var(--page-ink)]"
                   >
                     {k}
                   </span>
@@ -686,14 +686,14 @@ export function HomePage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   to={`/learn/${activeLesson.slug}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#171510] text-[#F6EDD6] px-6 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#FF6B2B] hover:text-[#171510] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#171510] dark:bg-[#252833] border border-transparent dark:border-white/15 text-[#F6EDD6] px-6 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#FF6B2B] hover:text-[#171510] transition-colors"
                 >
                   Start {activeLesson.tag} Drill
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
                   to="/learn"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[#171510]/75 hover:text-[#FF6B2B] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--page-ink-muted)] hover:text-[#FF6B2B] transition-colors"
                 >
                   All 20+ Lessons
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -754,10 +754,10 @@ export function HomePage() {
               </div>
 
               <div className="mt-6 flex items-baseline gap-4">
-                <span className="text-5xl sm:text-6xl font-bold font-mono tracking-tight tabular-nums text-[#171510]">
+                <span className="text-5xl sm:text-6xl font-bold font-mono tracking-tight tabular-nums text-[var(--page-ink)]">
                   20+
                 </span>
-                <span className="font-mono text-xs uppercase tracking-wider text-[#171510]/70 max-w-[160px]">
+                <span className="font-mono text-xs uppercase tracking-wider text-[var(--page-ink-muted)] max-w-[160px]">
                   Curriculum Drills &amp; Interactive Stories
                 </span>
               </div>
@@ -769,7 +769,7 @@ export function HomePage() {
       {/* ================================================================= */}
       {/* 5. FIVE PLAYABLE ARCADE MODES — INTERACTIVE EXPANDING STRIP ROWS  */}
       {/* ================================================================= */}
-      <section className="bg-[#F6EDD6] text-[#171510] py-20 md:py-24 px-6 md:px-12">
+      <section className="bg-[var(--page-bg)] text-[var(--page-ink)] py-20 md:py-24 px-6 md:px-12">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
@@ -783,13 +783,13 @@ export function HomePage() {
 
             <Link
               to="/games"
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest font-bold text-[#171510] hover:text-[#FF6B2B] transition-colors shrink-0"
+              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest font-bold text-[var(--page-ink)] hover:text-[#FF6B2B] transition-colors shrink-0"
             >
               Open Arcade Hub <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="divide-y divide-[#171510]/15 border-y border-[#171510]/15">
+          <div className="divide-y divide-[var(--page-border)] border-y border-[var(--page-border)]">
             {ARCADE_MODES.map((game, index) => {
               const Icon = game.icon;
               const isActive = index === activeArcadeIndex;
@@ -803,14 +803,14 @@ export function HomePage() {
                   <div
                     onClick={() => setActiveArcadeIndex(index)}
                     className={`relative rounded-3xl px-5 sm:px-7 py-5 sm:py-6 transition-colors cursor-pointer ${
-                      isActive ? "text-[#F6EDD6]" : "text-[#171510] hover:bg-[#171510]/[0.04]"
+                      isActive ? "text-[#F6EDD6]" : "text-[var(--page-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.04]"
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="arcade-active-strip"
                         transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        className="absolute inset-0 rounded-3xl bg-[#171510] overflow-hidden shadow-[0_22px_45px_-20px_rgba(23,21,16,0.75)]"
+                        className="absolute inset-0 rounded-3xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] overflow-hidden shadow-[0_22px_45px_-20px_rgba(0,0,0,0.75)]"
                       >
                         <ContourPattern
                           stroke="#F6EDD6"
@@ -824,7 +824,7 @@ export function HomePage() {
                       <div className="md:col-span-3 flex items-center gap-3">
                         <span
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                            isActive ? "bg-[#FF6B2B] text-[#171510]" : "bg-[#171510]/8 text-[#FF6B2B]"
+                            isActive ? "bg-[#FF6B2B] text-[#171510]" : "bg-black/8 dark:bg-white/10 text-[#FF6B2B]"
                           }`}
                         >
                           <Icon className="w-4 h-4" />
@@ -835,7 +835,7 @@ export function HomePage() {
                           </div>
                           <div
                             className={`font-mono text-[10px] uppercase tracking-wider ${
-                              isActive ? "text-[#EAE0C4]/65" : "text-[#171510]/55"
+                              isActive ? "text-[#EAE0C4]/65" : "text-[var(--page-ink-muted)]"
                             }`}
                           >
                             {game.category} · {game.difficulty}
@@ -846,7 +846,7 @@ export function HomePage() {
                       <div className="md:col-span-4">
                         <p
                           className={`text-xs sm:text-sm leading-relaxed ${
-                            isActive ? "text-[#EAE0C4]/85" : "text-[#171510]/70"
+                            isActive ? "text-[#EAE0C4]/85" : "text-[var(--page-ink-muted)]"
                           }`}
                         >
                           {game.desc}
@@ -878,7 +878,7 @@ export function HomePage() {
                               </div>
                             </motion.div>
                           ) : (
-                            <div className="font-mono text-xs text-[#171510]/55 hidden md:block">
+                            <div className="font-mono text-xs text-[var(--page-ink-muted)] hidden md:block">
                               {game.sampleCue}
                             </div>
                           )}
@@ -892,7 +892,7 @@ export function HomePage() {
                           className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                             isActive
                               ? "bg-[#FF6B2B] text-[#171510] hover:bg-[#FF844D] hover:scale-105"
-                              : "border border-[#171510]/25 text-[#171510] hover:border-[#FF6B2B]"
+                              : "border border-[var(--page-border)] text-[var(--page-ink)] hover:border-[#FF6B2B]"
                           }`}
                         >
                           {isActive ? <Play className="w-4 h-4 fill-current" /> : <Plus className="w-4 h-4" />}
@@ -910,7 +910,7 @@ export function HomePage() {
       {/* ================================================================= */}
       {/* 6. CLOSING OBSIDIAN POSTER CTA BAND                               */}
       {/* ================================================================= */}
-      <section className="bg-[#171510] text-[#F6EDD6] py-20 md:py-24 px-6 md:px-12 relative overflow-hidden">
+      <section className="bg-[#171510] text-[#F6EDD6] border-t border-white/10 py-20 md:py-24 px-6 md:px-12 relative overflow-hidden">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-10">
           <div>
             <h2 className="text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[0.94] mb-6">

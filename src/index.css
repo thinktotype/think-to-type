@@ -1,6 +1,16 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --page-bg: #F6EDD6;
+  --page-bg-muted: #EAE0C4;
+  --card-surface: #FFFDF7;
+  --card-surface-alt: #FAF3E3;
+  --page-ink: #171510;
+  --page-ink-muted: rgba(23, 21, 16, 0.72);
+  --page-border: rgba(23, 21, 16, 0.14);
+  --elevated-obsidian: #171510;
+  --elevated-obsidian-border: rgba(23, 21, 16, 0.15);
   --bg: #0E0F12;
   --bg-2: #14161B;
   --surf: #1B1E25;
@@ -23,6 +33,18 @@
   --line-2: rgba(242, 239, 233, 0.05);
   --font-space-grotesk: "Space Grotesk";
   --font-ibm-plex-mono: "IBM Plex Mono";
+}
+
+html.dark {
+  --page-bg: #141519;
+  --page-bg-muted: #1A1C22;
+  --card-surface: #1C1E25;
+  --card-surface-alt: #23262F;
+  --page-ink: #F3F1EC;
+  --page-ink-muted: rgba(243, 241, 236, 0.74);
+  --page-border: rgba(243, 241, 236, 0.12);
+  --elevated-obsidian: #1C1E24;
+  --elevated-obsidian-border: rgba(255, 255, 255, 0.12);
 }
 
 @theme inline {

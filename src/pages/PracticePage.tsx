@@ -335,7 +335,7 @@ export function PracticePage() {
   };
 
   return (
-    <div className="bg-[#F6EDD6] text-[#171510] min-h-full py-10 md:py-16 px-6 md:px-12">
+    <div className="bg-[var(--page-bg)] text-[var(--page-ink)] min-h-full py-10 md:py-16 px-6 md:px-12">
       <div className="max-w-5xl mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
           <div>
@@ -350,13 +350,13 @@ export function PracticePage() {
           <div className="flex items-stretch gap-3 font-mono tabular-nums">
             <motion.div
               whileHover={{ rotate: 0, y: -3 }}
-              className="rounded-2xl bg-[#171510] text-[#F6EDD6] px-5 py-3.5 rotate-[-2deg] shadow-lg flex flex-col items-center"
+              className="rounded-2xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] px-5 py-3.5 rotate-[-2deg] shadow-lg flex flex-col items-center"
             >
               <span className="text-[10px] uppercase tracking-widest text-[#EAE0C4]/70 mb-0.5">WPM</span>
               <span className="text-2xl font-bold text-[#FF6B2B]">{wpm}</span>
             </motion.div>
-            <div className="rounded-2xl bg-[#FFFDF7] border border-[#171510]/15 text-[#171510] px-5 py-3.5 shadow-md flex flex-col items-center">
-              <span className="text-[10px] uppercase tracking-widest text-[#171510]/60 mb-0.5">ACC</span>
+            <div className="rounded-2xl bg-[var(--card-surface)] border border-[var(--page-border)] text-[var(--page-ink)] px-5 py-3.5 shadow-md flex flex-col items-center">
+              <span className="text-[10px] uppercase tracking-widest text-[var(--page-ink-muted)] mb-0.5">ACC</span>
               <span className="text-2xl font-bold">{accuracy}%</span>
             </div>
             <motion.div
@@ -370,7 +370,7 @@ export function PracticePage() {
         </div>
 
         {/* Controls Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-8 font-mono text-xs bg-[#171510] text-[#F6EDD6] p-2.5 rounded-2xl w-fit max-w-full mx-auto shadow-lg">
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-8 font-mono text-xs bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-2.5 rounded-2xl w-fit max-w-full mx-auto shadow-lg">
           {/* Content Mode */}
           <div className="flex flex-wrap items-center gap-1 bg-black/35 rounded-xl p-1">
             {TYPING_CONTENT_MODES.map((mode) => {
@@ -490,7 +490,7 @@ export function PracticePage() {
           </div>
         )}
         {challengeError ? (
-          <p role="alert" className="mb-4 font-mono text-xs text-red-700 font-semibold">
+          <p role="alert" className="mb-4 font-mono text-xs text-red-700 dark:text-red-400 font-semibold">
             {challengeError}
           </p>
         ) : null}
@@ -500,7 +500,7 @@ export function PracticePage() {
           ref={typingAreaRef}
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className="relative min-h-[290px] rounded-3xl bg-[#171510] border border-[#171510]/20 p-7 sm:p-10 text-xl md:text-2xl leading-relaxed font-mono outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B2B] cursor-text selection:bg-transparent shadow-[0_26px_55px_-22px_rgba(23,21,16,0.65)] transition-all"
+          className="relative min-h-[290px] rounded-3xl bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] p-7 sm:p-10 text-xl md:text-2xl leading-relaxed font-mono outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B2B] cursor-text selection:bg-transparent shadow-[0_26px_55px_-22px_rgba(0,0,0,0.65)] transition-all"
         >
           <div className="relative z-10 break-words" style={{ wordBreak: "break-word" }}>
             {text.split("").map((char, index) => {
@@ -528,18 +528,18 @@ export function PracticePage() {
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap justify-between items-center gap-4 text-[#171510]/70 font-mono text-xs">
+        <div className="mt-5 flex flex-wrap justify-between items-center gap-4 text-[var(--page-ink-muted)] font-mono text-xs">
           <span>Click the typing deck or begin pressing keys to start</span>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={initPractice}
-              className="inline-flex items-center gap-1.5 text-[#171510] hover:text-[#FF6B2B] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[var(--page-ink)] hover:text-[#FF6B2B] font-semibold transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Restart
             </button>
             <span>
-              <kbd className="px-2 py-0.5 rounded-md bg-[#171510] text-[#F6EDD6]">Esc</kbd> to reset
+              <kbd className="px-2 py-0.5 rounded-md bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6]">Esc</kbd> to reset
             </span>
           </div>
         </div>

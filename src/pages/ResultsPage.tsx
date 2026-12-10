@@ -258,7 +258,7 @@ export function ResultsPage() {
   };
 
   return (
-    <div className="bg-[#F6EDD6] text-[#171510] py-12 md:py-16 px-6 md:px-12 min-h-full">
+    <div className="bg-[var(--page-bg)] text-[var(--page-ink)] py-12 md:py-16 px-6 md:px-12 min-h-full">
       <div className="max-w-5xl mx-auto">
         {/* Top Section Tag */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
@@ -269,13 +269,13 @@ export function ResultsPage() {
             </span>
           </div>
 
-          <div className="font-mono text-xs text-[#171510]/70">
-            Shortcuts: <kbd className="px-2 py-0.5 rounded-md bg-[#171510] text-[#F6EDD6]">Shift</kbd> + <kbd className="px-2 py-0.5 rounded-md bg-[#171510] text-[#F6EDD6]">Enter</kbd> to retry
+          <div className="font-mono text-xs text-[var(--page-ink-muted)]">
+            Shortcuts: <kbd className="px-2 py-0.5 rounded-md bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6]">Shift</kbd> + <kbd className="px-2 py-0.5 rounded-md bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6]">Enter</kbd> to retry
           </div>
         </div>
 
         {/* Main Hero Debrief Card */}
-        <div className="rounded-[28px] bg-[#171510] text-[#F6EDD6] p-7 md:p-10 mb-8 relative overflow-hidden shadow-[0_26px_60px_-24px_rgba(23,21,16,0.75)]">
+        <div className="rounded-[28px] bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] p-7 md:p-10 mb-8 relative overflow-hidden shadow-[0_26px_60px_-24px_rgba(0,0,0,0.75)]">
           <ContourPattern stroke="#F6EDD6" opacity={0.07} className="absolute inset-0 w-full h-full" />
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/10">
             <div>
@@ -597,7 +597,7 @@ export function ResultsPage() {
       {/* Session XP & Detailed Breakdown Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {/* XP Progression Card */}
-        <div className="rounded-3xl md:col-span-1 p-6 bg-[#171510] text-[#F6EDD6] flex flex-col justify-between shadow-lg">
+        <div className="rounded-3xl md:col-span-1 p-6 bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] flex flex-col justify-between shadow-lg">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="font-mono text-[10px] uppercase text-[#EAE0C4]/75 tracking-widest flex items-center gap-1.5">
@@ -640,7 +640,7 @@ export function ResultsPage() {
         </div>
 
         {/* Detailed Keystroke Analysis */}
-        <div className="rounded-3xl md:col-span-2 p-6 bg-[#171510] text-[#F6EDD6] shadow-lg">
+        <div className="rounded-3xl md:col-span-2 p-6 bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] shadow-lg">
           <h3 className="font-mono text-xs uppercase tracking-widest text-[#FFFDF7] font-bold mb-6 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-[#FF6B2B]" /> Keystroke Breakdown
           </h3>
@@ -696,7 +696,7 @@ export function ResultsPage() {
       </div>
 
       {/* Next Steps */}
-      <div className="rounded-3xl p-6 bg-[#171510] text-[#F6EDD6] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+      <div className="rounded-3xl p-6 bg-[var(--elevated-obsidian)] border border-[var(--elevated-obsidian-border)] text-[#F6EDD6] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
         <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto">
           <Link
             to="/practice"
