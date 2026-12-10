@@ -277,32 +277,17 @@ function checkD1(config, expectedName) {
   }
 }
 
-function checkRateLimits(config, envName) {
-  const bindings = Array.isArray(config.ratelimits) ? config.ratelimits : [];
-  const binding = bindings.find((entry) => entry.name === "AUTH_RATE_LIMITER");
-  if (!binding) {
-    fail("no rate limit binding named AUTH_RATE_LIMITER");
+function checkRateLimits(config) {
+  if ("ratelimits" in config) {
+    fail("Pages wrangler config must not contain 'ratelimits' (unsupported by Cloudflare Pages); D1 AuthRateLimit handles durable rate limiting");
     return;
   }
-  if (
-    typeof binding.namespace_id !== "string" ||
-    !/^[A-Za-z0-9_-]{1,32}$/.test(binding.namespace_id)
-  ) {
-    fail("AUTH_RATE_LIMITER.namespace_id must be a 1-32 character string");
-  } else if (envName !== "dev" && PLACEHOLDER.test(binding.namespace_id)) {
-    fail("AUTH_RATE_LIMITER.namespace_id still contains a placeholder");
-  }
-  if (!binding.simple || typeof binding.simple !== "object") {
-    fail("AUTH_RATE_LIMITER.simple configuration is missing");
+  const authMigration = path.join(ROOT, "migrations", "0002_cloudflare_auth.sql");
+  if (!fs.existsSync(authMigration) || !fs.readFileSync(authMigration, "utf8").includes('"AuthRateLimit"')) {
+    fail("D1 AuthRateLimit migration is missing");
     return;
   }
-  if (!Number.isInteger(binding.simple.limit) || binding.simple.limit < 1 || binding.simple.limit > 10_000) {
-    fail("AUTH_RATE_LIMITER.simple.limit must be an integer between 1 and 10000");
-  }
-  if (![10, 60].includes(binding.simple.period)) {
-    fail("AUTH_RATE_LIMITER.simple.period must be 10 or 60 seconds");
-  }
-  ok(`rate limit binding AUTH_RATE_LIMITER (${binding.simple.limit}/${binding.simple.period}s)`);
+  ok("durable D1 rate limiting (AuthRateLimit) configured without unsupported Pages 'ratelimits' key");
 }
 
 function checkVars(config, required) {
@@ -423,7 +408,7 @@ function main() {
     if (config.vars?.APP_ENV !== "development") fail("dev vars.APP_ENV must be 'development'");
     checkD1(config, "think-to-type-staging-local");
     checkPagesRoutes(path.join(ROOT, "public", "_routes.json"), "public/_routes.json");
-    checkRateLimits(config, "dev");
+    checkRateLimits(config);
     if (!skipBuild) checkBuildArtifacts(config.pages_build_output_dir);
     else warn("build artifact check skipped");
   }
@@ -437,7 +422,7 @@ function main() {
     }
     checkD1(config, "think-to-type-production");
     checkPagesRoutes(path.join(ROOT, "public", "_routes.json"), "public/_routes.json");
-    checkRateLimits(config, "production");
+    checkRateLimits(config);
     checkLocalFixtureFlagsDisabled(config);
     checkVars(config, REQUIRED_VARS);
     if (!skipBuild) checkBuildArtifacts(config.pages_build_output_dir);

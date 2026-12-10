@@ -13,13 +13,6 @@
       "migrations_dir": "migrations"
     }
   ],
-  "ratelimits": [
-    {
-      "name": "AUTH_RATE_LIMITER",
-      "namespace_id": "1003",
-      "simple": { "limit": 20, "period": 60 }
-    }
-  ],
   "vars": {
     "APP_ENV": "production",
     "APP_ORIGIN": "https://thinktotype.pages.dev",

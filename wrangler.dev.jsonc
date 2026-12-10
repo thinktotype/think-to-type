@@ -11,13 +11,6 @@
       "migrations_dir": "migrations"
     }
   ],
-  "ratelimits": [
-    {
-      "name": "AUTH_RATE_LIMITER",
-      "namespace_id": "1001",
-      "simple": { "limit": 20, "period": 60 }
-    }
-  ],
   "vars": {
     "APP_ENV": "development",
     "APP_ORIGIN": "http://localhost:3000",
