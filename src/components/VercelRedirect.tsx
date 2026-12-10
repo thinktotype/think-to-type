@@ -29,9 +29,7 @@ export function VercelRedirect({ targetOrigin }: { targetOrigin: string | null }
     <div className="min-h-screen flex items-center justify-center px-6 bg-background text-foreground">
       <div className="w-full max-w-lg rounded-2xl border border-border bg-background-2 p-8 sm:p-10 relative overflow-hidden">
         <div className="flex items-center gap-2.5 mb-6">
-          <span className="w-8 h-8 rounded-lg bg-surface border border-border flex items-center justify-center overflow-hidden">
-            <BrandLogo className="w-full h-full rounded-md" />
-          </span>
+          <BrandLogo className="w-8 h-8 border border-border" />
           <span className="font-semibold text-base tracking-tight text-foreground">
             Think to Type
           </span>

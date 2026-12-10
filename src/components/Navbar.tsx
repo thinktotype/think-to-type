@@ -45,14 +45,12 @@ export function Navbar() {
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 md:px-12 py-3.5">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <span
-            className={`w-8 h-8 rounded-lg border flex items-center justify-center overflow-hidden transition-colors ${isPosterHeroTop
-              ? "bg-[#171510]/80 border-white/25 group-hover:border-[#F6EDD6]"
-              : "bg-surface border-border group-hover:border-primary/60"
+          <BrandLogo
+            className={`w-8 h-8 border transition-colors ${isPosterHeroTop
+              ? "border-white/40 group-hover:border-[#F6EDD6]"
+              : "border-border group-hover:border-primary/60"
               }`}
-          >
-            <BrandLogo className="w-full h-full rounded-md" />
-          </span>
+          />
           <span className="font-semibold text-base tracking-tight text-[#F6EDD6]">
             Think to Type
           </span>

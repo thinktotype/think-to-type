@@ -8,9 +8,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-12">
           <div className="md:col-span-2">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
-              <span className="w-8 h-8 rounded-lg bg-surface border border-border flex items-center justify-center overflow-hidden group-hover:border-primary/60 transition-colors">
-                <BrandLogo className="w-full h-full rounded-md" />
-              </span>
+              <BrandLogo className="w-8 h-8 border border-border group-hover:border-primary/60 transition-colors" />
               <span className="font-semibold text-base tracking-tight text-foreground">
                 Think to Type
               </span>

@@ -60,13 +60,13 @@ describe("HomePage and interactive 3D HeroKeyboardStage", () => {
     expect(html).toContain('src="/fav_icon.png"');
   });
 
-  it("renders NotFoundPage with HTTP 404 details and broken wire open-source image", () => {
+  it("renders NotFoundPage centered with broken wire open-source image and safe recovery links", () => {
     const html = renderToStaticMarkup(
       createElement(MemoryRouter, { initialEntries: ["/missing-route"] }, createElement(NotFoundPage)),
     );
 
-    expect(html).toContain("HTTP 404");
-    expect(html).toContain("Broken Wire.");
+    expect(html).toContain("404 — Page not found");
+    expect(html).toContain("This key didn’t open a page.");
     expect(html).toContain("/404-broken-wire.svg");
     expect(html).toContain("/missing-route");
     expect(html).toContain("Back to home");
