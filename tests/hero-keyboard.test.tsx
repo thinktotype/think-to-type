@@ -2,8 +2,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { isImmersiveArcadePath } from "@/modules/arcade/registry";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HeroKeyboardStage } from "@/components/HeroKeyboardStage";
+import { ArcadeStageFrame } from "@/modules/arcade/ArcadeStageFrame";
 import { GamesHubPage } from "@/pages/GamesHubPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -38,18 +40,49 @@ describe("HomePage and interactive 3D HeroKeyboardStage", () => {
     expect(html).not.toContain("PROPRIETARY ENGINE");
   });
 
-  it("renders GamesHubPage with blue theme, spotlight stage, and horizontal snap reel", () => {
+  it("renders GamesHubPage with cobalt theme, scroll-to-spin fanned deck, and all five modes", () => {
     const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(GamesHubPage)));
 
-    expect(html).toContain("Typing<br/>Arcade");
+    expect(html).toContain("Five Ways To");
     expect(html).toContain("bg-[#2563EB]");
-    expect(html).toContain("snap-x");
+    expect(html).toContain("Scroll To Spin");
     expect(html).toContain("Typing Ninja");
     expect(html).toContain("Word Race");
     expect(html).toContain("Asteroid Defense");
     expect(html).toContain("Word Puzzle");
     expect(html).toContain("Number Matrix");
+    expect(html).not.toContain("Scroll games left");
     expect(html).not.toContain("Skill Games");
+  });
+
+  it("renders Discord-style full-frame ArcadeStageFrame and suppresses site chrome on valid game routes", () => {
+    expect(isImmersiveArcadePath("/games/typing-ninja")).toBe(true);
+    expect(isImmersiveArcadePath("/games/word-race")).toBe(true);
+    expect(isImmersiveArcadePath("/games")).toBe(false);
+    expect(isImmersiveArcadePath("/games/nonexistent")).toBe(false);
+
+    const frameHtml = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ["/games/word-race"] },
+        createElement(ArcadeStageFrame, {
+          title: "Word Race",
+          category: "Speed",
+          icon: null,
+          soundEnabled: true,
+          onToggleSound: () => undefined,
+          onRestart: () => undefined,
+          hudItems: [{ label: "Current Speed", value: "0 WPM" }],
+          bottomDock: createElement("div", null, "Start Race"),
+          children: createElement("div", null, "Arena"),
+        }),
+      ),
+    );
+
+    expect(frameHtml).toContain("h-dvh");
+    expect(frameHtml).toContain("Exit Game");
+    expect(frameHtml).toContain('href="/games"');
+    expect(frameHtml).toContain("Start Race");
   });
 
   it("renders BrandLogo using WebP primary source with PNG fallback", () => {

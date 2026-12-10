@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Volume2, VolumeX, RotateCcw, Swords, Heart, Zap, Award } from "lucide-react";
+import { Swords, Heart, Zap, Award } from "lucide-react";
 import { sound } from "@/lib/sound";
+import { ArcadeStageFrame } from "@/modules/arcade/ArcadeStageFrame";
 
 interface FallingWord {
   id: number;
@@ -306,93 +307,96 @@ export default function TypingNinjaGame() {
   }, [isPlaying, isGameOver]);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      {/* Top Bar Navigation & Controls */}
-      <div className="flex items-center justify-between mb-6">
-        <Link
-          to="/games"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Exit Arcade
-        </Link>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={toggleSound}
-            className="p-2 border border-border bg-background-2 hover:border-primary text-muted hover:text-foreground transition-colors"
-            title={soundEnabled ? "Mute Sound" : "Enable Sound"}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={startGame}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-border bg-background-2 hover:border-primary font-mono text-xs uppercase tracking-widest text-foreground transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Restart (Shift+Enter)
-          </button>
-        </div>
-      </div>
+    <ArcadeStageFrame
+      title="Typing Ninja"
+      category="Reflex"
+      icon={<Swords className="w-4 h-4" />}
+      soundEnabled={soundEnabled}
+      onToggleSound={toggleSound}
+      onRestart={startGame}
+      restartLabel="Restart (Shift+Enter)"
+      hudItems={[
+        { label: "Score", value: score.toLocaleString(), tone: "cobalt" },
+        { label: "Combo", value: `${combo}x`, tone: "amber" },
+        { label: "Rank / Level", value: `LVL ${level}` },
+        { label: "Words Sliced", value: wordsSliced },
+        {
+          label: "Lives",
+          value: (
+            <div className="flex items-center gap-1.5 py-0.5">
+              {[1, 2, 3].map((i) => (
+                <Heart
+                  key={i}
+                  className={`w-4 h-4 transition-all ${
+                    i <= lives
+                      ? "text-red-500 fill-red-500 scale-100"
+                      : "text-white/20 fill-none scale-90"
+                  }`}
+                />
+              ))}
+            </div>
+          ),
+        },
+      ]}
+      bottomDock={
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <Zap className="w-5 h-5 text-[#60A5FA] shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={inputVal}
+              onChange={handleInputChange}
+              disabled={!isPlaying}
+              placeholder={isPlaying ? "Type words to slice them..." : "Press Enter or click Enter Dojo to begin..."}
+              className="w-full sm:w-96 px-4 py-2.5 rounded-xl bg-[#0B0E14] border border-white/15 text-[#F6EDD6] placeholder:text-[#EAE0C4]/45 font-mono text-sm tracking-wider focus:outline-none focus:border-[#60A5FA] transition-colors disabled:opacity-50"
+              autoFocus
+            />
+          </div>
 
-      {/* Game HUD Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4">
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Score</span>
-          <span className="font-mono text-2xl font-bold text-primary">{score.toLocaleString()}</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Combo</span>
-          <span className="font-mono text-2xl font-bold text-amber-400">{combo}x</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Rank / Level</span>
-          <span className="font-mono text-2xl font-bold text-foreground">LVL {level}</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Words Sliced</span>
-          <span className="font-mono text-2xl font-bold text-foreground">{wordsSliced}</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col col-span-2 sm:col-span-1">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest mb-1">Lives</span>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            {[1, 2, 3].map(i => (
-              <Heart
-                key={i}
-                className={`w-5 h-5 transition-all ${
-                  i <= lives
-                    ? "text-red-500 fill-red-500 scale-100"
-                    : "text-border/40 fill-none scale-90"
-                }`}
-              />
-            ))}
+          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+            <span className="font-mono text-[11px] text-[#EAE0C4]/60 tracking-wider hidden md:block">
+              Type matching words before they reach the danger zone
+            </span>
+            {!isPlaying && !isGameOver && (
+              <button
+                type="button"
+                onClick={startGame}
+                className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-wider font-bold transition-colors cursor-pointer"
+              >
+                Enter Dojo
+              </button>
+            )}
           </div>
         </div>
-      </div>
-
+      }
+    >
       {/* Main Play Arena */}
       <div
         ref={containerRef}
         onClick={() => inputRef.current?.focus()}
-        className="relative w-full h-[520px] rounded-2xl border border-border bg-background-2 overflow-hidden select-none cursor-crosshair shadow-2xl"
+        className="relative flex-1 min-h-0 w-full rounded-2xl border border-white/10 bg-[#121620] overflow-hidden select-none cursor-crosshair shadow-2xl"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse at 50% 100%, rgba(242, 100, 48, 0.05) 0%, transparent 60%),
-            linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px)
+            radial-gradient(ellipse at 50% 100%, rgba(37, 99, 235, 0.12) 0%, transparent 65%),
+            linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)
           `,
-          backgroundSize: "100% 100%, 40px 40px, 40px 40px"
+          backgroundSize: "100% 100%, 40px 40px, 40px 40px",
         }}
       >
         {/* Combo Alert Overlay */}
         {comboAlert && (
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 pointer-events-none animate-bounce font-mono text-3xl font-extrabold text-[#F26430] drop-shadow-[0_0_20px_rgba(242, 100, 48,0.8)] z-30">
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 pointer-events-none animate-bounce font-mono text-3xl font-extrabold text-[#F4D35E] drop-shadow-[0_0_20px_rgba(244,211,94,0.75)] z-30">
             {comboAlert}
           </div>
         )}
 
         {/* Katana Slashes */}
-        {slashes.map(s => (
+        {slashes.map((s) => (
           <div
             key={s.id}
-            className="absolute pointer-events-none z-20 h-0.5 bg-gradient-to-r from-transparent via-[#F26430] to-white shadow-[0_0_15px_#F26430]"
+            className="absolute pointer-events-none z-20 h-0.5 bg-gradient-to-r from-transparent via-[#FF6B2B] to-white shadow-[0_0_15px_#FF6B2B]"
             style={{
               left: `${s.x - 80}px`,
               top: `${s.y}px`,
@@ -404,7 +408,7 @@ export default function TypingNinjaGame() {
         ))}
 
         {/* Slice Particles */}
-        {particles.map(p => (
+        {particles.map((p) => (
           <div
             key={p.id}
             className="absolute rounded-full pointer-events-none z-20 transition-all duration-500 ease-out"
@@ -421,17 +425,17 @@ export default function TypingNinjaGame() {
         ))}
 
         {/* Falling Words */}
-        {fallingWords.map(w => {
+        {fallingWords.map((w) => {
           const isTargeted = inputVal.length > 0 && w.word.toLowerCase().startsWith(inputVal.toLowerCase());
           return (
             <div
               key={w.id}
-              className={`absolute font-mono text-sm tracking-wider px-3 py-1.5 rounded border transition-all ${
+              className={`absolute font-mono text-sm tracking-wider px-3 py-1.5 rounded-lg border transition-all ${
                 w.sliced
-                  ? "scale-125 opacity-0 text-[#F26430] border-[#F26430] bg-[#F26430]/20 duration-300"
+                  ? "scale-125 opacity-0 text-[#FF6B2B] border-[#FF6B2B] bg-[#FF6B2B]/20 duration-300"
                   : isTargeted
-                  ? "border-[#F26430] text-[#F26430] bg-black/80 shadow-[0_0_15px_rgba(242, 100, 48,0.4)]"
-                  : "border-border/80 text-foreground bg-background-2/90 shadow-md"
+                  ? "border-[#60A5FA] text-[#60A5FA] bg-black/85 shadow-[0_0_15px_rgba(96,165,250,0.45)]"
+                  : "border-white/20 text-[#F6EDD6] bg-[#181D29]/95 shadow-md"
               }`}
               style={{
                 left: `${w.x}px`,
@@ -440,10 +444,10 @@ export default function TypingNinjaGame() {
             >
               {isTargeted ? (
                 <>
-                  <span className="text-[#F26430] underline font-bold">
+                  <span className="text-[#60A5FA] underline font-bold">
                     {w.word.substring(0, inputVal.length)}
                   </span>
-                  <span className="text-foreground">{w.word.substring(inputVal.length)}</span>
+                  <span className="text-[#F6EDD6]">{w.word.substring(inputVal.length)}</span>
                 </>
               ) : (
                 w.word
@@ -453,23 +457,26 @@ export default function TypingNinjaGame() {
         })}
 
         {/* Floor danger line */}
-        <div className="absolute bottom-12 left-0 w-full h-[1px] bg-red-500/30 dashed border-b border-dashed border-red-500/40 pointer-events-none flex items-center justify-end px-4">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-red-500/60">Danger Zone // Ground Zero</span>
+        <div className="absolute bottom-10 left-0 w-full h-[1px] border-b border-dashed border-red-500/45 pointer-events-none flex items-center justify-end px-4">
+          <span className="font-mono text-[9px] uppercase tracking-widest text-red-400/75">
+            Danger Zone // Ground Zero
+          </span>
         </div>
 
         {/* Start Overlay */}
         {!isPlaying && !isGameOver && (
-          <div className="absolute inset-0 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-40">
-            <div className="w-16 h-16 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center mb-6">
-              <Swords className="w-8 h-8 text-primary" />
+          <div className="absolute inset-0 bg-[#0B0E14]/90 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-40 overflow-y-auto">
+            <div className="w-14 h-14 rounded-2xl border border-[#60A5FA]/40 bg-[#2563EB]/20 flex items-center justify-center mb-4">
+              <Swords className="w-7 h-7 text-[#60A5FA]" />
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight uppercase mb-3">Typing Ninja</h2>
-            <p className="text-muted text-sm max-w-md mb-8 leading-relaxed">
-              Slice incoming words before they strike the ground. Build combos for massive point multipliers. Focus your strikes and let no word escape!
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight uppercase mb-2">Typing Ninja</h2>
+            <p className="text-[#EAE0C4]/75 text-sm max-w-md mb-6 leading-relaxed">
+              Slice incoming words before they strike the ground. Build combos for massive point multipliers.
             </p>
             <button
+              type="button"
               onClick={startGame}
-              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(242, 100, 48,0.3)]"
+              className="px-8 py-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-widest font-bold transition-transform active:scale-95 shadow-xl cursor-pointer"
             >
               Enter Dojo (Press Enter)
             </button>
@@ -478,74 +485,54 @@ export default function TypingNinjaGame() {
 
         {/* Game Over Overlay */}
         {isGameOver && (
-          <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-40">
-            <div className="w-16 h-16 rounded-full border border-destructive/40 bg-destructive/10 flex items-center justify-center mb-4 text-destructive">
-              <Award className="w-8 h-8" />
+          <div className="absolute inset-0 bg-[#0B0E14]/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-40 overflow-y-auto">
+            <div className="w-14 h-14 rounded-2xl border border-red-500/40 bg-red-500/15 flex items-center justify-center mb-3 text-red-400">
+              <Award className="w-7 h-7" />
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight uppercase mb-2 text-destructive">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight uppercase mb-1 text-red-400">
               Mission Failed
             </h2>
-            <p className="text-muted text-xs uppercase tracking-widest font-mono mb-8">
+            <p className="text-[#EAE0C4]/70 text-xs uppercase tracking-widest font-mono mb-5">
               Your blade wavered. Practice sharpens the master.
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-lg w-full mb-8">
-              <div className="p-4 border border-border bg-background-2">
-                <span className="block font-mono text-[10px] uppercase text-muted tracking-widest">Final Score</span>
-                <span className="font-mono text-xl font-bold text-primary">{score.toLocaleString()}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg w-full mb-6">
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Final Score</span>
+                <span className="font-mono text-lg font-bold text-[#60A5FA]">{score.toLocaleString()}</span>
               </div>
-              <div className="p-4 border border-border bg-background-2">
-                <span className="block font-mono text-[10px] uppercase text-muted tracking-widest">Words Sliced</span>
-                <span className="font-mono text-xl font-bold text-foreground">{wordsSliced}</span>
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Words Sliced</span>
+                <span className="font-mono text-lg font-bold text-[#F6EDD6]">{wordsSliced}</span>
               </div>
-              <div className="p-4 border border-border bg-background-2">
-                <span className="block font-mono text-[10px] uppercase text-muted tracking-widest">Max Combo</span>
-                <span className="font-mono text-xl font-bold text-amber-400">{maxCombo}x</span>
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Max Combo</span>
+                <span className="font-mono text-lg font-bold text-[#F4D35E]">{maxCombo}x</span>
               </div>
-              <div className="p-4 border border-border bg-background-2">
-                <span className="block font-mono text-[10px] uppercase text-muted tracking-widest">Level Reached</span>
-                <span className="font-mono text-xl font-bold text-foreground">LVL {level}</span>
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Level</span>
+                <span className="font-mono text-lg font-bold text-[#F6EDD6]">LVL {level}</span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <button
+                type="button"
                 onClick={startGame}
-                className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95"
+                className="px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-widest font-bold transition-transform active:scale-95 cursor-pointer"
               >
                 Play Again (Shift+Enter)
               </button>
               <Link
                 to="/games"
-                className="px-6 py-3.5 border border-border bg-background-2 font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors"
+                className="px-6 py-3 rounded-full border border-white/15 bg-white/5 font-mono text-xs uppercase tracking-widest text-[#F6EDD6] hover:bg-white/10 transition-colors"
               >
-                Arcade Menu
+                Exit to Arcade
               </Link>
             </div>
           </div>
         )}
       </div>
-
-      {/* Typing Input Dock */}
-      <div className="mt-4 p-4 border border-border bg-background-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <Zap className="w-5 h-5 text-primary shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputVal}
-            onChange={handleInputChange}
-            disabled={!isPlaying}
-            placeholder={isPlaying ? "Type words to slice them..." : "Start the game to begin typing..."}
-            className="w-full sm:w-96 px-4 py-2.5 bg-background border border-border text-foreground placeholder:text-muted/60 font-mono text-sm tracking-wider focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
-            autoFocus
-          />
-        </div>
-
-        <div className="font-mono text-[11px] text-muted tracking-wider hidden sm:block">
-          PRO TIP: Type instantly when words appear to maintain your combo multiplier!
-        </div>
-      </div>
-    </div>
+    </ArcadeStageFrame>
   );
 }

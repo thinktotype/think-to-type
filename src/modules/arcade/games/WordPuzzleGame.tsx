@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Volume2, VolumeX, RotateCcw, Brain, Lightbulb, SkipForward, Award } from "lucide-react";
+import { Brain, Lightbulb, SkipForward, Award } from "lucide-react";
 import { sound } from "@/lib/sound";
+import { ArcadeStageFrame } from "@/modules/arcade/ArcadeStageFrame";
 
 interface PuzzleWord {
   word: string;
@@ -50,7 +51,6 @@ export default function WordPuzzleGame() {
   const [scrambled, setScrambled] = useState("");
   const [userGuess, setUserGuess] = useState("");
   const [showHint, setShowHint] = useState(false);
-  const [shakeError, setShakeError] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const isPlayingRef = useRef(false);
@@ -66,7 +66,6 @@ export default function WordPuzzleGame() {
     setScrambled(scrambleWord(puzzle.word));
     setUserGuess("");
     setShowHint(false);
-    setShakeError(false);
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
@@ -148,68 +147,78 @@ export default function WordPuzzleGame() {
   }, [isPlaying, isGameOver]);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      {/* Top Header Controls */}
-      <div className="flex items-center justify-between mb-6">
-        <Link
-          to="/games"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Exit to Arcade
-        </Link>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={toggleSound}
-            className="p-2 border border-border bg-background-2 hover:border-primary text-muted hover:text-foreground transition-colors"
-            title={soundEnabled ? "Mute" : "Unmute"}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={startGame}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-border bg-background-2 hover:border-primary font-mono text-xs uppercase tracking-widest text-foreground transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Start Puzzle (Shift+Enter)
-          </button>
-        </div>
-      </div>
+    <ArcadeStageFrame
+      title="Word Puzzle"
+      category="Puzzle"
+      icon={<Brain className="w-4 h-4" />}
+      soundEnabled={soundEnabled}
+      onToggleSound={toggleSound}
+      onRestart={startGame}
+      restartLabel="Start Puzzle (Shift+Enter)"
+      hudItems={[
+        { label: "Puzzle Score", value: score.toLocaleString(), tone: "cobalt" },
+        {
+          label: "Time Remaining",
+          value: (
+            <span className={timeLeft < 15 ? "text-red-400 animate-pulse" : "text-[#F6EDD6]"}>
+              {timeLeft}s
+            </span>
+          ),
+        },
+        { label: "Solved Puzzles", value: solvedCount },
+        { label: "Streak Bonus", value: `${streak}x`, tone: "amber" },
+      ]}
+      bottomDock={
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <input
+            ref={inputRef}
+            type="text"
+            value={userGuess}
+            onChange={handleInputChange}
+            disabled={!isPlaying}
+            placeholder={isPlaying ? "TYPE UNSCRAMBLED WORD..." : "Press Enter or click Start Deciphering..."}
+            className="w-full sm:flex-1 px-4 py-2.5 rounded-xl bg-[#0B0E14] border border-white/15 text-center font-mono text-base sm:text-lg tracking-[0.25em] uppercase text-[#F6EDD6] placeholder:text-[#EAE0C4]/40 focus:outline-none focus:border-[#60A5FA] transition-colors disabled:opacity-50"
+            autoFocus
+          />
 
-      {/* Puzzle HUD */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Puzzle Score</span>
-          <span className="font-mono text-2xl font-bold text-primary">{score.toLocaleString()}</span>
+          {isPlaying ? (
+            <button
+              type="button"
+              onClick={handleSkip}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#EAE0C4]/80 hover:text-red-400 hover:border-red-400/50 transition-colors cursor-pointer shrink-0"
+            >
+              <SkipForward className="w-3.5 h-3.5" /> Skip (Resets Streak)
+            </button>
+          ) : !isGameOver ? (
+            <button
+              type="button"
+              onClick={startGame}
+              className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-wider font-bold transition-colors cursor-pointer shrink-0"
+            >
+              Start Deciphering
+            </button>
+          ) : null}
         </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Time Remaining</span>
-          <span className={`font-mono text-2xl font-bold ${timeLeft < 15 ? "text-red-500 animate-pulse" : "text-foreground"}`}>
-            {timeLeft}s
-          </span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Solved Puzzles</span>
-          <span className="font-mono text-2xl font-bold text-foreground">{solvedCount}</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Streak Bonus</span>
-          <span className="font-mono text-2xl font-bold text-amber-400">{streak}x</span>
-        </div>
-      </div>
-
+      }
+    >
       {/* Puzzle Arena */}
-      <div className="relative border border-border bg-background-2 p-8 sm:p-12 mb-6 min-h-[380px] flex flex-col items-center justify-center text-center">
+      <div
+        onClick={() => inputRef.current?.focus()}
+        className="relative flex-1 min-h-0 w-full rounded-2xl border border-white/10 bg-[#121620] p-5 sm:p-8 flex flex-col items-center justify-center text-center overflow-y-auto shadow-2xl"
+      >
         {!isPlaying && !isGameOver && (
-          <div className="flex flex-col items-center justify-center p-6">
-            <div className="w-16 h-16 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center mb-6">
-              <Brain className="w-8 h-8 text-primary" />
+          <div className="flex flex-col items-center justify-center max-w-md">
+            <div className="w-14 h-14 rounded-2xl border border-[#60A5FA]/40 bg-[#2563EB]/20 flex items-center justify-center mb-4">
+              <Brain className="w-7 h-7 text-[#60A5FA]" />
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight uppercase mb-3">Word Puzzle</h2>
-            <p className="text-muted text-sm max-w-md mb-8 leading-relaxed">
-              Unscramble digital cipher strings before the clock expires. Every correct word adds 5 bonus seconds and stacks your streak multiplier!
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight uppercase mb-2">Word Puzzle</h2>
+            <p className="text-[#EAE0C4]/75 text-sm mb-6 leading-relaxed">
+              Unscramble digital cipher tiles before the clock expires. Every solved word adds 5 bonus seconds and stacks your streak multiplier.
             </p>
             <button
+              type="button"
               onClick={startGame}
-              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(242, 100, 48,0.3)]"
+              className="px-8 py-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-widest font-bold transition-transform active:scale-95 shadow-xl cursor-pointer"
             >
               Start Deciphering (Press Enter)
             </button>
@@ -217,51 +226,52 @@ export default function WordPuzzleGame() {
         )}
 
         {isGameOver && (
-          <div className="flex flex-col items-center justify-center p-6">
-            <div className="w-16 h-16 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center mb-4 text-primary">
-              <Award className="w-8 h-8" />
+          <div className="flex flex-col items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl border border-[#60A5FA]/40 bg-[#2563EB]/20 flex items-center justify-center mb-3 text-[#60A5FA]">
+              <Award className="w-7 h-7" />
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight uppercase mb-2">Time Expired!</h2>
-            <p className="text-muted text-xs uppercase tracking-widest font-mono mb-6">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight uppercase mb-1">Time Expired!</h2>
+            <p className="text-[#EAE0C4]/70 text-xs uppercase tracking-widest font-mono mb-5">
               Puzzle session finalized.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 max-w-xs w-full mb-8">
-              <div className="p-3 border border-border bg-background">
-                <span className="block font-mono text-[10px] uppercase text-muted">Final Score</span>
-                <span className="font-mono text-xl font-bold text-primary">{score.toLocaleString()}</span>
+            <div className="grid grid-cols-2 gap-3 max-w-xs w-full mb-6">
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Final Score</span>
+                <span className="font-mono text-lg font-bold text-[#60A5FA]">{score.toLocaleString()}</span>
               </div>
-              <div className="p-3 border border-border bg-background">
-                <span className="block font-mono text-[10px] uppercase text-muted">Solved</span>
-                <span className="font-mono text-xl font-bold text-foreground">{solvedCount}</span>
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Solved</span>
+                <span className="font-mono text-lg font-bold text-[#F6EDD6]">{solvedCount}</span>
               </div>
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex flex-wrap justify-center gap-3">
               <button
+                type="button"
                 onClick={startGame}
-                className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95"
+                className="px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-widest font-bold transition-transform active:scale-95 cursor-pointer"
               >
                 Play Again (Shift+Enter)
               </button>
               <Link
                 to="/games"
-                className="px-6 py-3.5 border border-border bg-background font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors"
+                className="px-6 py-3 rounded-full border border-white/15 bg-white/5 font-mono text-xs uppercase tracking-widest text-[#F6EDD6] hover:bg-white/10 transition-colors"
               >
-                Arcade Menu
+                Exit to Arcade
               </Link>
             </div>
           </div>
         )}
 
         {isPlaying && (
-          <div className="w-full max-w-lg flex flex-col items-center">
+          <div className="w-full max-w-2xl flex flex-col items-center">
             {/* Scrambled Letter Tiles */}
-            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8">
+            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-6">
               {scrambled.split("").map((letter, i) => (
                 <div
-                  key={i}
-                  className="w-12 h-14 sm:w-14 sm:h-16 border border-primary/60 bg-background flex items-center justify-center font-mono text-2xl sm:text-3xl font-bold text-primary shadow-[0_0_15px_rgba(242, 100, 48,0.15)] animate-in zoom-in-50 duration-200"
+                  key={`${currentIdx}-${i}`}
+                  className="w-11 h-14 sm:w-14 sm:h-16 rounded-xl border-b-[4px] border-[#B89B2D] bg-[#F4D35E] text-[#171510] flex items-center justify-center font-mono text-2xl sm:text-3xl font-bold shadow-lg"
                 >
                   {letter}
                 </div>
@@ -269,47 +279,25 @@ export default function WordPuzzleGame() {
             </div>
 
             {/* Hint Box */}
-            <div className="min-h-[48px] mb-6 flex items-center justify-center">
+            <div className="min-h-[48px] flex items-center justify-center">
               {showHint ? (
-                <div className="p-3 border border-border bg-background/80 flex items-center gap-2 text-xs font-mono text-muted">
-                  <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
+                <div className="px-4 py-2.5 rounded-xl border border-[#F4D35E]/40 bg-[#F4D35E]/10 flex items-center gap-2 text-xs font-mono text-[#F6EDD6]">
+                  <Lightbulb className="w-4 h-4 text-[#F4D35E] shrink-0" />
                   <span>HINT: {currentItem.hint}</span>
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={() => setShowHint(true)}
-                  className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-mono uppercase tracking-widest text-[#EAE0C4]/80 hover:text-white hover:border-[#F4D35E]/50 transition-colors cursor-pointer"
                 >
-                  <Lightbulb className="w-4 h-4 text-amber-400" /> Reveal Intelligence Hint
+                  <Lightbulb className="w-4 h-4 text-[#F4D35E]" /> Reveal Hint (50pt Bonus Unused)
                 </button>
               )}
             </div>
-
-            {/* Input Box */}
-            <div className="w-full relative mb-4">
-              <input
-                ref={inputRef}
-                type="text"
-                value={userGuess}
-                onChange={handleInputChange}
-                placeholder="TYPE UNSCRAMBLED WORD..."
-                className={`w-full px-6 py-4 bg-background border text-center font-mono text-xl sm:text-2xl tracking-[0.3em] uppercase text-foreground focus:outline-none transition-all ${
-                  shakeError ? "border-red-500 animate-shake" : "border-border focus:border-primary"
-                }`}
-                autoFocus
-              />
-            </div>
-
-            {/* Skip Option */}
-            <button
-              onClick={handleSkip}
-              className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-red-400 transition-colors"
-            >
-              <SkipForward className="w-3.5 h-3.5" /> Skip Word (Resets Streak)
-            </button>
           </div>
         )}
       </div>
-    </div>
+    </ArcadeStageFrame>
   );
 }

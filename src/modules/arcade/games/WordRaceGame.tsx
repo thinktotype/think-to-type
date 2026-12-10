@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Volume2, VolumeX, RotateCcw, Trophy, Gauge, Flag, Activity } from "lucide-react";
+import { Trophy, Gauge } from "lucide-react";
 import { sound } from "@/lib/sound";
+import { ArcadeStageFrame } from "@/modules/arcade/ArcadeStageFrame";
 
 interface Racer {
   id: string;
@@ -28,7 +29,6 @@ export default function WordRaceGame() {
   const [targetText, setTargetText] = useState(RACE_TEXTS[0]);
   const [userInput, setUserInput] = useState("");
   const [startTime, setStartTime] = useState<number | null>(null);
-  const [endTime, setEndTime] = useState<number | null>(null);
   const [playerWpm, setPlayerWpm] = useState(0);
   const [accuracy, setAccuracy] = useState(100);
   const [errors, setErrors] = useState(0);
@@ -54,7 +54,6 @@ export default function WordRaceGame() {
     setTargetText(text);
     setUserInput("");
     setStartTime(null);
-    setEndTime(null);
     setPlayerWpm(0);
     setAccuracy(100);
     setErrors(0);
@@ -118,23 +117,21 @@ export default function WordRaceGame() {
     // Calculate progress
     const playerProgress = Math.min(100, Math.round((value.length / targetText.length) * 100));
 
-    // Live WPM
+    let computedWpm = playerWpm;
     if (startTime) {
       const elapsedMins = (Date.now() - startTime) / 60000;
       if (elapsedMins > 0.01) {
         const words = value.length / 5;
-        const currentWpm = Math.round(words / elapsedMins);
-        setPlayerWpm(currentWpm);
+        computedWpm = Math.round(words / elapsedMins);
+        setPlayerWpm(computedWpm);
       }
     }
 
-    setRacers(prev =>
-      prev.map(r => (r.isPlayer ? { ...r, progress: playerProgress, wpm: playerWpm } : r))
+    setRacers((prev) =>
+      prev.map((r) => (r.isPlayer ? { ...r, progress: playerProgress, wpm: computedWpm } : r))
     );
 
-    // Check completion
     if (value === targetText) {
-      setEndTime(Date.now());
       setRaceState("FINISHED");
       sound.playLevelUp();
     }
@@ -185,254 +182,219 @@ export default function WordRaceGame() {
   }, [raceState]);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      {/* Top Bar Navigation */}
-      <div className="flex items-center justify-between mb-6">
-        <Link
-          to="/games"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Exit to Arcade
-        </Link>
-        <div className="flex items-center gap-4">
-          {/* Bot Difficulty Selector */}
-          <div className="flex items-center gap-1 border border-border bg-background-2 p-1 font-mono text-[10px] uppercase tracking-wider">
-            {(["ROOKIE", "VETERAN", "ELITE"] as const).map(d => (
-              <button
-                key={d}
-                disabled={raceState === "RACING" || raceState === "COUNTDOWN"}
-                onClick={() => setDifficulty(d)}
-                className={`px-2 py-1 transition-colors ${
-                  difficulty === d
-                    ? "bg-primary text-background font-bold"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {d}
-              </button>
+    <ArcadeStageFrame
+      title="Word Race"
+      category="Speed"
+      icon={<Gauge className="w-4 h-4" />}
+      soundEnabled={soundEnabled}
+      onToggleSound={toggleSound}
+      onRestart={initRace}
+      restartLabel={raceState === "IDLE" ? "Start Race (Enter)" : "Restart (Shift+Enter)"}
+      topControls={
+        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#0B0E14] p-1 font-mono text-[10px] uppercase tracking-wider">
+          {(["ROOKIE", "VETERAN", "ELITE"] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              disabled={raceState === "RACING" || raceState === "COUNTDOWN"}
+              onClick={() => setDifficulty(d)}
+              className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                difficulty === d
+                  ? "bg-[#2563EB] text-[#FFFDF7] font-bold"
+                  : "text-[#EAE0C4]/65 hover:text-white"
+              }`}
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+      }
+      hudItems={[
+        { label: "Current Speed", value: `${playerWpm} WPM`, tone: "cobalt" },
+        { label: "Accuracy", value: `${accuracy}%` },
+        {
+          label: "Track Position",
+          value: playerRank === 1 ? "1st 🏆" : playerRank === 2 ? "2nd 🥈" : playerRank === 3 ? "3rd 🥉" : "4th",
+          tone: "amber",
+        },
+        { label: "Progress", value: `${racers.find((r) => r.isPlayer)?.progress || 0}%` },
+      ]}
+      bottomDock={
+        <div className="flex items-center gap-3">
+          <input
+            ref={inputRef}
+            type="text"
+            value={userInput}
+            onChange={handleInputChange}
+            disabled={raceState !== "RACING"}
+            placeholder={
+              raceState === "RACING"
+                ? "Type the text above to accelerate..."
+                : raceState === "COUNTDOWN"
+                ? "Prepare for launch..."
+                : "Click Start Race (or press Enter) to begin!"
+            }
+            className="w-full px-4 py-2.5 rounded-xl bg-[#0B0E14] border border-white/15 text-[#F6EDD6] placeholder:text-[#EAE0C4]/45 font-mono text-sm tracking-wider focus:outline-none focus:border-[#60A5FA] transition-colors disabled:opacity-50"
+            autoFocus
+          />
+          {raceState === "IDLE" && (
+            <button
+              type="button"
+              onClick={initRace}
+              className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-transform active:scale-95 cursor-pointer"
+            >
+              Start Race
+            </button>
+          )}
+        </div>
+      }
+    >
+      <div className="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3">
+        {/* Race Track Container */}
+        <div className="rounded-2xl border border-white/10 bg-[#121620] p-3.5 sm:p-5 relative overflow-hidden shrink-0 shadow-xl">
+          <div className="flex justify-between items-center pb-2.5 mb-2.5 border-b border-white/10 font-mono text-[10px] tracking-widest uppercase text-[#EAE0C4]/60">
+            <span>START LINE // 0m</span>
+            <span className="text-[#60A5FA] font-bold">CIRCUIT DE SPEED // 500m</span>
+            <span>FINISH</span>
+          </div>
+
+          <div className="space-y-2 sm:space-y-2.5">
+            {racers.map((racer) => (
+              <div key={racer.id} className="relative">
+                <div className="flex justify-between items-center text-[11px] font-mono mb-0.5">
+                  <span className={`flex items-center gap-1.5 font-bold ${racer.isPlayer ? "text-[#60A5FA]" : "text-[#EAE0C4]/65"}`}>
+                    {racer.avatar} {racer.name}
+                  </span>
+                  <span className="text-[#EAE0C4]/60 text-[10px]">{racer.progress}%</span>
+                </div>
+
+                <div className="relative h-7 sm:h-8 bg-[#0B0E14] border border-white/10 rounded-lg overflow-hidden flex items-center">
+                  <div
+                    className="absolute inset-0 opacity-10 pointer-events-none"
+                    style={{
+                      backgroundImage: "repeating-linear-gradient(90deg, #fff 0, #fff 2px, transparent 2px, transparent 40px)",
+                    }}
+                  />
+                  <div
+                    className="h-full transition-all duration-150 ease-out opacity-25"
+                    style={{ width: `${racer.progress}%`, backgroundColor: racer.color }}
+                  />
+                  <div
+                    className="absolute top-1/2 -translate-y-1/2 transition-all duration-150 ease-out text-lg flex items-center"
+                    style={{ left: `calc(${Math.min(95, racer.progress)}% - 8px)` }}
+                  >
+                    <span>{racer.avatar}</span>
+                  </div>
+                  <div
+                    className="absolute right-0 top-0 bottom-0 w-3 border-l border-white/15 opacity-60"
+                    style={{
+                      backgroundImage: "repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50% / 6px 6px",
+                    }}
+                  />
+                </div>
+              </div>
             ))}
           </div>
 
-          <button
-            onClick={toggleSound}
-            className="p-2 border border-border bg-background-2 hover:border-primary text-muted hover:text-foreground transition-colors"
-            title={soundEnabled ? "Mute" : "Unmute"}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={initRace}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-border bg-background-2 hover:border-primary font-mono text-xs uppercase tracking-widest text-foreground transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Start Race (Shift+Enter)
-          </button>
-        </div>
-      </div>
-
-      {/* Telemetry Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest flex items-center gap-1.5">
-            <Gauge className="w-3.5 h-3.5 text-primary" /> Current Speed
-          </span>
-          <span className="font-mono text-2xl font-bold text-primary">{playerWpm} WPM</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-foreground" /> Accuracy
-          </span>
-          <span className="font-mono text-2xl font-bold text-foreground">{accuracy}%</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest flex items-center gap-1.5">
-            <Flag className="w-3.5 h-3.5 text-amber-400" /> Track Position
-          </span>
-          <span className="font-mono text-2xl font-bold text-amber-400">
-            {playerRank === 1 ? "1st 🏆" : playerRank === 2 ? "2nd 🥈" : playerRank === 3 ? "3rd 🥉" : "4th"}
-          </span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Progress</span>
-          <span className="font-mono text-2xl font-bold text-foreground">
-            {racers.find(r => r.isPlayer)?.progress || 0}%
-          </span>
-        </div>
-      </div>
-
-      {/* Race Track Canvas Container */}
-      <div className="rounded-2xl border border-border bg-background-2 p-6 mb-6 relative overflow-hidden">
-        {/* Track header lines */}
-        <div className="flex justify-between items-center pb-4 mb-4 border-b border-border/40 font-mono text-[10px] tracking-widest uppercase text-muted">
-          <span>START LINE // 0m</span>
-          <span className="text-primary font-bold">CIRCUIT DE SPEED // 500m</span>
-          <span>CHECKERED FLAG // FINISH</span>
-        </div>
-
-        {/* 4 Lanes */}
-        <div className="space-y-4">
-          {racers.map(racer => (
-            <div key={racer.id} className="relative">
-              {/* Lane Info */}
-              <div className="flex justify-between items-center text-xs font-mono mb-1">
-                <span className={`flex items-center gap-1.5 font-bold ${racer.isPlayer ? "text-primary" : "text-muted"}`}>
-                  {racer.avatar} {racer.name}
-                </span>
-                <span className="text-muted text-[10px]">{racer.progress}%</span>
-              </div>
-
-              {/* Lane Track */}
-              <div className="relative h-9 bg-background-2 border border-border/80 rounded-none overflow-hidden flex items-center">
-                {/* Track hash marks */}
-                <div
-                  className="absolute inset-0 opacity-10 pointer-events-none"
-                  style={{
-                    backgroundImage: "repeating-linear-gradient(90deg, #fff 0, #fff 2px, transparent 2px, transparent 40px)"
-                  }}
-                />
-
-                {/* Progress fill */}
-                <div
-                  className="h-full transition-all duration-150 ease-out opacity-20"
-                  style={{
-                    width: `${racer.progress}%`,
-                    backgroundColor: racer.color,
-                  }}
-                />
-
-                {/* Racer Vehicle Marker */}
-                <div
-                  className="absolute top-1/2 -translate-y-1/2 transition-all duration-150 ease-out text-xl flex items-center"
-                  style={{
-                    left: `calc(${Math.min(96, racer.progress)}% - 10px)`,
-                  }}
-                >
-                  <span className="filter drop-shadow-[0_0_8px_rgba(242, 100, 48,0.6)]">
-                    {racer.avatar}
-                  </span>
-                </div>
-
-                {/* Finish Line Checkered pattern */}
-                <div
-                  className="absolute right-0 top-0 bottom-0 w-3 border-l border-border opacity-60"
-                  style={{
-                    backgroundImage: "repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50% / 6px 6px"
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Countdown Overlay */}
-        {raceState === "COUNTDOWN" && (
-          <div className="absolute inset-0 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center z-30">
-            <span className="font-mono text-6xl font-extrabold text-primary animate-ping">
-              {countdown > 0 ? countdown : "GO!"}
-            </span>
-            <span className="font-mono text-xs uppercase tracking-widest text-muted mt-4">
-              Get ready to type!
-            </span>
-          </div>
-        )}
-
-        {/* Finished Overlay */}
-        {raceState === "FINISHED" && (
-          <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center z-30 p-6">
-            <div className="w-16 h-16 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center mb-4 text-primary">
-              <Trophy className="w-8 h-8" />
-            </div>
-            <h2 className="text-3xl font-bold uppercase tracking-tight mb-2">
-              {playerRank === 1 ? "1st Place Victory!" : `Race Finished - ${playerRank}th Place`}
-            </h2>
-            <p className="font-mono text-xs text-muted uppercase tracking-widest mb-6">
-              Circuit telemetry logged successfully.
-            </p>
-
-            <div className="grid grid-cols-3 gap-4 max-w-md w-full mb-8">
-              <div className="p-3 border border-border bg-background-2 text-center">
-                <span className="block font-mono text-[10px] text-muted uppercase">Final Speed</span>
-                <span className="font-mono text-xl font-bold text-primary">{playerWpm} WPM</span>
-              </div>
-              <div className="p-3 border border-border bg-background-2 text-center">
-                <span className="block font-mono text-[10px] text-muted uppercase">Accuracy</span>
-                <span className="font-mono text-xl font-bold text-foreground">{accuracy}%</span>
-              </div>
-              <div className="p-3 border border-border bg-background-2 text-center">
-                <span className="block font-mono text-[10px] text-muted uppercase">Errors</span>
-                <span className="font-mono text-xl font-bold text-red-400">{errors}</span>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <button
-                onClick={initRace}
-                className="px-8 py-3 bg-primary text-background font-mono text-xs font-bold uppercase tracking-widest hover:bg-primary/90 transition-transform active:scale-95"
-              >
-                Race Again (Shift+Enter)
-              </button>
-              <Link
-                to="/games"
-                className="px-6 py-3 border border-border bg-background-2 font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors"
-              >
-                Arcade Menu
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Target Word Stream to Type */}
-      <div className="p-6 border border-border bg-background-2 mb-4">
-        <div className="font-mono text-lg leading-relaxed select-none tracking-wide">
-          {targetText.split("").map((char, index) => {
-            let color = "text-muted/60";
-            let bg = "";
-            if (index < userInput.length) {
-              if (userInput[index] === char) {
-                color = "text-primary font-bold";
-              } else {
-                color = "text-red-500 font-bold underline";
-                bg = "bg-red-500/20";
-              }
-            } else if (index === userInput.length) {
-              color = "text-foreground bg-primary/20 border-b-2 border-primary animate-pulse";
-            }
-            return (
-              <span key={index} className={`${color} ${bg}`}>
-                {char}
+          {/* Centered Idle Launch Overlay inside Track so user sees it immediately */}
+          {raceState === "IDLE" && (
+            <div className="absolute inset-0 bg-[#0B0E14]/78 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center z-20">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#F4D35E] font-bold mb-1">
+                {difficulty} Grid Ready
               </span>
-            );
-          })}
+              <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight mb-3">
+                4-Lane Speed Circuit
+              </h2>
+              <button
+                type="button"
+                onClick={initRace}
+                className="px-7 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs font-bold uppercase tracking-widest shadow-xl transition-transform active:scale-95 cursor-pointer"
+              >
+                Start Race (Press Enter)
+              </button>
+            </div>
+          )}
+
+          {raceState === "COUNTDOWN" && (
+            <div className="absolute inset-0 bg-[#0B0E14]/90 backdrop-blur-sm flex flex-col items-center justify-center z-30">
+              <span className="font-mono text-5xl sm:text-6xl font-extrabold text-[#60A5FA] animate-ping">
+                {countdown > 0 ? countdown : "GO!"}
+              </span>
+              <span className="font-mono text-xs uppercase tracking-widest text-[#EAE0C4]/70 mt-3">
+                Get ready to type!
+              </span>
+            </div>
+          )}
+
+          {raceState === "FINISHED" && (
+            <div className="absolute inset-0 bg-[#0B0E14]/95 backdrop-blur-md flex flex-col items-center justify-center z-30 p-4 text-center overflow-y-auto">
+              <div className="w-12 h-12 rounded-2xl border border-[#60A5FA]/40 bg-[#2563EB]/20 flex items-center justify-center mb-2 text-[#60A5FA]">
+                <Trophy className="w-6 h-6" />
+              </div>
+              <h2 className="text-2xl font-bold uppercase tracking-tight mb-1">
+                {playerRank === 1 ? "1st Place Victory!" : `Race Finished - ${playerRank}th Place`}
+              </h2>
+              <div className="grid grid-cols-3 gap-3 max-w-md w-full my-3">
+                <div className="p-2.5 rounded-xl border border-white/10 bg-white/[0.04]">
+                  <span className="block font-mono text-[10px] text-[#EAE0C4]/60 uppercase">Speed</span>
+                  <span className="font-mono text-base font-bold text-[#60A5FA]">{playerWpm} WPM</span>
+                </div>
+                <div className="p-2.5 rounded-xl border border-white/10 bg-white/[0.04]">
+                  <span className="block font-mono text-[10px] text-[#EAE0C4]/60 uppercase">Accuracy</span>
+                  <span className="font-mono text-base font-bold text-[#F6EDD6]">{accuracy}%</span>
+                </div>
+                <div className="p-2.5 rounded-xl border border-white/10 bg-white/[0.04]">
+                  <span className="block font-mono text-[10px] text-[#EAE0C4]/60 uppercase">Errors</span>
+                  <span className="font-mono text-base font-bold text-red-400">{errors}</span>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={initRace}
+                  className="px-6 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs font-bold uppercase tracking-widest cursor-pointer"
+                >
+                  Race Again (Shift+Enter)
+                </button>
+                <Link
+                  to="/games"
+                  className="px-5 py-2.5 rounded-full border border-white/15 bg-white/5 font-mono text-xs uppercase tracking-widest text-[#F6EDD6] hover:bg-white/10"
+                >
+                  Exit to Arcade
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Target Word Stream fills remaining frame cleanly */}
+        <div
+          onClick={() => inputRef.current?.focus()}
+          className="flex-1 min-h-0 rounded-2xl border border-white/10 bg-[#121620] p-4 sm:p-6 overflow-y-auto flex items-center justify-center"
+        >
+          <div className="font-mono text-base sm:text-xl leading-relaxed select-none tracking-wide max-w-4xl">
+            {targetText.split("").map((char, index) => {
+              let color = "text-[#EAE0C4]/50";
+              let bg = "";
+              if (index < userInput.length) {
+                if (userInput[index] === char) {
+                  color = "text-[#60A5FA] font-bold";
+                } else {
+                  color = "text-red-400 font-bold underline";
+                  bg = "bg-red-500/20";
+                }
+              } else if (index === userInput.length) {
+                color = "text-[#F6EDD6] bg-[#2563EB]/30 border-b-2 border-[#60A5FA] animate-pulse";
+              }
+              return (
+                <span key={index} className={`${color} ${bg}`}>
+                  {char}
+                </span>
+              );
+            })}
+          </div>
         </div>
       </div>
-
-      {/* Hidden/Active Input Box */}
-      <div className="p-4 border border-border bg-background-2 flex items-center gap-4">
-        <input
-          ref={inputRef}
-          type="text"
-          value={userInput}
-          onChange={handleInputChange}
-          disabled={raceState !== "RACING"}
-          placeholder={
-            raceState === "RACING"
-              ? "Type the text above to accelerate..."
-              : raceState === "COUNTDOWN"
-              ? "Prepare for launch..."
-              : "Click Start Race (or Shift+Enter) to begin!"
-          }
-          className="w-full px-4 py-3 bg-background border border-border text-foreground font-mono text-sm tracking-wider focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
-          autoFocus
-        />
-        {raceState === "IDLE" && (
-          <button
-            onClick={initRace}
-            className="px-6 py-3 bg-primary text-background font-mono text-xs font-bold uppercase tracking-widest whitespace-nowrap hover:bg-primary/90 transition-transform"
-          >
-            Start Race
-          </button>
-        )}
-      </div>
-    </div>
+    </ArcadeStageFrame>
   );
 }

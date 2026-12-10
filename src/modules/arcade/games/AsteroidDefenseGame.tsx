@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Volume2, VolumeX, RotateCcw, Shield, Rocket, Flame, Crosshair } from "lucide-react";
+import { Shield, Rocket, Flame, Crosshair } from "lucide-react";
 import { sound } from "@/lib/sound";
+import { ArcadeStageFrame } from "@/modules/arcade/ArcadeStageFrame";
 
 interface Asteroid {
   id: number;
@@ -264,139 +265,140 @@ export default function AsteroidDefenseGame() {
   }, [isPlaying, isGameOver]);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      {/* Top Header Controls */}
-      <div className="flex items-center justify-between mb-6">
-        <Link
-          to="/games"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Exit to Arcade
-        </Link>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={toggleSound}
-            className="p-2 border border-border bg-background-2 hover:border-primary text-muted hover:text-foreground transition-colors"
-            title={soundEnabled ? "Mute" : "Unmute"}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-primary" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={startGame}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-border bg-background-2 hover:border-primary font-mono text-xs uppercase tracking-widest text-foreground transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Start Mission (Shift+Enter)
-          </button>
-        </div>
-      </div>
-
-      {/* Defense HUD */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Defense Score</span>
-          <span className="font-mono text-2xl font-bold text-primary">{score.toLocaleString()}</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Invasion Wave</span>
-          <span className="font-mono text-2xl font-bold text-foreground">WAVE {wave}</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Meteors Obliterated</span>
-          <span className="font-mono text-2xl font-bold text-foreground">{destroyedCount}</span>
-        </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
-          <span className="font-mono text-[10px] uppercase text-muted tracking-widest flex items-center justify-between">
-            <span>Shield Integrity</span>
-            <span className={shield < 40 ? "text-red-500 font-bold" : "text-primary"}>{shield}%</span>
-          </span>
-          <div className="w-full h-3 bg-background border border-border mt-2 overflow-hidden">
-            <div
-              className={`h-full transition-all duration-300 ${
-                shield > 50 ? "bg-primary" : shield > 20 ? "bg-amber-400" : "bg-red-500 animate-pulse"
-              }`}
-              style={{ width: `${shield}%` }}
+    <ArcadeStageFrame
+      title="Asteroid Defense"
+      category="Action"
+      icon={<Rocket className="w-4 h-4" />}
+      soundEnabled={soundEnabled}
+      onToggleSound={toggleSound}
+      onRestart={startGame}
+      restartLabel="Start Mission (Shift+Enter)"
+      hudItems={[
+        { label: "Defense Score", value: score.toLocaleString(), tone: "cobalt" },
+        { label: "Invasion Wave", value: `WAVE ${wave}` },
+        { label: "Meteors Shot", value: destroyedCount },
+        {
+          label: "Shield Integrity",
+          value: (
+            <div className="flex items-center gap-2">
+              <div className="flex-1 h-2.5 rounded-full bg-[#0B0E14] border border-white/10 overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    shield > 50 ? "bg-[#60A5FA]" : shield > 20 ? "bg-[#F4D35E]" : "bg-red-500 animate-pulse"
+                  }`}
+                  style={{ width: `${shield}%` }}
+                />
+              </div>
+              <span className={`text-xs ${shield < 40 ? "text-red-400" : "text-[#60A5FA]"}`}>{shield}%</span>
+            </div>
+          ),
+        },
+      ]}
+      bottomDock={
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <Crosshair className="w-5 h-5 text-[#60A5FA] shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={inputVal}
+              onChange={handleInputChange}
+              disabled={!isPlaying}
+              placeholder={isPlaying ? "Lock in letters to fire cannons..." : "Press Enter or click Initialize Defense..."}
+              className="w-full sm:w-96 px-4 py-2.5 rounded-xl bg-[#0B0E14] border border-white/15 text-[#F6EDD6] placeholder:text-[#EAE0C4]/45 font-mono text-sm tracking-wider focus:outline-none focus:border-[#60A5FA] transition-colors disabled:opacity-50"
+              autoFocus
             />
           </div>
-        </div>
-      </div>
 
+          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+            <span className="font-mono text-[11px] text-[#EAE0C4]/60 tracking-wider hidden md:block">
+              Words closer to orbit inflict imminent shield damage
+            </span>
+            {!isPlaying && !isGameOver && (
+              <button
+                type="button"
+                onClick={startGame}
+                className="px-5 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-wider font-bold transition-colors cursor-pointer"
+              >
+                Initialize Defense
+              </button>
+            )}
+          </div>
+        </div>
+      }
+    >
       {/* Space Battlefield Canvas */}
       <div
         ref={containerRef}
         onClick={() => inputRef.current?.focus()}
-        className="relative w-full h-[520px] border border-border bg-[#07070B] overflow-hidden select-none cursor-crosshair shadow-2xl"
+        className="relative flex-1 min-h-0 w-full rounded-2xl border border-white/10 bg-[#07080E] overflow-hidden select-none cursor-crosshair shadow-2xl"
         style={{
           backgroundImage: `
             radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-            radial-gradient(1px 1px at 70px 90px, #F26430, rgba(0,0,0,0)),
+            radial-gradient(1px 1px at 70px 90px, #60A5FA, rgba(0,0,0,0)),
             radial-gradient(2px 2px at 150px 140px, #ffffff, rgba(0,0,0,0)),
             radial-gradient(1.5px 1.5px at 250px 220px, #888, rgba(0,0,0,0)),
-            radial-gradient(1px 1px at 350px 80px, #F26430, rgba(0,0,0,0)),
+            radial-gradient(1px 1px at 350px 80px, #F4D35E, rgba(0,0,0,0)),
             radial-gradient(2px 2px at 450px 190px, #ffffff, rgba(0,0,0,0))
           `,
           backgroundSize: "550px 550px",
         }}
       >
         {/* Laser Beams */}
-        {lasers.map(l => (
+        {lasers.map((l) => (
           <svg key={l.id} className="absolute inset-0 w-full h-full pointer-events-none z-20">
             <line
               x1={l.startX}
               y1={l.startY}
               x2={l.targetX}
               y2={l.targetY}
-              stroke="#F26430"
+              stroke="#60A5FA"
               strokeWidth="4"
               strokeLinecap="round"
-              className="filter drop-shadow-[0_0_12px_#F26430]"
+              className="filter drop-shadow-[0_0_12px_#60A5FA]"
             />
           </svg>
         ))}
 
         {/* Debris Explosions */}
-        {debris.map(d => (
+        {debris.map((d) => (
           <div
             key={d.id}
-            className="absolute rounded-sm pointer-events-none z-20 transition-all duration-500 ease-out bg-[#FF9900]"
+            className="absolute rounded-sm pointer-events-none z-20 transition-all duration-500 ease-out bg-[#F4D35E]"
             style={{
               left: `${d.x}px`,
               top: `${d.y}px`,
               width: `${d.size}px`,
               height: `${d.size}px`,
-              boxShadow: "0 0 10px #FF5500",
+              boxShadow: "0 0 10px #FF6B2B",
               transform: `translate(${d.tx}px, ${d.ty}px) scale(0)`,
             }}
           />
         ))}
 
         {/* Incoming Asteroids */}
-        {asteroids.map(a => {
+        {asteroids.map((a) => {
           const isTargeted = inputVal.length > 0 && a.word.toLowerCase().startsWith(inputVal.toLowerCase());
           return (
             <div
               key={a.id}
-              className={`absolute transition-all ${
-                a.destroyed ? "scale-150 opacity-0 duration-200" : ""
-              }`}
-              style={{
-                left: `${a.x}px`,
-                top: `${a.y}px`,
-              }}
+              className={`absolute transition-all ${a.destroyed ? "scale-150 opacity-0 duration-200" : ""}`}
+              style={{ left: `${a.x}px`, top: `${a.y}px` }}
             >
               <div
-                className={`relative px-4 py-2 rounded-full border font-mono text-sm tracking-widest flex items-center gap-2 shadow-lg backdrop-blur-sm ${
+                className={`relative px-4 py-1.5 rounded-full border font-mono text-sm tracking-widest flex items-center gap-2 shadow-lg backdrop-blur-sm ${
                   isTargeted
-                    ? "border-[#F26430] bg-black/90 text-[#F26430] shadow-[0_0_20px_rgba(242, 100, 48,0.6)]"
-                    : "border-border/80 bg-background-2/90 text-foreground"
+                    ? "border-[#60A5FA] bg-black/90 text-[#60A5FA] shadow-[0_0_20px_rgba(96,165,250,0.6)]"
+                    : "border-white/20 bg-[#141824]/90 text-[#F6EDD6]"
                 }`}
               >
-                <Flame className={`w-3.5 h-3.5 ${isTargeted ? "text-[#F26430] animate-bounce" : "text-amber-500"}`} />
+                <Flame className={`w-3.5 h-3.5 ${isTargeted ? "text-[#60A5FA] animate-bounce" : "text-[#F4D35E]"}`} />
                 {isTargeted ? (
                   <span>
-                    <span className="text-[#F26430] font-bold underline">
+                    <span className="text-[#60A5FA] font-bold underline">
                       {a.word.substring(0, inputVal.length)}
                     </span>
-                    <span className="text-foreground">{a.word.substring(inputVal.length)}</span>
+                    <span className="text-[#F6EDD6]">{a.word.substring(inputVal.length)}</span>
                   </span>
                 ) : (
                   <span>{a.word}</span>
@@ -409,30 +411,30 @@ export default function AsteroidDefenseGame() {
         {/* Defense Cannon Turret at bottom center */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none z-10">
           <div
-            className="w-4 h-12 bg-gradient-to-t from-border to-primary rounded-t shadow-[0_0_15px_rgba(242, 100, 48,0.5)] origin-bottom transition-transform duration-75"
+            className="w-4 h-11 bg-gradient-to-t from-white/20 to-[#60A5FA] rounded-t shadow-[0_0_15px_rgba(96,165,250,0.5)] origin-bottom transition-transform duration-75"
             style={{ transform: `rotate(${turretAngle}deg)` }}
           />
-          <div className="w-16 h-8 bg-background-2 border border-primary/50 rounded-t-full flex items-center justify-center">
-            <Crosshair className="w-4 h-4 text-primary" />
+          <div className="w-16 h-8 bg-[#121620] border border-[#60A5FA]/50 rounded-t-full flex items-center justify-center">
+            <Crosshair className="w-4 h-4 text-[#60A5FA]" />
           </div>
         </div>
 
-        {/* Shield Perimeter Graphic */}
-        <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+        <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#60A5FA]/60 to-transparent" />
 
         {/* Start Overlay */}
         {!isPlaying && !isGameOver && (
-          <div className="absolute inset-0 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-40">
-            <div className="w-16 h-16 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center mb-6">
-              <Rocket className="w-8 h-8 text-primary" />
+          <div className="absolute inset-0 bg-[#0B0E14]/90 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-40 overflow-y-auto">
+            <div className="w-14 h-14 rounded-2xl border border-[#60A5FA]/40 bg-[#2563EB]/20 flex items-center justify-center mb-4">
+              <Rocket className="w-7 h-7 text-[#60A5FA]" />
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight uppercase mb-3">Asteroid Defense</h2>
-            <p className="text-muted text-sm max-w-md mb-8 leading-relaxed">
-              Meteors are descending on orbital trajectories! Type the words locked onto each asteroid to swivel your turret and disintegrate the threat before shield collapse.
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight uppercase mb-2">Asteroid Defense</h2>
+            <p className="text-[#EAE0C4]/75 text-sm max-w-md mb-6 leading-relaxed">
+              Type the words locked onto each asteroid to swivel your turret and disintegrate the threat before shield collapse.
             </p>
             <button
+              type="button"
               onClick={startGame}
-              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(242, 100, 48,0.3)]"
+              className="px-8 py-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-widest font-bold transition-transform active:scale-95 shadow-xl cursor-pointer"
             >
               Initialize Defense (Press Enter)
             </button>
@@ -441,70 +443,50 @@ export default function AsteroidDefenseGame() {
 
         {/* Game Over Overlay */}
         {isGameOver && (
-          <div className="absolute inset-0 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-40">
-            <div className="w-16 h-16 rounded-full border border-destructive/40 bg-destructive/10 flex items-center justify-center mb-4 text-destructive">
-              <Shield className="w-8 h-8" />
+          <div className="absolute inset-0 bg-[#0B0E14]/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center z-40 overflow-y-auto">
+            <div className="w-14 h-14 rounded-2xl border border-red-500/40 bg-red-500/15 flex items-center justify-center mb-3 text-red-400">
+              <Shield className="w-7 h-7" />
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight uppercase mb-2 text-destructive">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight uppercase mb-1 text-red-400">
               Shield Destroyed
             </h2>
-            <p className="text-muted text-xs uppercase tracking-widest font-mono mb-8">
+            <p className="text-[#EAE0C4]/70 text-xs uppercase tracking-widest font-mono mb-5">
               Perimeter breach detected. Re-engage defense system.
             </p>
 
-            <div className="grid grid-cols-3 gap-4 max-w-md w-full mb-8">
-              <div className="p-4 border border-border bg-background-2 text-center">
-                <span className="block font-mono text-[10px] uppercase text-muted">Final Score</span>
-                <span className="font-mono text-xl font-bold text-primary">{score.toLocaleString()}</span>
+            <div className="grid grid-cols-3 gap-3 max-w-md w-full mb-6">
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Final Score</span>
+                <span className="font-mono text-lg font-bold text-[#60A5FA]">{score.toLocaleString()}</span>
               </div>
-              <div className="p-4 border border-border bg-background-2 text-center">
-                <span className="block font-mono text-[10px] uppercase text-muted">Waves Cleared</span>
-                <span className="font-mono text-xl font-bold text-foreground">WAVE {wave}</span>
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Waves</span>
+                <span className="font-mono text-lg font-bold text-[#F6EDD6]">WAVE {wave}</span>
               </div>
-              <div className="p-4 border border-border bg-background-2 text-center">
-                <span className="block font-mono text-[10px] uppercase text-muted">Meteors Shot</span>
-                <span className="font-mono text-xl font-bold text-foreground">{destroyedCount}</span>
+              <div className="p-3 rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="block font-mono text-[10px] uppercase text-[#EAE0C4]/60">Meteors</span>
+                <span className="font-mono text-lg font-bold text-[#F6EDD6]">{destroyedCount}</span>
               </div>
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <button
+                type="button"
                 onClick={startGame}
-                className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95"
+                className="px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFDF7] font-mono text-xs uppercase tracking-widest font-bold transition-transform active:scale-95 cursor-pointer"
               >
                 Re-engage (Shift+Enter)
               </button>
               <Link
                 to="/games"
-                className="px-6 py-3.5 border border-border bg-background-2 font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors"
+                className="px-6 py-3 rounded-full border border-white/15 bg-white/5 font-mono text-xs uppercase tracking-widest text-[#F6EDD6] hover:bg-white/10 transition-colors"
               >
-                Arcade Menu
+                Exit to Arcade
               </Link>
             </div>
           </div>
         )}
       </div>
-
-      {/* Target Input Dock */}
-      <div className="mt-4 p-4 border border-border bg-background-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <Crosshair className="w-5 h-5 text-primary shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputVal}
-            onChange={handleInputChange}
-            disabled={!isPlaying}
-            placeholder={isPlaying ? "Lock in letters to fire cannons..." : "Start defense to begin typing..."}
-            className="w-full sm:w-96 px-4 py-2.5 bg-background border border-border text-foreground placeholder:text-muted/60 font-mono text-sm tracking-wider focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
-            autoFocus
-          />
-        </div>
-
-        <div className="font-mono text-[11px] text-muted tracking-wider hidden sm:block">
-          TACTICAL HINT: Words closer to the ground inflict imminent shield damage!
-        </div>
-      </div>
-    </div>
+    </ArcadeStageFrame>
   );
 }

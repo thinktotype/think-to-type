@@ -74,3 +74,8 @@ export const ARCADE_GAMES: ArcadeGameInfo[] = [
 export function getArcadeGameBySlug(slug: string): ArcadeGameInfo | undefined {
   return ARCADE_GAMES.find((game) => game.slug === slug);
 }
+
+export function isImmersiveArcadePath(pathname: string): boolean {
+  const gameMatch = pathname.match(/^\/games\/([^/]+)$/);
+  return Boolean(gameMatch && getArcadeGameBySlug(gameMatch[1]));
+}

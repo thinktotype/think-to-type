@@ -7,6 +7,7 @@ import { VercelRedirect } from "@/components/VercelRedirect";
 import { AuthProvider } from "@/context/AuthContext";
 import { isVercelRuntime } from "@/lib/auth/env";
 import { getLiveSiteOrigin } from "@/lib/redirect-config";
+import { isImmersiveArcadePath } from "@/modules/arcade";
 import { ArcadeGamePage } from "@/pages/ArcadeGamePage";
 import { GamesHubPage } from "@/pages/GamesHubPage";
 import { HomePage } from "@/pages/HomePage";
@@ -27,6 +28,43 @@ function ScrollToTop() {
   return null;
 }
 
+function AppShell() {
+  const { pathname } = useLocation();
+  const isImmersiveArcade = isImmersiveArcadePath(pathname);
+
+  const routes = (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/practice" element={<PracticePage />} />
+      <Route path="/results" element={<ResultsPage />} />
+      <Route path="/learn" element={<LearnPage />} />
+      <Route path="/learn/:slug" element={<LessonRunnerPage />} />
+      <Route path="/games" element={<GamesHubPage />} />
+      <Route path="/games/:slug" element={<ArcadeGamePage />} />
+      <Route path="/leaderboard" element={<LeaderboardPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+
+  if (isImmersiveArcade) {
+    return (
+      <main className="h-dvh w-screen overflow-hidden flex flex-col bg-[#0B0E14]">
+        {routes}
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-full flex flex-col pt-[61px]">
+      <Navbar />
+      <main className="flex-1">{routes}</main>
+      <Footer />
+    </div>
+  );
+}
+
 export function App() {
   const vercelRedirectActive = isVercelRuntime();
   const targetOrigin = vercelRedirectActive ? getLiveSiteOrigin() : null;
@@ -40,25 +78,7 @@ export function App() {
       <BrowserRouter>
         <AuthProvider>
           <ScrollToTop />
-          <div className="min-h-full flex flex-col pt-[61px]">
-            <Navbar />
-            <main className="flex-1">
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/practice" element={<PracticePage />} />
-                <Route path="/results" element={<ResultsPage />} />
-                <Route path="/learn" element={<LearnPage />} />
-                <Route path="/learn/:slug" element={<LessonRunnerPage />} />
-                <Route path="/games" element={<GamesHubPage />} />
-                <Route path="/games/:slug" element={<ArcadeGamePage />} />
-                <Route path="/leaderboard" element={<LeaderboardPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </main>
-            <Footer />
-          </div>
+          <AppShell />
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>
