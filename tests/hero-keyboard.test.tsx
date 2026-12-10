@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { BrandLogo } from "@/components/BrandLogo";
 import { HeroKeyboardStage } from "@/components/HeroKeyboardStage";
 import { GamesHubPage } from "@/pages/GamesHubPage";
 import { HomePage } from "@/pages/HomePage";
@@ -48,5 +49,13 @@ describe("HomePage and interactive 3D HeroKeyboardStage", () => {
     expect(html).toContain("Word Puzzle");
     expect(html).toContain("Number Matrix");
     expect(html).not.toContain("Skill Games");
+  });
+
+  it("renders BrandLogo using WebP primary source with PNG fallback", () => {
+    const html = renderToStaticMarkup(createElement(BrandLogo));
+
+    expect(html).toContain('type="image/webp"');
+    expect(html).toContain('srcSet="/fav_icon.webp"');
+    expect(html).toContain('src="/fav_icon.png"');
   });
 });

@@ -14,7 +14,7 @@ Staging and production **must never share a D1 database**. The committed `.examp
 
 ## 2. Routing & Static-Asset Separation (`public/_routes.json`)
 
-- Static assets (`dist/index.html`, `/assets/*`, `/icon.png`) and SPA routes (`/`, `/practice`, `/learn/*`, `/games/*`, `/leaderboard`, `/profile`, `/login`, `/results`) are served directly by Cloudflare Pages CDN (**unlimited free requests, 0 Function invocations**).
+- Static assets (`dist/index.html`, `/assets/*`, `/fav_icon.webp`, `/fav_icon.png`) and SPA routes (`/`, `/practice`, `/learn/*`, `/games/*`, `/leaderboard`, `/profile`, `/login`, `/results`) are served directly by Cloudflare Pages CDN (**unlimited free requests, 0 Function invocations**).
 - Only `/api/*` endpoints and common scanner/config probe paths (`/.git*`, `/.env*`, `/.dev.vars*`, `/wp-admin*`, `/wp-login.php*`, `/phpmyadmin*`, `/cgi-bin*`, `/wrangler.*`, etc.) are included in `public/_routes.json` and handled by `functions/`.
 
 ## 3. Prerequisites

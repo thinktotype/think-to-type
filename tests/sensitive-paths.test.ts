@@ -36,7 +36,8 @@ describe("sensitive request path guard", () => {
     "/profile",
     "/api/auth/session",
     "/assets/index.js",
-    "/icon.png",
+    "/fav_icon.webp",
+    "/fav_icon.png",
   ])("allows application path %s", (pathname) => {
     expect(isSensitiveRequestPath(pathname)).toBe(false);
   });

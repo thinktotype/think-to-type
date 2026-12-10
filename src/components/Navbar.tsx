@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Keyboard, Menu, X, Gamepad2, BookOpen, Target, Trophy, User } from "lucide-react";
+import { Menu, X, Gamepad2, BookOpen, Target, Trophy, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/context/AuthContext";
 
 export function Navbar() {
@@ -45,12 +46,12 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 md:px-12 py-3.5">
         <Link to="/" className="flex items-center gap-2.5 group">
           <span
-            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${isPosterHeroTop
+            className={`w-8 h-8 rounded-lg border flex items-center justify-center overflow-hidden transition-colors ${isPosterHeroTop
               ? "bg-[#171510]/80 border-white/25 group-hover:border-[#F6EDD6]"
               : "bg-surface border-border group-hover:border-primary/60"
               }`}
           >
-            <Keyboard className="w-4 h-4 text-[#FF6B2B]" />
+            <BrandLogo className="w-full h-full rounded-md" />
           </span>
           <span className="font-semibold text-base tracking-tight text-[#F6EDD6]">
             Think to Type

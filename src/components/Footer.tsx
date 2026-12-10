@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Keyboard } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function Footer() {
   return (
@@ -8,8 +8,8 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-12">
           <div className="md:col-span-2">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
-              <span className="w-8 h-8 rounded-lg bg-surface border border-border flex items-center justify-center group-hover:border-primary/60 transition-colors">
-                <Keyboard className="w-4 h-4 text-primary" />
+              <span className="w-8 h-8 rounded-lg bg-surface border border-border flex items-center justify-center overflow-hidden group-hover:border-primary/60 transition-colors">
+                <BrandLogo className="w-full h-full rounded-md" />
               </span>
               <span className="font-semibold text-base tracking-tight text-foreground">
                 Think to Type
