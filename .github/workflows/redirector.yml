@@ -86,26 +86,3 @@ jobs:
             );
             console.log("All redirector assertions passed.");
           '
-
-  mirror-archive:
-    name: Mirror main to SudiptaSanki/think-to-type
-    needs: validate-redirectors
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout full history
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Mirror main branch to SudiptaSanki/think-to-type
-        env:
-          MIRROR_PAT: ${{ secrets.MIRROR_PAT }}
-        run: |
-          if [ -z "${MIRROR_PAT:-}" ]; then
-            echo "MIRROR_PAT secret is not configured; skipping automatic mirror push."
-            echo "Create repository secret MIRROR_PAT with write access to SudiptaSanki/think-to-type to enable auto-mirroring."
-            exit 0
-          fi
-          git push --force "https://x-access-token:${MIRROR_PAT}@github.com/SudiptaSanki/think-to-type.git" HEAD:refs/heads/main

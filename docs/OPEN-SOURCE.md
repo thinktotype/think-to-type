@@ -44,9 +44,10 @@ Required Environment variables/secrets (only needed once Cloudflare deploy autom
 
 ---
 
-## 3. Vercel Redirector & `/v1` Archive Glance (`thinktotype/think-to-type`, branch `main`)
+## 3. Vercel Redirector & `/v1` Archive Glance (`SudiptaSanki/think-to-type` mirror, branch `main`)
 
-Connect Vercel (`thinktotype.vercel.app`) to the single canonical repo **`thinktotype/think-to-type`** (`main`):
-1. `vercel.json` builds `.vercel-redirect` (`framework: null`, install skipped) and issues an instant edge `301` redirect for `/` and every path except `/v1` (`/(?!v1(?:/|$)).+`) to `https://thinktotype.pages.dev`.
-2. Navigating manually to `/v1` on Vercel rewrites to `/v1/index.html` and serves the self-contained static **v1.0 Archive Glance** (`scripts/v1-glance.html`) without running `npm run build` or touching Cloudflare Pages `dist/`.
-3. Keep **Root Directory** blank in Vercel Project Settings with **Framework Preset** = `Other` (no UI overrides). `SudiptaSanki/think-to-type` is archived/mirror-only.
+All development tasks land on the primary repository **`thinktotype/think-to-type`** (`main`). Because Vercel (`thinktotype.vercel.app`) is linked to the private GitHub repository **`SudiptaSanki/think-to-type`** (`main`), **two repositories stay live**:
+1. `.github/workflows/mirror-vercel.yml` automatically force-syncs every push on `thinktotype/think-to-type` (`main`) to `SudiptaSanki/think-to-type` (`main`) using repository secret `MIRROR_PAT` — never commit directly to `SudiptaSanki/think-to-type`.
+2. `vercel.json` builds `.vercel-redirect` (`framework: null`, install skipped) and issues an instant edge `301` redirect for `/` and every path except `/v1` (`/(?!v1(?:/|$)).+`) to `https://thinktotype.pages.dev`.
+3. Navigating manually to `/v1` on Vercel rewrites to `/v1/index.html` and serves the self-contained static **v1.0 Archive Glance** (`scripts/v1-glance.html`) without running `npm run build` or touching Cloudflare Pages `dist/`.
+4. Keep Vercel connected to **`SudiptaSanki/think-to-type`** (`main`) with **Framework Preset** = `Other`, **Root Directory** blank, build/output/install overrides **OFF**, and Ignored Build Step set so non-redirector pushes skip Vercel rebuilds (`git diff --quiet HEAD^ HEAD -- vercel.json scripts/build-redirector.mjs scripts/v1-glance.html`).
