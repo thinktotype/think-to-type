@@ -104,29 +104,44 @@ describe("Vercel live redirector target validation and instant edge redirect", (
     expect(getLiveSiteOrigin("javascript:alert(1)")).toBeNull();
   });
 
-  it("configures instant edge redirects without hosting app builds on Vercel or Netlify", async () => {
+  it("configures instant edge redirects on Netlify and Vercel while serving /v1 archive on Vercel", async () => {
     const vercelConfig = JSON.parse(fs.readFileSync("vercel.json", "utf8")) as {
       framework?: string | null;
+      installCommand?: string;
       buildCommand?: string;
       outputDirectory?: string;
       redirects?: Array<{ source: string; destination: string; statusCode: number }>;
+      rewrites?: Array<{ source: string; destination: string }>;
     };
     expect(vercelConfig.framework).toBeNull();
+    expect(vercelConfig.installCommand).toContain("Skipping install");
     expect(vercelConfig.buildCommand).toContain("build-redirector.mjs");
+    expect(vercelConfig.buildCommand).toContain("--with-v1");
     expect(vercelConfig.outputDirectory).toBe(".vercel-redirect");
     expect(vercelConfig.redirects).toContainEqual({
-      source: "/:path*",
-      destination: "https://thinktotype.pages.dev/:path*",
+      source: "/",
+      destination: "https://thinktotype.pages.dev/",
       statusCode: 307,
+    });
+    expect(vercelConfig.redirects).toContainEqual({
+      source: "/((?!v1(?:/|$)).+)",
+      destination: "https://thinktotype.pages.dev/$1",
+      statusCode: 307,
+    });
+    expect(vercelConfig.rewrites).toContainEqual({
+      source: "/v1",
+      destination: "/v1/index.html",
     });
 
     const netlifyConfig = fs.readFileSync("netlify.toml", "utf8");
     expect(netlifyConfig).toContain("build-redirector.mjs");
     expect(netlifyConfig).toContain('publish = ".netlify-redirect"');
+    expect(netlifyConfig).toContain('NETLIFY_NEXT_PLUGIN_SKIP = "true"');
     expect(netlifyConfig).toContain('to = "https://thinktotype.pages.dev/:splat"');
     expect(netlifyConfig).toContain("force = true");
     expect(netlifyConfig).not.toContain("npm run build");
     expect(netlifyConfig).not.toContain('to = "/index.html"');
+    expect(fs.existsSync("scripts/v1-glance.html")).toBe(true);
 
     const html = renderToStaticMarkup(
       createElement(VercelRedirect, { targetOrigin: "https://thinktotype.pages.dev" }),

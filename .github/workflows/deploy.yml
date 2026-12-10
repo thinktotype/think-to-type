@@ -106,7 +106,7 @@ jobs:
             let cfg = fs.readFileSync("wrangler.production.jsonc.example", "utf8");
             cfg = cfg
               .replace("REPLACE_WITH_PRODUCTION_D1_DATABASE_ID", process.env.D1_ID)
-              .replace("https://think-to-type.pages.dev", process.env.APP_ORIGIN)
+              .replace("https://thinktotype.pages.dev", process.env.APP_ORIGIN)
               .replace("REPLACE_WITH_TURNSTILE_SITE_KEY", process.env.TURNSTILE_SITE_KEY);
             fs.writeFileSync("wrangler.production.jsonc", cfg);
           '
@@ -121,5 +121,5 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CONFIRM_PRODUCTION: think-to-type-production
+          CONFIRM_PRODUCTION: thinktotype-production
         run: npm run deploy:production

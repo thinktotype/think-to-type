@@ -2,13 +2,28 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo Skipping install for redirect-only deploy",
-  "buildCommand": "node scripts/build-redirector.mjs --out .vercel-redirect",
+  "buildCommand": "node scripts/build-redirector.mjs --out .vercel-redirect --with-v1",
   "outputDirectory": ".vercel-redirect",
   "redirects": [
     {
-      "source": "/:path*",
-      "destination": "https://thinktotype.pages.dev/:path*",
+      "source": "/",
+      "destination": "https://thinktotype.pages.dev/",
       "statusCode": 307
+    },
+    {
+      "source": "/((?!v1(?:/|$)).+)",
+      "destination": "https://thinktotype.pages.dev/$1",
+      "statusCode": 307
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/v1",
+      "destination": "/v1/index.html"
+    },
+    {
+      "source": "/v1/:path*",
+      "destination": "/v1/index.html"
     }
   ]
 }
