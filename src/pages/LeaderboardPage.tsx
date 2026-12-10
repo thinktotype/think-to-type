@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Award, Clock, Medal, Trophy, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { ContourPattern, StarburstMark } from "@/components/TactileMotifs";
 
 interface LeaderboardApiScore {
   wpm: number;
@@ -90,88 +92,153 @@ export function LeaderboardPage() {
   }, [previewMode, selectedMode]);
 
   return (
-    <div className="container mx-auto px-6 py-10 md:py-18 max-w-5xl">
-      <p className="font-mono text-xs text-primary mb-2 tracking-wide">Global Rankings</p>
-      <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-3">Leaderboard</h1>
-      <p className="text-muted text-base max-w-2xl mb-10 leading-relaxed">
-        Standings use each account’s best verified speed and accuracy score across timed rounds.
-      </p>
+    <div className="flex flex-col">
+      {/* Vermilion Poster Header */}
+      <section className="-mt-[61px] pt-24 pb-14 px-6 md:px-12 bg-[#FF6B2B] text-[#FFFDF7] relative overflow-hidden">
+        <ContourPattern stroke="#171510" opacity={0.14} className="absolute inset-0 w-full h-full" />
+        <div className="relative z-10 max-w-5xl mx-auto flex items-start justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#171510] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F6EDD6] mb-5">
+              <Trophy className="w-3.5 h-3.5 text-[#F4D35E]" />
+              Global Rankings
+            </div>
+            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-bold uppercase tracking-tight leading-[0.94] mb-3">
+              Verified
+              <br />
+              Leaderboard
+            </h1>
+            <p className="text-[#FFF7E6]/90 text-base max-w-2xl leading-relaxed">
+              Standings use each account’s best verified speed and accuracy score across timed rounds.
+            </p>
+          </div>
+          <StarburstMark className="w-12 h-12 text-[#F6EDD6] hidden sm:block shrink-0 mt-2" />
+        </div>
+      </section>
 
-      <div className="flex flex-wrap gap-2 mb-8">
-        {MODE_FILTERS.map((mode) => (
-          <button
-            key={mode.id}
-            type="button"
-            onClick={() => setSelectedMode(mode.id)}
-            className={`px-3.5 py-2 rounded-xl font-mono text-xs border transition-colors cursor-pointer ${
-              selectedMode === mode.id
-                ? "border-primary bg-primary text-[#0E0F12] font-semibold"
-                : "border-border bg-background-2 text-muted hover:text-foreground hover:border-foreground/30"
-            }`}
-          >
-            {mode.label}
-          </button>
-        ))}
-      </div>
+      {/* Cream Editorial Rankings Stage */}
+      <section className="bg-[#F6EDD6] text-[#171510] py-12 md:py-16 px-6 md:px-12 flex-1">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-wrap gap-1.5 mb-8 rounded-2xl bg-[#171510] p-1.5 w-fit max-w-full shadow-md">
+            {MODE_FILTERS.map((mode) => {
+              const active = selectedMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setSelectedMode(mode.id)}
+                  className={`relative px-4 py-2 rounded-xl font-mono text-xs transition-colors cursor-pointer ${
+                    active ? "text-[#171510] font-bold" : "text-[#EAE0C4]/80 hover:text-white"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="leaderboard-mode-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-[#FF6B2B]"
+                    />
+                  )}
+                  <span className="relative z-10">{mode.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-      {notice ? <p role="status" className="mb-6 font-mono text-xs text-warning">{notice}</p> : null}
+          {notice ? (
+            <p role="status" className="mb-6 rounded-xl bg-[#F4D35E] px-4 py-2.5 font-mono text-xs font-semibold text-[#171510]">
+              {notice}
+            </p>
+          ) : null}
 
-      <div className="rounded-2xl border border-border bg-background-2 overflow-hidden overflow-x-auto">
-        <table className="w-full text-left font-mono text-sm">
-          <thead>
-            <tr className="border-b border-border text-muted text-[11px] tracking-wider uppercase bg-background/50">
-              <th className="px-6 py-4 font-medium">Rank</th>
-              <th className="px-6 py-4 font-medium">Player</th>
-              <th className="px-6 py-4 font-medium text-right">Best WPM</th>
-              <th className="px-6 py-4 font-medium text-right">Accuracy</th>
-              <th className="px-6 py-4 font-medium text-right">Sessions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={5} className="px-6 py-12 text-center text-muted text-xs">
-                  <span className="inline-flex items-center gap-2">
-                    <Clock className="w-4 h-4" />
-                    Loading rankings...
-                  </span>
-                </td>
-              </tr>
-            ) : leaders.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-6 py-12 text-center text-muted text-xs">
-                  {notice || "No verified public scores yet. Claim your username and finish a timed test!"}
-                </td>
-              </tr>
-            ) : (
-              leaders.map((leader) => (
-                <tr key={leader.rank} className="border-b border-border-2 last:border-b-0 hover:bg-surface/60 transition-colors">
-                  <td className="px-6 py-4 text-primary">
-                    <div className="flex items-center gap-2">
-                      {leader.rank === 1 && <Trophy className="w-4 h-4" />}
-                      {leader.rank === 2 && <Medal className="w-4 h-4 text-foreground" />}
-                      {leader.rank === 3 && <Award className="w-4 h-4 text-warning" />}
-                      {leader.rank > 3 && <span className="w-4" />}
-                      {String(leader.rank).padStart(2, "0")}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 font-medium text-foreground">
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-full border border-border flex items-center justify-center bg-surface">
-                        <User className="w-3.5 h-3.5 text-primary" />
-                      </div>
-                      @{leader.name}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-right text-primary font-semibold">{leader.wpm}</td>
-                  <td className="px-6 py-4 text-right text-muted">{leader.acc}%</td>
-                  <td className="px-6 py-4 text-right text-muted">--</td>
+          {/* Top 3 Animated Podium Tickets */}
+          {!loading && leaders.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+              {leaders.slice(0, 3).map((top, idx) => (
+                <motion.div
+                  key={top.rank}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -5, rotate: 0 }}
+                  transition={{ delay: idx * 0.06, type: "spring", stiffness: 320, damping: 24 }}
+                  className={`rounded-3xl p-5 shadow-lg border ${
+                    idx === 0
+                      ? "bg-[#F4D35E] text-[#171510] border-[#171510]/15 sm:rotate-[-1.5deg]"
+                      : idx === 1
+                        ? "bg-[#FFFDF7] text-[#171510] border-[#171510]/15"
+                        : "bg-[#171510] text-[#F6EDD6] border-white/10 sm:rotate-[1.5deg]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider mb-3">
+                    <span>Rank #{String(top.rank).padStart(2, "0")}</span>
+                    {idx === 0 ? <Trophy className="w-4 h-4" /> : idx === 1 ? <Medal className="w-4 h-4" /> : <Award className="w-4 h-4 text-[#FF6B2B]" />}
+                  </div>
+                  <div className="font-mono text-sm font-bold truncate mb-2">@{top.name}</div>
+                  <div className="flex items-baseline justify-between font-mono tabular-nums">
+                    <span className="text-3xl font-bold">{top.wpm} WPM</span>
+                    <span className="text-xs opacity-75">{top.acc}%</span>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+
+          <div className="rounded-3xl bg-[#171510] text-[#F6EDD6] overflow-hidden overflow-x-auto shadow-[0_22px_50px_-20px_rgba(23,21,16,0.6)]">
+            <table className="w-full text-left font-mono text-sm">
+              <thead>
+                <tr className="border-b border-white/10 text-[#EAE0C4]/70 text-[11px] tracking-wider uppercase bg-black/25">
+                  <th className="px-6 py-4 font-medium">Rank</th>
+                  <th className="px-6 py-4 font-medium">Player</th>
+                  <th className="px-6 py-4 font-medium text-right">Best WPM</th>
+                  <th className="px-6 py-4 font-medium text-right">Accuracy</th>
+                  <th className="px-6 py-4 font-medium text-right">Sessions</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-12 text-center text-[#EAE0C4]/70 text-xs">
+                      <span className="inline-flex items-center gap-2">
+                        <Clock className="w-4 h-4" />
+                        Loading rankings...
+                      </span>
+                    </td>
+                  </tr>
+                ) : leaders.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-12 text-center text-[#EAE0C4]/70 text-xs">
+                      {notice || "No verified public scores yet. Claim your username and finish a timed test!"}
+                    </td>
+                  </tr>
+                ) : (
+                  leaders.map((leader) => (
+                    <tr key={leader.rank} className="border-b border-white/10 last:border-b-0 hover:bg-white/5 transition-colors">
+                      <td className="px-6 py-4 text-[#FF6B2B] font-bold">
+                        <div className="flex items-center gap-2">
+                          {leader.rank === 1 && <Trophy className="w-4 h-4 text-[#F4D35E]" />}
+                          {leader.rank === 2 && <Medal className="w-4 h-4 text-[#F6EDD6]" />}
+                          {leader.rank === 3 && <Award className="w-4 h-4 text-[#FF6B2B]" />}
+                          {leader.rank > 3 && <span className="w-4" />}
+                          {String(leader.rank).padStart(2, "0")}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 font-medium text-[#FFFDF7]">
+                        <div className="flex items-center gap-3">
+                          <div className="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center bg-white/5">
+                            <User className="w-3.5 h-3.5 text-[#FF6B2B]" />
+                          </div>
+                          @{leader.name}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right text-[#F4D35E] font-bold tabular-nums">{leader.wpm}</td>
+                      <td className="px-6 py-4 text-right text-[#EAE0C4]/80 tabular-nums">{leader.acc}%</td>
+                      <td className="px-6 py-4 text-right text-[#9196A1]">--</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

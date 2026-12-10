@@ -240,7 +240,7 @@ export function HomePage() {
       {/* 1. POSTER HERO (Original Bg Image + Vermilion Tint + 3D Keyboard) */}
       {/* ================================================================= */}
       <section
-        className="-mt-20 pt-24 sm:pt-28 pb-0 relative overflow-hidden bg-[#FF6B2B]"
+        className="-mt-[61px] pt-24 sm:pt-28 pb-0 relative overflow-hidden bg-[#FF6B2B]"
         style={{
           backgroundImage: `linear-gradient(125deg, rgba(255, 107, 43, 0.92) 0%, rgba(214, 72, 22, 0.88) 48%, rgba(23, 21, 16, 0.88) 100%), url('${HERO_KEYBOARD_BG}')`,
           backgroundSize: "cover",
@@ -318,16 +318,18 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Carved Bottom-Left Mode Switcher Tab Box (FinFLO Signature Notch) */}
+        {/* Carved Bottom-Left Mode Switcher Tab Box (Hover previews 3D deck; click navigates directly) */}
         <div className="relative z-10 max-w-7xl mx-auto px-0 sm:px-6 md:px-12">
           <div className="w-full sm:w-[340px] rounded-t-3xl sm:rounded-tr-3xl sm:rounded-tl-2xl bg-[#F6EDD6] p-3 sm:p-3.5 shadow-[0_-10px_30px_rgba(23,21,16,0.18)]">
             <div className="flex flex-col gap-1">
               {HERO_MODES.map((mode) => {
                 const isSelected = heroMode === mode.id;
                 return (
-                  <button
+                  <Link
                     key={mode.id}
-                    type="button"
+                    to={mode.href}
+                    onMouseEnter={() => setHeroMode(mode.id)}
+                    onFocus={() => setHeroMode(mode.id)}
                     onClick={() => setHeroMode(mode.id)}
                     className={`relative flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-colors text-left cursor-pointer ${
                       isSelected ? "text-[#F6EDD6]" : "text-[#171510] hover:bg-[#171510]/8"
@@ -346,7 +348,7 @@ export function HomePage() {
                         isSelected ? "text-[#FF6B2B]" : "text-[#171510]/60"
                       }`}
                     />
-                  </button>
+                  </Link>
                 );
               })}
             </div>

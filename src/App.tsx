@@ -40,7 +40,7 @@ export function App() {
       <BrowserRouter>
         <AuthProvider>
           <ScrollToTop />
-          <div className="min-h-full flex flex-col pt-20">
+          <div className="min-h-full flex flex-col pt-[61px]">
             <Navbar />
             <main className="flex-1">
               <Routes>

@@ -17,7 +17,11 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isPosterHeroTop = pathname === "/" && !scrolled && !mobileMenuOpen;
+  const isPosterHeroTop =
+    (pathname === "/" || pathname === "/learn" || pathname === "/games" || pathname === "/leaderboard") &&
+    !scrolled &&
+    !mobileMenuOpen;
+  const isAcademyRoute = pathname === "/learn" || pathname.startsWith("/learn/");
 
   const links = [
     { name: "Practice", href: "/practice", desc: "Speed tests & metrics", icon: Target },
@@ -32,20 +36,18 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
-        isPosterHeroTop
-          ? "bg-gradient-to-b from-[#171510]/55 via-[#171510]/20 to-transparent border-b border-transparent"
-          : "bg-[#12110E]/90 backdrop-blur-md border-b border-border"
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${isPosterHeroTop
+        ? "bg-gradient-to-b from-[#171510]/55 via-[#171510]/20 to-transparent border-b border-transparent"
+        : "bg-[#12110E]/90 backdrop-blur-md border-b border-border"
+        }`}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 md:px-12 py-3.5">
         <Link to="/" className="flex items-center gap-2.5 group">
           <span
-            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${
-              isPosterHeroTop
-                ? "bg-[#171510]/80 border-white/25 group-hover:border-[#F6EDD6]"
-                : "bg-surface border-border group-hover:border-primary/60"
-            }`}
+            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${isPosterHeroTop
+              ? "bg-[#171510]/80 border-white/25 group-hover:border-[#F6EDD6]"
+              : "bg-surface border-border group-hover:border-primary/60"
+              }`}
           >
             <Keyboard className="w-4 h-4 text-[#FF6B2B]" />
           </span>
@@ -61,22 +63,21 @@ export function Navbar() {
               <Link
                 key={link.name}
                 to={link.href}
-                className={`text-sm font-medium transition-colors relative py-1 ${
-                  isPosterHeroTop
-                    ? isActive
-                      ? "text-white font-semibold"
-                      : "text-[#FFF6E5]/85 hover:text-white"
-                    : isActive
-                      ? "text-foreground"
-                      : "text-muted hover:text-foreground"
-                }`}
+                className={`text-sm font-medium transition-colors relative py-1 ${isPosterHeroTop
+                  ? isActive
+                    ? "text-white font-semibold"
+                    : "text-[#FFF6E5]/85 hover:text-white"
+                  : isActive
+                    ? "text-foreground"
+                    : "text-muted hover:text-foreground"
+                  }`}
               >
                 <span>{link.name}</span>
                 {isActive && (
                   <motion.div
                     layoutId="nav-underline"
                     className={`absolute left-0 right-0 -bottom-[15px] h-[2px] ${
-                      isPosterHeroTop ? "bg-[#F6EDD6]" : "bg-primary"
+                      isAcademyRoute ? "bg-[#D8FF3E]" : isPosterHeroTop ? "bg-[#F6EDD6]" : "bg-primary"
                     }`}
                   />
                 )}
@@ -88,11 +89,10 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <Link
             to={accountHref}
-            className={`hidden sm:inline-flex items-center rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
-              user
-                ? "bg-[#171510]/85 border border-white/20 text-[#F6EDD6] hover:border-[#FF6B2B]"
-                : "bg-[#F6EDD6] text-[#171510] hover:bg-white shadow-sm"
-            }`}
+            className={`hidden sm:inline-flex items-center rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${user
+              ? "bg-[#171510]/85 border border-white/20 text-[#F6EDD6] hover:border-[#FF6B2B]"
+              : "bg-[#F6EDD6] text-[#171510] hover:bg-white shadow-sm"
+              }`}
           >
             {accountLabel}
           </Link>

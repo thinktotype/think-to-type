@@ -34,9 +34,11 @@ yarn-error.log*
 .dev.vars*
 !.dev.vars.example
 
-# Hosting tool state
+# Hosting tool state & redirector outputs
 .netlify
+.netlify-redirect
 .vercel
+.vercel-redirect
 
 # TypeScript incremental cache
 *.tsbuildinfo

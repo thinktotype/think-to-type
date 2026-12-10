@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import { StarburstMark } from "@/components/TactileMotifs";
 import {
   Activity,
   Award,
@@ -201,42 +203,42 @@ export function ProfileClient({
   const handleUsernameToken = useCallback((token: string | null) => setUsernameToken(token), []);
 
   return (
-    <div className="container mx-auto px-6 py-12 md:py-24 max-w-5xl">
-      <div className="flex items-center gap-3 mb-12">
-        <div className="w-8 h-[1px] bg-primary" />
-        <span className="font-mono text-[10px] tracking-widest text-muted uppercase">
-          Account & Progress
-        </span>
-      </div>
+    <div className="bg-[#F6EDD6] text-[#171510] min-h-full py-12 md:py-16 px-6 md:px-12">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center gap-3 mb-10">
+          <StarburstMark className="w-6 h-6 text-[#FF6B2B]" />
+          <span className="font-mono text-xs font-bold tracking-widest text-[#FF6B2B] uppercase">
+            Account &amp; Progress
+          </span>
+        </div>
 
-      {notice ? (
-        <p
-          role="status"
-          className="mb-6 border border-success/40 bg-success/10 px-4 py-3 font-mono text-xs text-success"
-        >
-          {notice}
-        </p>
-      ) : null}
-      {linkError ? (
-        <p
-          role="alert"
-          className="mb-6 border border-red-500/40 bg-red-500/10 px-4 py-3 font-mono text-xs text-red-400"
-        >
-          {linkError}
-        </p>
-      ) : null}
+        {notice ? (
+          <p
+            role="status"
+            className="mb-6 rounded-2xl bg-[#D8FF3E] border border-[#171510]/15 px-4 py-3 font-mono text-xs font-semibold text-[#171510]"
+          >
+            {notice}
+          </p>
+        ) : null}
+        {linkError ? (
+          <p
+            role="alert"
+            className="mb-6 rounded-2xl bg-[#171510] border border-red-500/40 px-4 py-3 font-mono text-xs text-red-400"
+          >
+            {linkError}
+          </p>
+        ) : null}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Left Column: User Identity */}
-        <div className="md:col-span-1 border border-border rounded-2xl bg-background-2 p-8 flex flex-col items-center text-center">
-          <div className="w-24 h-24 border border-primary rounded-full flex items-center justify-center mb-6 bg-background relative overflow-hidden">
-            {user?.image ? (
-                            <img src={user.image} alt={user.name || "Profile"} className="w-full h-full object-cover" />
-            ) : (
-              <User className="w-10 h-10 text-primary" />
-            )}
-            <div className="absolute inset-0 rounded-full border border-primary opacity-0" />
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Left Column: User Identity Card */}
+          <div className="md:col-span-1 rounded-3xl bg-[#171510] text-[#F6EDD6] p-8 flex flex-col items-center text-center shadow-xl">
+            <div className="w-24 h-24 border-2 border-[#FF6B2B] rounded-full flex items-center justify-center mb-6 bg-black/40 relative overflow-hidden">
+              {user?.image ? (
+                <img src={user.image} alt={user.name || "Profile"} className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-10 h-10 text-[#FF6B2B]" />
+              )}
+            </div>
 
           <h2 className="text-2xl font-medium tracking-tight uppercase mb-1">
             {user?.name || "Guest User"}
@@ -440,63 +442,75 @@ export function ProfileClient({
         </div>
 
         {/* Right Column: Telemetry Data */}
-        <div className="md:col-span-2 flex flex-col gap-8">
+        <div className="md:col-span-2 flex flex-col gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
-              <div className="flex items-center gap-3 mb-4 text-muted">
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="rounded-3xl bg-[#FF6B2B] text-[#171510] p-6 flex flex-col shadow-lg"
+            >
+              <div className="flex items-center gap-3 mb-4 text-[#171510]/80">
                 <Activity className="w-4 h-4" />
-                <span className="font-mono text-[10px] tracking-widest uppercase">Avg Speed</span>
+                <span className="font-mono text-[10px] font-bold tracking-widest uppercase">Avg Speed</span>
               </div>
-              <div className="text-4xl font-mono text-primary">
-                {stats?.avgWpm ?? "--"} <span className="text-sm text-muted">WPM</span>
+              <div className="text-4xl font-mono font-bold text-[#FFFDF7] tabular-nums">
+                {stats?.avgWpm ?? "--"} <span className="text-sm text-[#171510] font-semibold">WPM</span>
               </div>
-            </div>
-            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
-              <div className="flex items-center gap-3 mb-4 text-muted">
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="rounded-3xl bg-[#F4D35E] text-[#171510] p-6 flex flex-col shadow-lg"
+            >
+              <div className="flex items-center gap-3 mb-4 text-[#171510]/80">
                 <Target className="w-4 h-4" />
-                <span className="font-mono text-[10px] tracking-widest uppercase">Avg Accuracy</span>
+                <span className="font-mono text-[10px] font-bold tracking-widest uppercase">Avg Accuracy</span>
               </div>
-              <div className="text-4xl font-mono text-primary">
-                {stats?.avgAcc ?? "--"} <span className="text-sm text-muted">%</span>
+              <div className="text-4xl font-mono font-bold text-[#171510] tabular-nums">
+                {stats?.avgAcc ?? "--"} <span className="text-sm text-[#171510]/70">%</span>
               </div>
-            </div>
-            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
-              <div className="flex items-center gap-3 mb-4 text-muted">
-                <Award className="w-4 h-4" />
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="rounded-3xl bg-[#171510] text-[#F6EDD6] p-6 flex flex-col shadow-lg"
+            >
+              <div className="flex items-center gap-3 mb-4 text-[#EAE0C4]/70">
+                <Award className="w-4 h-4 text-[#FF6B2B]" />
                 <span className="font-mono text-[10px] tracking-widest uppercase">Tests Taken</span>
               </div>
-              <div className="text-4xl font-mono text-primary">{stats?.tests ?? 0}</div>
-            </div>
-            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
-              <div className="flex items-center gap-3 mb-4 text-muted">
-                <Trophy className="w-4 h-4" />
-                <span className="font-mono text-[10px] tracking-widest uppercase">Badges Unlocked</span>
+              <div className="text-4xl font-mono font-bold text-[#F6EDD6] tabular-nums">{stats?.tests ?? 0}</div>
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="rounded-3xl bg-[#FFFDF7] text-[#171510] border border-[#171510]/10 p-6 flex flex-col shadow-lg"
+            >
+              <div className="flex items-center gap-3 mb-4 text-[#171510]/70">
+                <Trophy className="w-4 h-4 text-[#FF6B2B]" />
+                <span className="font-mono text-[10px] font-bold tracking-widest uppercase">Badges Unlocked</span>
               </div>
-              <div className="text-4xl font-mono text-primary">
+              <div className="text-4xl font-mono font-bold text-[#171510] tabular-nums">
                 {profileData?.achievements?.length ?? 0}
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Keyboard Heatmap */}
-          <div className="border border-border rounded-2xl bg-background-2 p-8">
-            <div className="flex items-center gap-3 mb-6">
-              <Flame className="w-5 h-5 text-red-500" />
-              <h3 className="text-xl font-medium tracking-tight uppercase">Keyboard Heatmap</h3>
+          <div className="rounded-3xl bg-[#171510] text-[#F6EDD6] p-8 shadow-xl">
+            <div className="flex items-center gap-3 mb-4">
+              <Flame className="w-5 h-5 text-[#FF6B2B]" />
+              <h3 className="text-xl font-bold tracking-tight uppercase">Keyboard Heatmap</h3>
             </div>
-            <p className="font-mono text-xs text-muted mb-6">
-              Keys highlighted in red are your most frequent errors.
+            <p className="font-mono text-xs text-[#EAE0C4]/75 mb-6">
+              Keys highlighted below are your most frequent misses.
             </p>
 
-            <div className="flex flex-col items-center justify-center py-8 border border-dashed border-border/50 bg-background">
+            <div className="flex flex-col items-center justify-center py-8 rounded-2xl border border-dashed border-white/15 bg-black/30">
               {!user ? (
-                <span className="font-mono text-xs tracking-widest uppercase text-muted">
+                <span className="font-mono text-xs tracking-widest uppercase text-[#EAE0C4]/70">
                   Log in to view analytics.
                 </span>
               ) : !profileData ? (
-                <Clock className="w-5 h-5 text-muted animate-pulse" />
+                <Clock className="w-5 h-5 text-[#FF6B2B]" />
               ) : Object.keys(heatmap).length === 0 ? (
-                <span className="font-mono text-xs tracking-widest uppercase text-muted">
+                <span className="font-mono text-xs tracking-widest uppercase text-[#EAE0C4]/70">
                   No errors recorded yet. Play a test!
                 </span>
               ) : (
@@ -507,12 +521,12 @@ export function ProfileClient({
                     .map(([key, count]) => (
                       <div
                         key={key}
-                        className="flex flex-col items-center p-3 border border-red-500/20 bg-red-500/5"
+                        className="flex flex-col items-center p-3 rounded-xl border border-[#FF6B2B]/35 bg-[#FF6B2B]/10"
                       >
-                        <span className="font-mono text-lg font-bold text-foreground mb-1">
+                        <span className="font-mono text-lg font-bold text-[#FFFDF7] mb-1">
                           {key === " " ? "SPACE" : key}
                         </span>
-                        <span className="font-mono text-[10px] text-red-400">{count} errors</span>
+                        <span className="font-mono text-[10px] text-[#FF844D]">{count} errors</span>
                       </div>
                     ))}
                 </div>
@@ -520,36 +534,36 @@ export function ProfileClient({
             </div>
           </div>
 
-          {profileError ? <p role="alert" className="font-mono text-xs text-red-400">{profileError}</p> : null}
+          {profileError ? <p role="alert" className="font-mono text-xs text-red-700 font-semibold">{profileError}</p> : null}
           {profileData?.page.hasMore ? (
             <button
               type="button"
               onClick={loadMoreScores}
               disabled={loadingMore}
-              className="self-start border border-border px-5 py-3 font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary disabled:opacity-50"
+              className="self-start rounded-full bg-[#171510] text-[#F6EDD6] px-6 py-3 font-mono text-xs uppercase tracking-widest hover:bg-[#FF6B2B] hover:text-[#171510] transition-colors disabled:opacity-50"
             >
               {loadingMore ? "Loading…" : "Load more typing history"}
             </button>
           ) : null}
 
           {/* Trophy Case */}
-          <div className="border border-border rounded-2xl bg-background-2 p-8">
-            <h3 className="text-xl font-medium tracking-tight uppercase mb-6 flex items-center gap-3">
-              <Trophy className="w-5 h-5 text-amber-400" /> Trophy Case
+          <div className="rounded-3xl bg-[#171510] text-[#F6EDD6] p-8 shadow-xl">
+            <h3 className="text-xl font-bold tracking-tight uppercase mb-6 flex items-center gap-3">
+              <Trophy className="w-5 h-5 text-[#F4D35E]" /> Trophy Case
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {!user ? (
-                <div className="col-span-full py-12 text-center text-muted border border-dashed border-border">
+                <div className="col-span-full py-12 text-center text-[#EAE0C4]/70 rounded-2xl border border-dashed border-white/15">
                   <span className="font-mono text-xs tracking-widest uppercase">
                     Log in to track badges.
                   </span>
                 </div>
               ) : !profileData ? (
-                <div className="col-span-full py-12 text-center text-muted border border-dashed border-border">
-                  <Clock className="w-5 h-5 text-muted animate-pulse mx-auto" />
+                <div className="col-span-full py-12 text-center text-[#EAE0C4]/70 rounded-2xl border border-dashed border-white/15">
+                  <Clock className="w-5 h-5 text-[#FF6B2B] mx-auto" />
                 </div>
               ) : profileData.achievements.length === 0 ? (
-                <div className="col-span-full py-12 text-center text-muted border border-dashed border-border">
+                <div className="col-span-full py-12 text-center text-[#EAE0C4]/70 rounded-2xl border border-dashed border-white/15">
                   <span className="font-mono text-xs tracking-widest uppercase">
                     No badges yet. Start practicing!
                   </span>
@@ -558,13 +572,13 @@ export function ProfileClient({
                 profileData.achievements.map((achievement) => (
                   <div
                     key={achievement.id}
-                    className="p-4 border border-amber-500/30 bg-amber-500/5 flex flex-col items-center text-center"
+                    className="p-4 rounded-2xl border border-[#F4D35E]/35 bg-[#F4D35E]/10 flex flex-col items-center text-center"
                   >
-                    <Trophy className="w-8 h-8 text-amber-400 mb-3" />
-                    <span className="font-mono text-xs uppercase tracking-widest text-foreground font-bold mb-1">
+                    <Trophy className="w-8 h-8 text-[#F4D35E] mb-3" />
+                    <span className="font-mono text-xs uppercase tracking-widest text-[#FFFDF7] font-bold mb-1">
                       {achievement.badgeId.replace("_", " ")}
                     </span>
-                    <span className="font-mono text-[9px] text-muted tracking-widest uppercase">
+                    <span className="font-mono text-[9px] text-[#EAE0C4]/70 tracking-widest uppercase">
                       Unlocked
                     </span>
                   </div>
@@ -573,6 +587,7 @@ export function ProfileClient({
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

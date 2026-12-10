@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import {
   TYPING_CONTENT_MODES,
   WORD_SETS_BY_MODE,
   type TypingContentMode,
 } from "@/content/word-sets";
+import { StarburstMark } from "@/components/TactileMotifs";
 
 const generatePracticeText = (
   wordCount: number,
@@ -333,182 +335,213 @@ export function PracticePage() {
   };
 
   return (
-    <div className="container mx-auto px-6 py-10 md:py-16 max-w-5xl">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
-        <div>
-          <p className="font-mono text-xs text-primary mb-2 tracking-wide">
-            Timed Speed Test
-          </p>
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Typing Practice</h1>
+    <div className="bg-[#F6EDD6] text-[#171510] min-h-full py-10 md:py-16 px-6 md:px-12">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#FF6B2B] font-bold mb-2">
+              <StarburstMark className="w-4 h-4 text-[#FF6B2B]" />
+              Timed Speed Test
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold uppercase tracking-tight">Typing Practice</h1>
+          </div>
+
+          {/* Tilted Tactile Telemetry Tickets */}
+          <div className="flex items-stretch gap-3 font-mono tabular-nums">
+            <motion.div
+              whileHover={{ rotate: 0, y: -3 }}
+              className="rounded-2xl bg-[#171510] text-[#F6EDD6] px-5 py-3.5 rotate-[-2deg] shadow-lg flex flex-col items-center"
+            >
+              <span className="text-[10px] uppercase tracking-widest text-[#EAE0C4]/70 mb-0.5">WPM</span>
+              <span className="text-2xl font-bold text-[#FF6B2B]">{wpm}</span>
+            </motion.div>
+            <div className="rounded-2xl bg-[#FFFDF7] border border-[#171510]/15 text-[#171510] px-5 py-3.5 shadow-md flex flex-col items-center">
+              <span className="text-[10px] uppercase tracking-widest text-[#171510]/60 mb-0.5">ACC</span>
+              <span className="text-2xl font-bold">{accuracy}%</span>
+            </div>
+            <motion.div
+              whileHover={{ rotate: 0, y: -3 }}
+              className="rounded-2xl bg-[#F4D35E] text-[#171510] px-5 py-3.5 rotate-[2deg] shadow-lg flex flex-col items-center"
+            >
+              <span className="text-[10px] uppercase tracking-widest text-[#171510]/70 mb-0.5">TIME</span>
+              <span className="text-2xl font-bold">{timeLeft}s</span>
+            </motion.div>
+          </div>
         </div>
 
-        <div className="flex gap-7 font-mono rounded-2xl border border-border bg-background-2 px-6 py-4 tabular-nums">
-          <div className="flex flex-col items-center">
-            <span className="text-[11px] text-muted mb-0.5">WPM</span>
-            <span className="text-2xl font-semibold text-primary">{wpm}</span>
+        {/* Controls Bar */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-8 font-mono text-xs bg-[#171510] text-[#F6EDD6] p-2.5 rounded-2xl w-fit max-w-full mx-auto shadow-lg">
+          {/* Content Mode */}
+          <div className="flex flex-wrap items-center gap-1 bg-black/35 rounded-xl p-1">
+            {TYPING_CONTENT_MODES.map((mode) => {
+              const active = wordMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setWordMode(mode)}
+                  className={`relative px-3.5 py-1.5 rounded-lg capitalize transition-colors cursor-pointer ${
+                    active ? "text-[#171510] font-bold" : "text-[#EAE0C4]/75 hover:text-white"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="practice-mode-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-[#FF6B2B]"
+                    />
+                  )}
+                  <span className="relative z-10">{mode}</span>
+                </button>
+              );
+            })}
           </div>
-          <div className="flex flex-col items-center">
-            <span className="text-[11px] text-muted mb-0.5">ACC</span>
-            <span className="text-2xl font-semibold text-foreground">{accuracy}%</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-[11px] text-muted mb-0.5">TIME</span>
-            <span className="text-2xl font-semibold text-info">{timeLeft}s</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-center gap-3 mb-10 font-mono text-xs bg-background-2 border border-border p-2.5 rounded-2xl w-fit max-w-full mx-auto">
-        {/* Content Mode */}
-        <div className="flex flex-wrap items-center gap-1 bg-background border border-border-2 rounded-xl p-1">
-          {TYPING_CONTENT_MODES.map((mode) => (
+          <div className="w-px h-6 bg-white/15 hidden sm:block" />
+
+          {/* Modifiers */}
+          <div className="flex items-center gap-1 bg-black/35 rounded-xl p-1">
             <button
-              key={mode}
               type="button"
-              onClick={() => setWordMode(mode)}
-              className={`px-3 py-1.5 rounded-lg capitalize transition-colors cursor-pointer ${
-                wordMode === mode
-                  ? "bg-primary/15 text-primary font-semibold"
-                  : "text-muted hover:text-foreground"
+              onClick={() => setIncludePunctuation(!includePunctuation)}
+              disabled={wordMode !== "english"}
+              className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                includePunctuation
+                  ? "bg-[#F4D35E] text-[#171510] font-bold"
+                  : "text-[#EAE0C4]/75 hover:text-white"
+              } ${wordMode !== "english" ? "opacity-40 cursor-not-allowed" : ""}`}
+            >
+              <span>@</span> punctuation
+            </button>
+            <button
+              type="button"
+              onClick={() => setIncludeNumbers(!includeNumbers)}
+              disabled={wordMode !== "english"}
+              className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                includeNumbers
+                  ? "bg-[#F4D35E] text-[#171510] font-bold"
+                  : "text-[#EAE0C4]/75 hover:text-white"
+              } ${wordMode !== "english" ? "opacity-40 cursor-not-allowed" : ""}`}
+            >
+              <span>#</span> numbers
+            </button>
+          </div>
+
+          <div className="w-px h-6 bg-white/15 hidden sm:block" />
+
+          {/* Duration */}
+          <div className="flex flex-wrap items-center gap-1 bg-black/35 rounded-xl p-1">
+            {[15, 30, 60, 120].map((t) => {
+              const active = timerSetting === t.toString();
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTimerSetting(t.toString())}
+                  className={`relative px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                    active ? "text-[#171510] font-bold" : "text-[#EAE0C4]/75 hover:text-white"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="practice-timer-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-[#F6EDD6]"
+                    />
+                  )}
+                  <span className="relative z-10">{t}s</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setTimerSetting("custom")}
+              className={`relative px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                timerSetting === "custom" ? "text-[#171510] font-bold" : "text-[#EAE0C4]/75 hover:text-white"
               }`}
             >
-              {mode}
+              {timerSetting === "custom" && (
+                <motion.span
+                  layoutId="practice-timer-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-lg bg-[#F6EDD6]"
+                />
+              )}
+              <span className="relative z-10">custom</span>
             </button>
-          ))}
+          </div>
+
+          {timerSetting === "custom" && (
+            <input
+              type="number"
+              value={customTime}
+              min={15}
+              max={120}
+              aria-label="Custom timer seconds"
+              onChange={(e) => setCustomTime(Math.max(15, Math.min(120, parseInt(e.target.value) || 60)))}
+              className="bg-white/10 border border-white/20 px-3 py-1.5 outline-none focus:border-[#FF6B2B] w-20 text-center rounded-xl text-[#F6EDD6]"
+            />
+          )}
         </div>
 
-        <div className="w-px h-6 bg-border hidden sm:block" />
-
-        {/* Modifiers */}
-        <div className="flex items-center gap-1 bg-background border border-border-2 rounded-xl p-1">
-          <button
-            type="button"
-            onClick={() => setIncludePunctuation(!includePunctuation)}
-            disabled={wordMode !== "english"}
-            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
-              includePunctuation
-                ? "bg-primary/15 text-primary font-semibold"
-                : "text-muted hover:text-foreground"
-            } ${wordMode !== "english" ? "opacity-40 cursor-not-allowed" : ""}`}
-          >
-            <span>@</span> punctuation
-          </button>
-          <button
-            type="button"
-            onClick={() => setIncludeNumbers(!includeNumbers)}
-            disabled={wordMode !== "english"}
-            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
-              includeNumbers
-                ? "bg-primary/15 text-primary font-semibold"
-                : "text-muted hover:text-foreground"
-            } ${wordMode !== "english" ? "opacity-40 cursor-not-allowed" : ""}`}
-          >
-            <span>#</span> numbers
-          </button>
-        </div>
-
-        <div className="w-px h-6 bg-border hidden sm:block" />
-
-        {/* Duration */}
-        <div className="flex flex-wrap items-center gap-1 bg-background border border-border-2 rounded-xl p-1">
-          {[15, 30, 60, 120].map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTimerSetting(t.toString())}
-              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                timerSetting === t.toString()
-                  ? "bg-primary/15 text-primary font-semibold"
-                  : "text-muted hover:text-foreground"
-              }`}
-            >
-              {t}s
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setTimerSetting("custom")}
-            className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-              timerSetting === "custom"
-                ? "bg-primary/15 text-primary font-semibold"
-                : "text-muted hover:text-foreground"
-            }`}
-          >
-            custom
-          </button>
-        </div>
-
-        {timerSetting === "custom" && (
-          <input
-            type="number"
-            value={customTime}
-            min={15}
-            max={120}
-            aria-label="Custom timer seconds"
-            onChange={(e) => setCustomTime(Math.max(15, Math.min(120, parseInt(e.target.value) || 60)))}
-            className="bg-surface border border-border px-3 py-1.5 outline-none focus:border-primary w-20 text-center rounded-xl text-foreground"
-          />
+        {capsLockOn && (
+          <div className="mb-4 rounded-2xl flex items-center gap-2 text-[#171510] border border-[#171510]/20 bg-[#F4D35E] px-4 py-3 font-mono text-xs font-semibold">
+            <AlertCircle className="w-4 h-4 shrink-0" /> Caps Lock is on
+          </div>
         )}
-      </div>
+        {challengeError ? (
+          <p role="alert" className="mb-4 font-mono text-xs text-red-700 font-semibold">
+            {challengeError}
+          </p>
+        ) : null}
 
-      {capsLockOn && (
-        <div className="mb-4 rounded-xl flex items-center gap-2 text-warning border border-warning/30 bg-warning/10 px-4 py-3 font-mono text-xs">
-          <AlertCircle className="w-4 h-4 shrink-0" /> Caps Lock is on
+        {/* Obsidian Typing Deck */}
+        <div
+          ref={typingAreaRef}
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          className="relative min-h-[290px] rounded-3xl bg-[#171510] border border-[#171510]/20 p-7 sm:p-10 text-xl md:text-2xl leading-relaxed font-mono outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B2B] cursor-text selection:bg-transparent shadow-[0_26px_55px_-22px_rgba(23,21,16,0.65)] transition-all"
+        >
+          <div className="relative z-10 break-words" style={{ wordBreak: "break-word" }}>
+            {text.split("").map((char, index) => {
+              let colorClass = "text-[#9196A1]/50";
+              let isCurrent = false;
+
+              if (index < inputState.typed.length) {
+                colorClass = inputState.errors.includes(index)
+                  ? "text-[#F87171] bg-[#F87171]/20 rounded-xs"
+                  : "text-[#F6EDD6]";
+              } else if (index === inputState.typed.length) {
+                isCurrent = true;
+                colorClass = "text-[#FFFDF7]";
+              }
+
+              return (
+                <span key={index} className="relative">
+                  {isCurrent && (
+                    <span className="absolute left-0 bottom-0 w-full h-[2.5px] bg-[#FF6B2B]" />
+                  )}
+                  <span className={colorClass}>{char}</span>
+                </span>
+              );
+            })}
+          </div>
         </div>
-      )}
-      {challengeError ? (
-        <p role="alert" className="mb-4 font-mono text-xs text-destructive">
-          {challengeError}
-        </p>
-      ) : null}
 
-      {/* Typing Surface */}
-      <div
-        ref={typingAreaRef}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        className="relative min-h-[290px] rounded-2xl bg-background-2 border border-border p-7 sm:p-10 text-xl md:text-2xl leading-relaxed font-mono outline-none focus-visible:border-primary/60 cursor-text selection:bg-transparent transition-colors"
-      >
-        <div className="relative z-10 break-words" style={{ wordBreak: "break-word" }}>
-          {text.split("").map((char, index) => {
-            let colorClass = "text-muted/45";
-            let isCurrent = false;
-
-            if (index < inputState.typed.length) {
-              colorClass = inputState.errors.includes(index)
-                ? "text-destructive bg-destructive/15 rounded-xs"
-                : "text-foreground";
-            } else if (index === inputState.typed.length) {
-              isCurrent = true;
-              colorClass = "text-foreground";
-            }
-
-            return (
-              <span key={index} className="relative">
-                {isCurrent && (
-                  <span className="absolute left-0 bottom-0 w-full h-[2.5px] bg-primary" />
-                )}
-                <span className={colorClass}>{char}</span>
-              </span>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-5 flex flex-wrap justify-between items-center gap-4 text-muted font-mono text-xs">
-        <span>Click the text box or start typing to begin</span>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={initPractice}
-            className="inline-flex items-center gap-1.5 text-muted hover:text-foreground transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Restart
-          </button>
-          <span>
-            <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-foreground">Esc</kbd> to reset
-          </span>
+        <div className="mt-5 flex flex-wrap justify-between items-center gap-4 text-[#171510]/70 font-mono text-xs">
+          <span>Click the typing deck or begin pressing keys to start</span>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={initPractice}
+              className="inline-flex items-center gap-1.5 text-[#171510] hover:text-[#FF6B2B] font-semibold transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Restart
+            </button>
+            <span>
+              <kbd className="px-2 py-0.5 rounded-md bg-[#171510] text-[#F6EDD6]">Esc</kbd> to reset
+            </span>
+          </div>
         </div>
       </div>
     </div>

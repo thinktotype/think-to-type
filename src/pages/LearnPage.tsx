@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { 
-  CheckCircle2, Sparkles, Search, ArrowRight
+import {
+  CheckCircle2, Sparkles, Search, ArrowRight,
 } from "lucide-react";
 import { ORDERED_CURRICULUM_LESSONS } from "@/lib/curriculum";
+import { ContourPattern, StarburstMark } from "@/components/TactileMotifs";
 
 // Plant SVG Icons for different growth stages
 const SeedIcon = ({ className }: { className?: string }) => (
@@ -97,235 +98,243 @@ export function LearnPage() {
   );
 
   const getPlantData = (percent: number) => {
-    if (percent < 15) return { stage: "Seed", Icon: SeedIcon, desc: "A dormant seed in the soil. Start typing!", color: "text-amber-500" };
-    if (percent < 35) return { stage: "Sprout", Icon: SproutIcon, desc: "Muscle memory is sprouting.", color: "text-emerald-400" };
-    if (percent < 60) return { stage: "Seedling", Icon: PlantIcon, desc: "Roots are growing steady. Keep it up.", color: "text-primary" };
-    if (percent < 85) return { stage: "Blooming", Icon: BloomingIcon, desc: "Flourishing! You're almost a master.", color: "text-primary" };
-    return { stage: "Mature Tree", Icon: TreeIcon, desc: "Mastery achieved. Unshakable roots.", color: "text-primary" };
+    if (percent < 15) return { stage: "Seed", Icon: SeedIcon, desc: "Start drilling home-row muscle memory!" };
+    if (percent < 35) return { stage: "Sprout", Icon: SproutIcon, desc: "Muscle memory is sprouting cleanly." };
+    if (percent < 60) return { stage: "Seedling", Icon: PlantIcon, desc: "Roots are growing steady. Keep going." };
+    if (percent < 85) return { stage: "Blooming", Icon: BloomingIcon, desc: "Flourishing cadence across rows." };
+    return { stage: "Mature Tree", Icon: TreeIcon, desc: "Mastery achieved. Unshakable form." };
   };
 
   const plantData = getPlantData(completionPercentage);
   const PlantIconComp = plantData.Icon;
 
   return (
-    <div className="container mx-auto px-6 py-12 md:py-20 max-w-6xl">
-      {/* Track Header */}
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-8 h-[1px] bg-primary" />
-        <span className="font-mono text-[10px] tracking-widest text-muted uppercase">
-          Curriculum & Stories
-        </span>
-      </div>
+    <div className="flex flex-col">
+      {/* Academy Poster Hero Banner (Obsidian + Signature Neon Green #D8FF3E Accent) */}
+      <section className="-mt-[61px] pt-24 pb-16 px-6 md:px-12 bg-[#14130F] text-[#F6EDD6] relative overflow-hidden">
+        <ContourPattern stroke="#D8FF3E" opacity={0.11} className="absolute inset-0 w-full h-full" />
 
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-12">
-        <div className="flex-1">
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight uppercase mb-4">
-            Typing Curriculum
-          </h1>
-          <p className="text-muted text-base md:text-lg max-w-2xl leading-relaxed">
-            Progress through structured finger-placement drills, high-frequency N-grams, developer code sequences, and branching interactive stories.
-          </p>
-        </div>
-
-        {/* Progress & Plant Tracker Card */}
-        <div className="rounded-2xl border border-border bg-background-2 p-5 font-mono text-xs flex flex-col gap-4 min-w-[280px] shrink-0 relative overflow-hidden">
-          {/* Animated Background Pulse for Plant */}
-          
-
-          <div className="flex items-center justify-between">
-            <span className="text-foreground font-bold uppercase tracking-widest flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-primary" /> Curriculum
-            </span>
-            <span className="text-primary font-bold">{completionPercentage}%</span>
-          </div>
-
-          <div className="w-full h-2.5 rounded-full bg-background border border-border/80 overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${completionPercentage}%` }}
-              transition={{ type: "spring", stiffness: 120, damping: 20 }}
-              className="h-full bg-primary rounded-full"
-            />
-          </div>
-
-          <div className="flex justify-between text-[11px] text-muted/80">
-            <span>{completedSlugs.length} of {ORDERED_CURRICULUM_LESSONS.length} lessons completed</span>
-          </div>
-
-          {/* Progress is saved locally in this browser. */}
-          <div className="mt-2 pt-4 border-t border-border/60">
-            <div className="flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-full border border-border bg-background flex items-center justify-center shrink-0 transition-colors duration-500  ${plantData.color}`}>
-                  <PlantIconComp className="w-6 h-6 drop-shadow-md" />
-                </div>
-                <div>
-                  <div className={`font-bold uppercase tracking-widest text-[10px] mb-1 ${plantData.color}`}>
-                    Stage: {plantData.stage}
-                  </div>
-                  <div className="text-muted/80 text-[10px] leading-tight">
-                    {plantData.desc}
-                  </div>
-                </div>
+        <div className="relative z-10 max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+          <div className="flex-1">
+            <div className="inline-flex items-center gap-2.5 rounded-full bg-[#D8FF3E]/15 border border-[#D8FF3E]/40 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#D8FF3E] mb-6">
+              <Sparkles className="w-3.5 h-3.5" />
+              Curriculum &amp; Stories
             </div>
-            <p className="text-[10px] text-muted/70 mt-3">Your lesson progress is saved on this device.</p>
+
+            <div className="flex items-start gap-4 mb-4">
+              <StarburstMark className="w-10 h-10 text-[#D8FF3E] shrink-0 mt-1" />
+              <h1 className="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight uppercase leading-[0.94] text-[#FFFDF7]">
+                Typing
+                <br />
+                <span className="text-[#D8FF3E]">Academy</span>
+              </h1>
+            </div>
+
+            <p className="text-[#EAE0C4]/80 text-base md:text-lg max-w-xl leading-relaxed">
+              Progress through structured finger-placement drills, high-frequency N-grams, developer code sequences, and branching interactive stories.
+            </p>
+          </div>
+
+          {/* Tilted Floating Neon-Green #D8FF3E Growth & Progress Ticket */}
+          <motion.div
+            whileHover={{ rotate: 0, y: -5 }}
+            transition={{ type: "spring", stiffness: 300, damping: 22 }}
+            className="w-full lg:w-[340px] shrink-0 rounded-3xl bg-[#D8FF3E] text-[#14130F] p-6 rotate-[-2deg] shadow-[0_26px_60px_-20px_rgba(0,0,0,0.75)] relative overflow-hidden"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" /> Academy Progress
+              </span>
+              <span className="rounded-full bg-[#14130F] text-[#D8FF3E] px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums">
+                {completionPercentage}%
+              </span>
+            </div>
+
+            <div className="w-full h-3 rounded-full bg-[#14130F]/15 border border-[#14130F]/20 overflow-hidden mb-3">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${completionPercentage}%` }}
+                transition={{ type: "spring", stiffness: 120, damping: 20 }}
+                className="h-full bg-[#14130F] rounded-full"
+              />
+            </div>
+
+            <div className="font-mono text-[11px] font-semibold text-[#14130F]/80 mb-5">
+              {completedSlugs.length} of {ORDERED_CURRICULUM_LESSONS.length} lessons completed
+            </div>
+
+            <div className="pt-4 border-t border-[#14130F]/15 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#14130F] text-[#D8FF3E] flex items-center justify-center shrink-0">
+                <PlantIconComp className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest">
+                  Stage: {plantData.stage}
+                </div>
+                <div className="text-xs font-medium text-[#14130F]/80 leading-snug mt-0.5">
+                  {plantData.desc}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Warm Cream Curriculum Cards Stage */}
+      <section className="bg-[#F6EDD6] text-[#171510] py-14 md:py-20 px-6 md:px-12 flex-1">
+        <div className="max-w-6xl mx-auto">
+          {/* Filter and Search Bar */}
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-[#171510]/15">
+            <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-[#171510] p-1.5 shadow-md">
+              {tracks.map(t => {
+                const active = selectedTrack === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setSelectedTrack(t.id)}
+                    className={`relative px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors cursor-pointer ${
+                      active ? "text-[#14130F] font-bold" : "text-[#EAE0C4]/80 rounded-xl hover:text-white"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="learn-track-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-[#D8FF3E]"
+                      />
+                    )}
+                    <span className="relative z-10">{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-full lg:w-72">
+              <Search className="w-4 h-4 text-[#171510]/55 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search lessons & stories..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#FFFDF7] border border-[#171510]/20 text-[#171510] font-mono text-xs placeholder:text-[#171510]/45 focus:outline-none focus:border-[#171510] transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* Animated Obsidian Lesson Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredLessons.map((lesson, idx) => {
+              const isDone = completedSlugs.includes(lesson.slug);
+
+              return (
+                <motion.div
+                  key={lesson.slug}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -8, scale: 1.01 }}
+                  transition={{
+                    opacity: { duration: 0.25, delay: Math.min(idx * 0.03, 0.25) },
+                    y: { type: "spring", stiffness: 360, damping: 24 },
+                  }}
+                  className="rounded-3xl flex flex-col justify-between p-6 border border-[#171510]/15 bg-[#171510] text-[#F6EDD6] group hover:border-[#D8FF3E] hover:shadow-[0_24px_48px_-20px_rgba(20,19,15,0.65)] transition-colors duration-200 relative overflow-hidden"
+                >
+                  {/* Animated Neon-Green Top Sweep */}
+                  <div className="absolute top-0 left-0 w-full h-1 bg-[#D8FF3E] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-white/15 bg-white/5 text-[#EAE0C4]">
+                        {lesson.track}
+                      </span>
+
+                      <div className="flex items-center gap-2">
+                        {isDone && (
+                          <span className="rounded-lg flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-[#14130F] bg-[#D8FF3E] px-2.5 py-0.5">
+                            <CheckCircle2 className="w-3 h-3" /> Mastered
+                          </span>
+                        )}
+                        <span
+                          className={`rounded-lg font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 border ${
+                            lesson.difficulty === "Easy"
+                              ? "text-[#D8FF3E] border-[#D8FF3E]/35 bg-[#D8FF3E]/10"
+                              : lesson.difficulty === "Medium"
+                                ? "text-[#F4D35E] border-[#F4D35E]/35 bg-[#F4D35E]/10"
+                                : "text-[#FF6B2B] border-[#FF6B2B]/40 bg-[#FF6B2B]/15"
+                          }`}
+                        >
+                          {lesson.difficulty}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className="text-xl font-bold tracking-tight uppercase mb-2 text-[#FFFDF7] group-hover:text-[#D8FF3E] transition-colors">
+                      {lesson.title}
+                    </h3>
+
+                    <p className="text-[#EAE0C4]/75 text-sm leading-relaxed mb-6 line-clamp-3">
+                      {lesson.desc}
+                    </p>
+
+                    {lesson.targetKeys && lesson.targetKeys.length > 0 && (
+                      <div className="mb-6">
+                        <span className="font-mono text-[10px] uppercase text-[#9196A1] tracking-widest block mb-2">
+                          Target Focus Keys
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {lesson.targetKeys.map(k => (
+                            <span
+                              key={k}
+                              className="rounded-md font-mono text-xs font-bold px-2.5 py-1 border border-[#D8FF3E]/35 border-b-[3px] border-b-[#D8FF3E]/50 bg-[#221F17] text-[#F6EDD6] group-hover:border-[#D8FF3E] transition-colors"
+                            >
+                              {k}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between border-t border-white/10 pt-4 mb-4 font-mono text-[11px] text-[#9196A1]">
+                      <span>Target: {lesson.targetWpm} WPM</span>
+                      <span>Accuracy: {lesson.minAccuracy}%</span>
+                      <span>{lesson.duration}</span>
+                    </div>
+
+                    <Link
+                      to={`/learn/${lesson.slug}`}
+                      className="flex items-center justify-center gap-2 w-full rounded-full font-mono text-xs tracking-wider uppercase px-6 py-3 bg-white/10 text-[#F6EDD6] group-hover:bg-[#D8FF3E] group-hover:text-[#14130F] transition-all font-bold"
+                    >
+                      {isDone ? "Review Module" : lesson.isStory ? "Read & Type Story" : "Start Lesson"}{" "}
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Neon Green Bottom Freeform Practice Callout */}
+          <div className="mt-16 rounded-3xl p-8 bg-[#D8FF3E] text-[#14130F] flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-xl">
+            <ContourPattern stroke="#14130F" opacity={0.1} className="absolute inset-0 w-full h-full" />
+            <div className="relative z-10">
+              <h4 className="font-mono text-sm font-bold uppercase tracking-widest mb-1">
+                Freeform Practice Mode
+              </h4>
+              <p className="text-[#14130F]/80 text-xs sm:text-sm leading-relaxed max-w-xl font-medium">
+                Want to test your overall speed with customizable timers, punctuation, and live telemetry graphs without guided drills?
+              </p>
+            </div>
+            <Link
+              to="/practice"
+              className="relative z-10 px-7 py-3.5 rounded-full bg-[#14130F] text-[#D8FF3E] font-mono text-xs uppercase tracking-wider font-bold hover:bg-black transition-transform hover:scale-[1.03] whitespace-nowrap"
+            >
+              Launch Open Practice
+            </Link>
           </div>
         </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
-        {/* Track Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-background-2 border border-border p-1">
-          {tracks.map(t => {
-            const active = selectedTrack === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setSelectedTrack(t.id)}
-                className={`relative px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors cursor-pointer ${
-                  active ? "text-[#0E0F12] font-semibold" : "text-muted rounded-lg hover:text-foreground"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="learn-track-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-primary"
-                  />
-                )}
-                <span className="relative z-10">{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Search */}
-        <div className="relative w-full md:w-64">
-          <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search lessons & stories..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-background-2 border border-border text-foreground font-mono text-xs placeholder:text-muted/60 focus:outline-none focus:border-primary transition-colors"
-          />
-        </div>
-      </div>
-
-      {/* Lessons Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredLessons.map((lesson, idx) => {
-          const isDone = completedSlugs.includes(lesson.slug);
-
-          return (
-            <motion.div
-              key={lesson.slug}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileHover={{ y: -6 }}
-              transition={{
-                opacity: { duration: 0.25, delay: Math.min(idx * 0.03, 0.25) },
-                y: { type: "spring", stiffness: 360, damping: 24 },
-              }}
-              className="rounded-2xl flex flex-col justify-between p-6 border border-border bg-background-2 group hover:border-primary/60 hover:shadow-[0_22px_45px_-22px_rgba(242,100,48,0.35)] transition-colors duration-200 relative overflow-hidden"
-            >
-              {/* Highlight top bar on hover */}
-              <div className="absolute top-0 left-0 w-full h-1 bg-primary scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
-
-              <div>
-                {/* Top Badges */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-border bg-background text-muted">
-                    {lesson.track}
-                  </span>
-
-                  <div className="flex items-center gap-2">
-                    {isDone && (
-                      <span className="rounded-lg flex items-center gap-1 font-mono text-[10px] uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5">
-                        <CheckCircle2 className="w-3 h-3" /> Mastered
-                      </span>
-                    )}
-                    <span
-                      className={`rounded-lg font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 border ${
-                        lesson.difficulty === "Easy"
-                          ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
-                          : lesson.difficulty === "Medium"
-                          ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
-                          : "text-red-400 border-red-500/30 bg-red-500/10"
-                      }`}
-                    >
-                      {lesson.difficulty}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Lesson Title */}
-                <h3 className="text-xl font-medium tracking-tight uppercase mb-2 text-foreground group-hover:text-primary transition-colors">
-                  {lesson.title}
-                </h3>
-
-                <p className="text-muted text-sm leading-relaxed mb-6 line-clamp-3">
-                  {lesson.desc}
-                </p>
-
-                {/* Key anchors if present (sculpted mini 3D caps) */}
-                {lesson.targetKeys && lesson.targetKeys.length > 0 && (
-                  <div className="mb-6">
-                    <span className="font-mono text-[10px] uppercase text-muted tracking-widest block mb-2">
-                      Target Focus Keys
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {lesson.targetKeys.map(k => (
-                        <span
-                          key={k}
-                          className="rounded-md font-mono text-xs px-2.5 py-1 border border-border/90 border-b-[3px] bg-surface text-foreground group-hover:border-primary/50 transition-colors"
-                        >
-                          {k}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Requirements & Action */}
-              <div>
-                <div className="flex items-center justify-between border-t border-border/60 pt-4 mb-4 font-mono text-[11px] text-muted">
-                  <span>Target: {lesson.targetWpm} WPM</span>
-                  <span>Accuracy: {lesson.minAccuracy}%</span>
-                  <span>{lesson.duration}</span>
-                </div>
-
-                <Link
-                  to={`/learn/${lesson.slug}`}
-                  className="flex items-center justify-center gap-2 w-full rounded-xl font-mono text-xs tracking-wider uppercase px-6 py-3 border border-border bg-surface text-foreground hover:bg-primary hover:text-[#0E0F12] hover:border-primary transition-all font-bold"
-                >
-                  {isDone ? "Review Module" : lesson.isStory ? "Read & Type Story" : "Start Lesson"}{" "}
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Footer Banner */}
-      <div className="mt-16 rounded-2xl p-8 border border-border bg-background-2 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-          <h4 className="font-mono text-sm uppercase tracking-widest text-primary mb-1">
-            Freeform Practice Mode
-          </h4>
-          <p className="text-muted text-xs leading-relaxed max-w-xl">
-            Want to test your overall speed with customizable timers, punctuation, and live telemetry graphs without guided drills?
-          </p>
-        </div>
-        <Link
-          to="/practice"
-          className="px-6 py-3 rounded-xl bg-primary text-[#0E0F12] font-mono text-xs uppercase tracking-wider font-semibold hover:bg-burn transition-transform whitespace-nowrap"
-        >
-          Launch Open Practice
-        </Link>
-      </div>
+      </section>
     </div>
   );
 }

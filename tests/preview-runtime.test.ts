@@ -104,15 +104,29 @@ describe("Vercel live redirector target validation and instant edge redirect", (
     expect(getLiveSiteOrigin("javascript:alert(1)")).toBeNull();
   });
 
-  it("configures instant 307 edge redirect in vercel.json and preserves sensitive 404 guards", async () => {
+  it("configures instant edge redirects without hosting app builds on Vercel or Netlify", async () => {
     const vercelConfig = JSON.parse(fs.readFileSync("vercel.json", "utf8")) as {
+      framework?: string | null;
+      buildCommand?: string;
+      outputDirectory?: string;
       redirects?: Array<{ source: string; destination: string; statusCode: number }>;
     };
+    expect(vercelConfig.framework).toBeNull();
+    expect(vercelConfig.buildCommand).toContain("build-redirector.mjs");
+    expect(vercelConfig.outputDirectory).toBe(".vercel-redirect");
     expect(vercelConfig.redirects).toContainEqual({
       source: "/:path*",
       destination: "https://think-to-type.pages.dev/:path*",
       statusCode: 307,
     });
+
+    const netlifyConfig = fs.readFileSync("netlify.toml", "utf8");
+    expect(netlifyConfig).toContain("build-redirector.mjs");
+    expect(netlifyConfig).toContain('publish = ".netlify-redirect"');
+    expect(netlifyConfig).toContain('to = "https://think-to-type.pages.dev/:splat"');
+    expect(netlifyConfig).toContain("force = true");
+    expect(netlifyConfig).not.toContain("npm run build");
+    expect(netlifyConfig).not.toContain('to = "/index.html"');
 
     const html = renderToStaticMarkup(
       createElement(VercelRedirect, { targetOrigin: "https://think-to-type.pages.dev" }),

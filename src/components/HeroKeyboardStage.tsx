@@ -330,7 +330,6 @@ export function HeroKeyboardStage({ activeMode = "practice" }: { activeMode?: He
       >
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[#FF6B2B] shadow-[0_0_10px_#FF6B2B]" />
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#EAE0C4]">
               {interactive ? "Live Keyboard Input" : "Keystroke Preview"}
             </span>
