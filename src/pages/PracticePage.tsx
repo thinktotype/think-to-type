@@ -333,149 +333,161 @@ export function PracticePage() {
   };
 
   return (
-    <div className="container mx-auto px-6 py-12 md:py-24 max-w-5xl">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
+    <div className="container mx-auto px-6 py-10 md:py-16 max-w-5xl">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
         <div>
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-[1px] bg-primary" />
-            <span className="font-mono text-[10px] tracking-widest text-muted uppercase">Terminal // 01</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight uppercase">Typing Practice</h1>
+          <p className="font-mono text-xs text-primary mb-2 tracking-wide">
+            Timed Speed Test
+          </p>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Typing Practice</h1>
         </div>
 
-        <div className="flex gap-8 font-mono border border-border bg-background-2 p-4">
+        <div className="flex gap-7 font-mono rounded-2xl border border-border bg-background-2 px-6 py-4 tabular-nums">
           <div className="flex flex-col items-center">
-            <span className="text-[10px] tracking-widest text-muted mb-1">WPM</span>
-            <span className="text-2xl text-primary">{wpm}</span>
+            <span className="text-[11px] text-muted mb-0.5">WPM</span>
+            <span className="text-2xl font-semibold text-primary">{wpm}</span>
           </div>
           <div className="flex flex-col items-center">
-            <span className="text-[10px] tracking-widest text-muted mb-1">ACC</span>
-            <span className="text-2xl text-primary">{accuracy}%</span>
+            <span className="text-[11px] text-muted mb-0.5">ACC</span>
+            <span className="text-2xl font-semibold text-foreground">{accuracy}%</span>
           </div>
           <div className="flex flex-col items-center">
-            <span className="text-[10px] tracking-widest text-muted mb-1">TIME</span>
-            <span className="text-2xl text-primary">{timeLeft}s</span>
+            <span className="text-[11px] text-muted mb-0.5">TIME</span>
+            <span className="text-2xl font-semibold text-info">{timeLeft}s</span>
           </div>
         </div>
       </div>
 
-      {/* Controls */}
-      <div className="flex flex-wrap items-center justify-center gap-6 mb-12 font-mono text-xs uppercase tracking-widest bg-background-2 border border-border p-3 rounded-lg w-max mx-auto shadow-sm">
-        
-        {/* Word Mode / Languages */}
-        <div className="flex items-center gap-1 bg-background border border-border/50 rounded-md p-1">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 text-primary">
-            <span>&lt;/&gt;</span> mode
-          </div>
+      {/* Controls Bar */}
+      <div className="flex flex-wrap items-center justify-center gap-3 mb-10 font-mono text-xs bg-background-2 border border-border p-2.5 rounded-2xl w-fit max-w-full mx-auto">
+        {/* Content Mode */}
+        <div className="flex flex-wrap items-center gap-1 bg-background border border-border-2 rounded-xl p-1">
           {TYPING_CONTENT_MODES.map((mode) => (
             <button
               key={mode}
+              type="button"
               onClick={() => setWordMode(mode)}
-              className={`px-3 py-1.5 rounded-sm transition-all ${wordMode === mode ? 'bg-primary/20 text-primary' : 'text-muted hover:text-foreground'}`}
+              className={`px-3 py-1.5 rounded-lg capitalize transition-colors cursor-pointer ${
+                wordMode === mode
+                  ? "bg-primary/15 text-primary font-semibold"
+                  : "text-muted hover:text-foreground"
+              }`}
             >
               {mode}
             </button>
           ))}
         </div>
 
-        {/* Separator */}
-        <div className="w-[1px] h-6 bg-border/80 hidden sm:block" />
+        <div className="w-px h-6 bg-border hidden sm:block" />
 
         {/* Modifiers */}
-        <div className="flex items-center gap-1 bg-background border border-border/50 rounded-md p-1">
-          <button 
+        <div className="flex items-center gap-1 bg-background border border-border-2 rounded-xl p-1">
+          <button
+            type="button"
             onClick={() => setIncludePunctuation(!includePunctuation)}
             disabled={wordMode !== "english"}
-            className={`px-3 py-1.5 rounded-sm transition-all flex items-center gap-1.5 ${includePunctuation ? 'bg-primary/20 text-primary' : 'text-muted hover:text-foreground'} ${wordMode !== "english" && 'opacity-50 cursor-not-allowed'}`}
+            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+              includePunctuation
+                ? "bg-primary/15 text-primary font-semibold"
+                : "text-muted hover:text-foreground"
+            } ${wordMode !== "english" ? "opacity-40 cursor-not-allowed" : ""}`}
           >
             <span>@</span> punctuation
           </button>
-          <button 
+          <button
+            type="button"
             onClick={() => setIncludeNumbers(!includeNumbers)}
             disabled={wordMode !== "english"}
-            className={`px-3 py-1.5 rounded-sm transition-all flex items-center gap-1.5 ${includeNumbers ? 'bg-primary/20 text-primary' : 'text-muted hover:text-foreground'} ${wordMode !== "english" && 'opacity-50 cursor-not-allowed'}`}
+            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+              includeNumbers
+                ? "bg-primary/15 text-primary font-semibold"
+                : "text-muted hover:text-foreground"
+            } ${wordMode !== "english" ? "opacity-40 cursor-not-allowed" : ""}`}
           >
             <span>#</span> numbers
           </button>
         </div>
 
-        {/* Separator */}
-        <div className="w-[1px] h-6 bg-border/80 hidden sm:block" />
+        <div className="w-px h-6 bg-border hidden sm:block" />
 
-        {/* Time settings */}
-        <div className="flex items-center gap-1 bg-background border border-border/50 rounded-md p-1">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 text-primary">
-            <span>⏱</span> time
-          </div>
+        {/* Duration */}
+        <div className="flex flex-wrap items-center gap-1 bg-background border border-border-2 rounded-xl p-1">
           {[15, 30, 60, 120].map((t) => (
             <button
               key={t}
+              type="button"
               onClick={() => setTimerSetting(t.toString())}
-              className={`px-3 py-1.5 rounded-sm transition-all ${timerSetting === t.toString() ? 'bg-primary/20 text-primary' : 'text-muted hover:text-foreground'}`}
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                timerSetting === t.toString()
+                  ? "bg-primary/15 text-primary font-semibold"
+                  : "text-muted hover:text-foreground"
+              }`}
             >
-              {t}
+              {t}s
             </button>
           ))}
           <button
+            type="button"
             onClick={() => setTimerSetting("custom")}
-            className={`px-3 py-1.5 rounded-sm transition-all ${timerSetting === "custom" ? 'bg-primary/20 text-primary' : 'text-muted hover:text-foreground'}`}
+            className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+              timerSetting === "custom"
+                ? "bg-primary/15 text-primary font-semibold"
+                : "text-muted hover:text-foreground"
+            }`}
           >
             custom
           </button>
         </div>
 
         {timerSetting === "custom" && (
-          <input 
-            type="number" 
+          <input
+            type="number"
             value={customTime}
             min={15}
             max={120}
+            aria-label="Custom timer seconds"
             onChange={(e) => setCustomTime(Math.max(15, Math.min(120, parseInt(e.target.value) || 60)))}
-            className="bg-background border border-border px-3 py-1.5 outline-none focus:border-primary w-20 text-center rounded-sm"
+            className="bg-surface border border-border px-3 py-1.5 outline-none focus:border-primary w-20 text-center rounded-xl text-foreground"
           />
         )}
       </div>
 
-      <div className="flex justify-center mb-8">
-        <button 
-          onClick={initPractice}
-          className="flex items-center gap-2 px-4 py-2 text-muted hover:text-primary transition-colors focus:outline-none"
-        >
-          <RotateCcw className="w-5 h-5" />
-        </button>
-      </div>
-
       {capsLockOn && (
-        <div className="mb-4 flex items-center gap-2 text-destructive border border-destructive/20 bg-destructive/10 px-4 py-3 font-mono text-xs tracking-widest uppercase">
-          <AlertCircle className="w-4 h-4" /> Caps lock is on
+        <div className="mb-4 rounded-xl flex items-center gap-2 text-warning border border-warning/30 bg-warning/10 px-4 py-3 font-mono text-xs">
+          <AlertCircle className="w-4 h-4 shrink-0" /> Caps Lock is on
         </div>
       )}
-      {challengeError ? <p role="alert" className="mb-4 font-mono text-xs text-red-400">{challengeError}</p> : null}
+      {challengeError ? (
+        <p role="alert" className="mb-4 font-mono text-xs text-destructive">
+          {challengeError}
+        </p>
+      ) : null}
 
-      {/* Typing Area */}
-      <div 
+      {/* Typing Surface */}
+      <div
         ref={typingAreaRef}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        className="relative min-h-[300px] bg-background-2 p-8 text-xl md:text-2xl leading-relaxed font-mono outline-none cursor-text selection:bg-transparent"
+        className="relative min-h-[290px] rounded-2xl bg-background-2 border border-border p-7 sm:p-10 text-xl md:text-2xl leading-relaxed font-mono outline-none focus-visible:border-primary/60 cursor-text selection:bg-transparent transition-colors"
       >
-        <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(238,236,228,1) 1px, transparent 1px)', backgroundSize: '100% 2.2rem' }} />
-        
-        <div className="relative z-10 break-words opacity-80" style={{ wordBreak: 'break-word' }}>
-          {text.split('').map((char, index) => {
-            let colorClass = "text-muted opacity-50"; // pending
+        <div className="relative z-10 break-words" style={{ wordBreak: "break-word" }}>
+          {text.split("").map((char, index) => {
+            let colorClass = "text-muted/45";
             let isCurrent = false;
 
             if (index < inputState.typed.length) {
-              colorClass = inputState.errors.includes(index) ? "text-destructive bg-destructive/20" : "text-foreground";
+              colorClass = inputState.errors.includes(index)
+                ? "text-destructive bg-destructive/15 rounded-xs"
+                : "text-foreground";
             } else if (index === inputState.typed.length) {
               isCurrent = true;
+              colorClass = "text-foreground";
             }
 
             return (
               <span key={index} className="relative">
                 {isCurrent && (
-                  <span className="absolute left-0 bottom-0 w-full h-[3px] bg-primary animate-pulse" />
+                  <span className="absolute left-0 bottom-0 w-full h-[2.5px] bg-primary" />
                 )}
                 <span className={colorClass}>{char}</span>
               </span>
@@ -483,10 +495,21 @@ export function PracticePage() {
           })}
         </div>
       </div>
-      
-      <div className="mt-6 flex justify-between items-center text-muted font-mono text-[10px] tracking-widest uppercase">
-        <span>Click or start typing anywhere</span>
-        <span><strong className="text-primary font-normal">ESC</strong> to reset</span>
+
+      <div className="mt-5 flex flex-wrap justify-between items-center gap-4 text-muted font-mono text-xs">
+        <span>Click the text box or start typing to begin</span>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={initPractice}
+            className="inline-flex items-center gap-1.5 text-muted hover:text-foreground transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Restart
+          </button>
+          <span>
+            <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-foreground">Esc</kbd> to reset
+          </span>
+        </div>
       </div>
     </div>
   );

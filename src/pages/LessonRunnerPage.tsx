@@ -235,7 +235,7 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
       </div>
 
       {/* Lesson Header Banner */}
-      <div className="p-6 border border-border bg-background-2 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-2xl p-6 border border-border bg-background-2 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1.5">
             <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-0.5 border border-primary/40 bg-primary/10 text-primary font-bold">
@@ -270,7 +270,7 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
       </div>
 
       {lesson.learningStep && (
-        <section aria-label="Lesson instruction" className="p-5 border border-primary/30 bg-primary/5 mb-6">
+        <section aria-label="Lesson instruction" className="rounded-2xl p-5 border border-primary/25 bg-primary/5 mb-6">
           <h2 className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold mb-2">Before you type</h2>
           <p className="text-sm leading-relaxed text-foreground">{lesson.learningStep}</p>
         </section>
@@ -278,19 +278,19 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
 
       {/* Live Telemetry Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
+        <div className="rounded-xl p-3.5 border border-border bg-background-2 flex flex-col">
           <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Velocity</span>
           <span className="font-mono text-2xl font-bold text-primary">{wpm} WPM</span>
         </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
+        <div className="rounded-xl p-3.5 border border-border bg-background-2 flex flex-col">
           <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Accuracy</span>
           <span className="font-mono text-2xl font-bold text-foreground">{accuracy}%</span>
         </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
+        <div className="rounded-xl p-3.5 border border-border bg-background-2 flex flex-col">
           <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Streak</span>
           <span className="font-mono text-2xl font-bold text-amber-400">{streak}</span>
         </div>
-        <div className="p-3 border border-border bg-background-2 flex flex-col">
+        <div className="rounded-xl p-3.5 border border-border bg-background-2 flex flex-col">
           <span className="font-mono text-[10px] uppercase text-muted tracking-widest">Progress</span>
           <span className="font-mono text-2xl font-bold text-foreground">
             {Math.round(((completedChars + userInput.length) / lessonTotalChars) * 100)}%
@@ -301,7 +301,7 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
       {/* Main Typing Display */}
       <div 
         onClick={() => inputRef.current?.focus()}
-        className="relative p-8 border border-border bg-[#0D0D0B] mb-6 cursor-text min-h-[160px] flex items-center justify-center text-center select-none"
+        className="relative p-8 border border-border rounded-2xl bg-background-2 mb-6 cursor-text min-h-[160px] flex items-center justify-center text-center select-none"
       >
         <div className="font-mono text-xl sm:text-2xl leading-relaxed tracking-wider max-w-3xl">
           {currentExerciseText.split("").map((char, i) => {
@@ -313,7 +313,7 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
               if (errorIndex === i) {
                 color = "text-red-500 bg-red-500/20 font-bold";
               } else {
-                color = "text-foreground bg-primary/20 border-b-2 border-primary animate-pulse font-bold";
+                color = "text-foreground bg-primary/20 border-b-2 border-primary  font-bold";
               }
             }
             return (
@@ -342,7 +342,7 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
 
       {/* Virtual Visual Keyboard (for Key Drills) */}
       {!lesson.isStory && (
-        <div className="p-6 border border-border bg-background-2 mb-6">
+        <div className="rounded-2xl p-6 border border-border bg-background-2 mb-6">
           <div className="flex items-center justify-between mb-4">
             <span className="font-mono text-[10px] uppercase tracking-widest text-muted flex items-center gap-1.5 font-bold">
               <KeyboardIcon className="w-3.5 h-3.5 text-primary" /> Visual Finger Positioning & Next Key
@@ -363,12 +363,12 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
                   return (
                     <div
                       key={key}
-                      className={`w-9 h-10 sm:w-11 sm:h-12 border font-mono text-xs sm:text-sm font-bold flex flex-col items-center justify-center transition-all duration-75 relative ${
+                      className={`w-9 h-10 sm:w-11 sm:h-12 rounded-lg border font-mono text-xs sm:text-sm font-bold flex flex-col items-center justify-center transition-all duration-75 relative ${
                         isTarget
-                          ? "border-[#D8FF3E] bg-[#D8FF3E] text-background scale-110 shadow-[0_0_15px_rgba(216,255,62,0.6)] z-10"
+                          ? "border-primary border-b-[3px] border-b-primary bg-primary text-[#0E0F12] font-semibold scale-105 z-10"
                           : isPhysicalPressed
                           ? "border-primary bg-primary/20 text-primary"
-                          : "border-border/70 bg-background text-muted"
+                          : "border-border border-b-[3px] border-b-black/70 bg-surface text-muted"
                       }`}
                     >
                       <span>{key}</span>
@@ -384,12 +384,12 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
             {/* Spacebar Row */}
             <div className="flex gap-1.5 mt-1">
               <div
-                className={`w-64 sm:w-80 h-10 border font-mono text-xs font-bold flex items-center justify-center transition-all ${
+                className={`w-64 sm:w-80 h-10 rounded-lg border font-mono text-xs font-bold flex items-center justify-center transition-all ${
                   nextChar === " "
-                    ? "border-[#D8FF3E] bg-[#D8FF3E] text-background scale-105 shadow-[0_0_15px_rgba(216,255,62,0.6)]"
+                    ? "border-primary border-b-[3px] border-b-primary bg-primary text-[#0E0F12] font-semibold scale-[1.02]"
                     : activeKey === " "
                     ? "border-primary bg-primary/20 text-primary"
-                    : "border-border/70 bg-background text-muted"
+                    : "border-border border-b-[3px] border-b-black/70 bg-surface text-muted"
                 }`}
               >
                 SPACE
@@ -402,7 +402,7 @@ function LessonRunnerContent({ lesson }: { lesson: CurriculumLesson }) {
       {/* Completion Modal */}
       {isCompleted && (
         <div className="fixed inset-0 bg-background/95 backdrop-blur-md flex items-center justify-center z-50 p-6">
-          <div className="max-w-md w-full border border-primary/50 bg-background-2 p-8 text-center relative shadow-[0_0_50px_rgba(216,255,62,0.15)]">
+          <div className="max-w-md w-full border border-primary/50 bg-background-2 p-8 text-center relative rounded-2xl shadow-2xl">
             <div className="w-16 h-16 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center mx-auto mb-4 text-primary">
               <Award className="w-8 h-8" />
             </div>

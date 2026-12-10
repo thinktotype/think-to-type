@@ -328,10 +328,10 @@ export default function AsteroidDefenseGame() {
         style={{
           backgroundImage: `
             radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-            radial-gradient(1px 1px at 70px 90px, #D8FF3E, rgba(0,0,0,0)),
+            radial-gradient(1px 1px at 70px 90px, #F26430, rgba(0,0,0,0)),
             radial-gradient(2px 2px at 150px 140px, #ffffff, rgba(0,0,0,0)),
             radial-gradient(1.5px 1.5px at 250px 220px, #888, rgba(0,0,0,0)),
-            radial-gradient(1px 1px at 350px 80px, #D8FF3E, rgba(0,0,0,0)),
+            radial-gradient(1px 1px at 350px 80px, #F26430, rgba(0,0,0,0)),
             radial-gradient(2px 2px at 450px 190px, #ffffff, rgba(0,0,0,0))
           `,
           backgroundSize: "550px 550px",
@@ -345,10 +345,10 @@ export default function AsteroidDefenseGame() {
               y1={l.startY}
               x2={l.targetX}
               y2={l.targetY}
-              stroke="#D8FF3E"
+              stroke="#F26430"
               strokeWidth="4"
               strokeLinecap="round"
-              className="filter drop-shadow-[0_0_12px_#D8FF3E]"
+              className="filter drop-shadow-[0_0_12px_#F26430]"
             />
           </svg>
         ))}
@@ -386,14 +386,14 @@ export default function AsteroidDefenseGame() {
               <div
                 className={`relative px-4 py-2 rounded-full border font-mono text-sm tracking-widest flex items-center gap-2 shadow-lg backdrop-blur-sm ${
                   isTargeted
-                    ? "border-[#D8FF3E] bg-black/90 text-[#D8FF3E] shadow-[0_0_20px_rgba(216,255,62,0.6)]"
+                    ? "border-[#F26430] bg-black/90 text-[#F26430] shadow-[0_0_20px_rgba(242, 100, 48,0.6)]"
                     : "border-border/80 bg-background-2/90 text-foreground"
                 }`}
               >
-                <Flame className={`w-3.5 h-3.5 ${isTargeted ? "text-[#D8FF3E] animate-bounce" : "text-amber-500"}`} />
+                <Flame className={`w-3.5 h-3.5 ${isTargeted ? "text-[#F26430] animate-bounce" : "text-amber-500"}`} />
                 {isTargeted ? (
                   <span>
-                    <span className="text-[#D8FF3E] font-bold underline">
+                    <span className="text-[#F26430] font-bold underline">
                       {a.word.substring(0, inputVal.length)}
                     </span>
                     <span className="text-foreground">{a.word.substring(inputVal.length)}</span>
@@ -409,7 +409,7 @@ export default function AsteroidDefenseGame() {
         {/* Defense Cannon Turret at bottom center */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none z-10">
           <div
-            className="w-4 h-12 bg-gradient-to-t from-border to-primary rounded-t shadow-[0_0_15px_rgba(216,255,62,0.5)] origin-bottom transition-transform duration-75"
+            className="w-4 h-12 bg-gradient-to-t from-border to-primary rounded-t shadow-[0_0_15px_rgba(242, 100, 48,0.5)] origin-bottom transition-transform duration-75"
             style={{ transform: `rotate(${turretAngle}deg)` }}
           />
           <div className="w-16 h-8 bg-background-2 border border-primary/50 rounded-t-full flex items-center justify-center">
@@ -432,7 +432,7 @@ export default function AsteroidDefenseGame() {
             </p>
             <button
               onClick={startGame}
-              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(216,255,62,0.3)]"
+              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(242, 100, 48,0.3)]"
             >
               Initialize Defense (Press Enter)
             </button>

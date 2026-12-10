@@ -132,12 +132,12 @@ export function ResultsPage() {
   // Compute tier and rank
   const tierInfo = useMemo(() => {
     const w = results.wpm;
-    if (w >= 120) return { title: "GODSPEED", tier: "S+", color: "text-[#D8FF3E] border-[#D8FF3E]/40 bg-[#D8FF3E]/10" };
-    if (w >= 90) return { title: "CYBER ELITE", tier: "S", color: "text-purple-400 border-purple-500/40 bg-purple-500/10" };
-    if (w >= 70) return { title: "OPERATIVE", tier: "A", color: "text-blue-400 border-blue-500/40 bg-blue-500/10" };
-    if (w >= 50) return { title: "VANGUARD", tier: "B", color: "text-amber-400 border-amber-500/40 bg-amber-500/10" };
-    if (w >= 30) return { title: "INITIATE", tier: "C", color: "text-zinc-400 border-zinc-500/40 bg-zinc-500/10" };
-    return { title: "TRAINEE", tier: "D", color: "text-zinc-500 border-zinc-700 bg-zinc-900" };
+    if (w >= 120) return { title: "RAPID", tier: "S+", color: "text-primary border-primary/40 bg-primary/10" };
+    if (w >= 90) return { title: "SHARP", tier: "S", color: "text-info border-info/40 bg-info/10" };
+    if (w >= 70) return { title: "STEADY", tier: "A", color: "text-blue-400 border-blue-500/40 bg-blue-500/10" };
+    if (w >= 50) return { title: "FLUID", tier: "B", color: "text-amber-400 border-amber-500/40 bg-amber-500/10" };
+    if (w >= 30) return { title: "BUILDER", tier: "C", color: "text-zinc-400 border-zinc-500/40 bg-zinc-500/10" };
+    return { title: "WARMUP", tier: "D", color: "text-zinc-500 border-zinc-700 bg-zinc-900" };
   }, [results.wpm]);
 
   // Compute XP Progression
@@ -262,7 +262,7 @@ export function ResultsPage() {
         <div className="flex items-center gap-3">
           <div className="w-8 h-[1px] bg-primary" />
           <span className="font-mono text-[10px] tracking-widest text-muted uppercase">
-            Diagnostic // Test Completed
+            Speed Test Completed
           </span>
         </div>
 
@@ -272,7 +272,7 @@ export function ResultsPage() {
       </div>
 
       {/* Main Hero Debrief Card */}
-      <div className="border border-border bg-background-2 p-8 md:p-10 mb-8 relative overflow-hidden">
+      <div className="rounded-2xl border border-border bg-background-2 p-7 md:p-10 mb-8 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-primary/80 to-transparent" />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-border/80">
@@ -286,7 +286,7 @@ export function ResultsPage() {
               </span>
             </div>
             <h1 className="text-4xl md:text-5xl font-medium tracking-tight uppercase">
-              Mission Debrief
+              Session Summary
             </h1>
           </div>
 
@@ -302,7 +302,7 @@ export function ResultsPage() {
               </button>
               <Link
                 to="/practice"
-                className="flex items-center gap-2 px-6 py-2.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-[#0E0F12] font-mono text-xs uppercase tracking-wider font-semibold hover:bg-burn transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Try Again
               </Link>
@@ -315,7 +315,7 @@ export function ResultsPage() {
                   <CheckCircle2 className="w-3 h-3" /> Score saved to Leaderboard
                 </span>
                 {newBadges.length > 0 && (
-                  <span className="font-mono text-[10px] text-amber-400 flex items-center gap-1 uppercase tracking-widest animate-pulse">
+                  <span className="font-mono text-[10px] text-amber-400 flex items-center gap-1 uppercase tracking-widest ">
                     <Trophy className="w-3 h-3" /> Unlocked: {newBadges.join(", ")}
                   </span>
                 )}
@@ -419,10 +419,10 @@ export function ResultsPage() {
             </span>
           </div>
 
-          <div className="relative w-full h-[220px] bg-background border border-border/60 overflow-visible mt-2">
+          <div className="relative w-full h-[220px] rounded-xl bg-background border border-border overflow-visible mt-2">
             {hoveredIndex !== null && chartData.points[hoveredIndex] && (
               <div 
-                className="absolute z-10 bg-[#1A1A1A] border border-border/50 rounded-sm shadow-xl px-4 py-3 pointer-events-none transform -translate-x-1/2 -translate-y-[120%]"
+                className="absolute z-10 bg-surface border border-border/50 rounded-sm shadow-xl px-4 py-3 pointer-events-none transform -translate-x-1/2 -translate-y-[120%]"
                 style={{ 
                   left: `${(chartData.points[hoveredIndex].x / chartData.width) * 100}%`, 
                   top: `${(chartData.points[hoveredIndex].y / chartData.height) * 100}%`,
@@ -431,7 +431,7 @@ export function ResultsPage() {
                 <div className="flex gap-6 font-mono text-[11px] mb-1">
                   <div className="flex flex-col">
                     <span className="text-muted tracking-widest uppercase mb-0.5">WPM</span>
-                    <span className="text-[#D8FF3E] font-bold text-lg">{chartData.points[hoveredIndex].val}</span>
+                    <span className="text-primary font-bold text-lg">{chartData.points[hoveredIndex].val}</span>
                   </div>
                   <div className="flex flex-col">
                     <span className="text-muted tracking-widest uppercase mb-0.5">Raw</span>
@@ -445,7 +445,7 @@ export function ResultsPage() {
                   </div>
                   <div className="flex flex-col">
                     <span className="text-muted tracking-widest uppercase mb-0.5">Burst</span>
-                    <span className="text-purple-400 font-bold text-lg">{chartData.points[hoveredIndex].burstVal}</span>
+                    <span className="text-info font-bold text-lg">{chartData.points[hoveredIndex].burstVal}</span>
                   </div>
                 </div>
                 <div className="mt-2 pt-2 border-t border-border/50 text-[9px] text-muted text-center tracking-widest uppercase">
@@ -463,8 +463,8 @@ export function ResultsPage() {
             >
               <defs>
                 <linearGradient id="velocityGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#D8FF3E" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#D8FF3E" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="var(--sig)" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="var(--sig)" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
@@ -537,7 +537,7 @@ export function ResultsPage() {
                 <path
                   d={chartData.wpmPathD}
                   fill="none"
-                  stroke="#D8FF3E"
+                  stroke="var(--sig)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -565,7 +565,7 @@ export function ResultsPage() {
                     cx={pt.x}
                     cy={pt.y}
                     r={hoveredIndex === i ? "4" : "2"}
-                    className={hoveredIndex === i ? "fill-[#D8FF3E]" : "fill-[#D8FF3E] opacity-50"}
+                    className={hoveredIndex === i ? "fill-primary" : "fill-primary opacity-50"}
                   />
                   {/* Raw dot */}
                   <circle
@@ -584,11 +584,11 @@ export function ResultsPage() {
       {/* Operative XP & Detailed Breakdown Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {/* XP Progression Card */}
-        <div className="md:col-span-1 p-6 border border-border bg-background-2 flex flex-col justify-between">
+        <div className="rounded-2xl md:col-span-1 p-6 border border-border bg-background-2 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="font-mono text-[10px] uppercase text-muted tracking-widest flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-primary" /> Operative Progression
+                <Sparkles className="w-3.5 h-3.5 text-primary" /> Session XP
               </span>
               <span className="font-mono text-xs text-primary font-bold">
                 +{xpEarned} XP
@@ -619,44 +619,44 @@ export function ResultsPage() {
 
           <div className="pt-6 border-t border-border/60">
             <p className="font-mono text-[11px] text-muted leading-relaxed">
-              Consistently high accuracy and speed boosts operative XP multipliers.
+              Steady speed and high accuracy raise your XP gain per test.
             </p>
           </div>
         </div>
 
         {/* Detailed Keystroke Analysis */}
-        <div className="md:col-span-2 p-6 border border-border bg-background-2">
+        <div className="rounded-2xl md:col-span-2 p-6 border border-border bg-background-2">
           <h3 className="font-mono text-xs uppercase tracking-widest text-foreground font-bold mb-6 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-primary" /> Granular Keystroke Audit
+            <CheckCircle2 className="w-4 h-4 text-primary" /> Keystroke Breakdown
           </h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <div className="p-3 border border-border/60 bg-background">
+            <div className="rounded-xl p-3.5 border border-border bg-background">
               <span className="block font-mono text-[10px] uppercase text-muted">Test Duration</span>
               <span className="font-mono text-lg font-bold text-foreground">{results.timeTaken}s</span>
             </div>
 
-            <div className="p-3 border border-border/60 bg-background">
+            <div className="rounded-xl p-3.5 border border-border bg-background">
               <span className="block font-mono text-[10px] uppercase text-muted">Total Keystrokes</span>
               <span className="font-mono text-lg font-bold text-foreground">{results.charsTyped}</span>
             </div>
 
-            <div className="p-3 border border-border/60 bg-background">
+            <div className="rounded-xl p-3.5 border border-border bg-background">
               <span className="block font-mono text-[10px] uppercase text-muted">Words Transcribed</span>
               <span className="font-mono text-lg font-bold text-foreground">{results.wordsTyped}</span>
             </div>
 
-            <div className="p-3 border border-border/60 bg-background">
+            <div className="rounded-xl p-3.5 border border-border bg-background">
               <span className="block font-mono text-[10px] uppercase text-muted">Correct Characters</span>
               <span className="font-mono text-lg font-bold text-emerald-400">{results.correctChars}</span>
             </div>
 
-            <div className="p-3 border border-border/60 bg-background">
+            <div className="rounded-xl p-3.5 border border-border bg-background">
               <span className="block font-mono text-[10px] uppercase text-muted">Error Characters</span>
               <span className="font-mono text-lg font-bold text-red-400">{results.incorrectChars}</span>
             </div>
 
-            <div className="p-3 border border-border/60 bg-background">
+            <div className="rounded-xl p-3.5 border border-border bg-background">
               <span className="block font-mono text-[10px] uppercase text-muted">Error Rate</span>
               <span className="font-mono text-lg font-bold text-foreground">
                 {results.charsTyped > 0 ? ((results.incorrectChars / results.charsTyped) * 100).toFixed(1) : "0"}%
@@ -681,12 +681,12 @@ export function ResultsPage() {
         </div>
       </div>
 
-      {/* Action Deck Navigation */}
-      <div className="p-6 border border-border bg-background-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Next Steps */}
+      <div className="rounded-2xl p-6 border border-border bg-background-2 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto">
           <Link
             to="/practice"
-            className="flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95"
+            className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary text-[#0E0F12] font-mono text-xs uppercase tracking-wider font-semibold hover:bg-burn transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Repeat Test
           </Link>

@@ -3,88 +3,86 @@ import { Keyboard } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-[#0B0A08] mt-24">
-      <div className="container mx-auto px-6 md:px-12 py-16">
+    <footer className="border-t border-border bg-background-2 mt-20">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 py-14">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-12">
           <div className="md:col-span-2">
-            <Link to="/" className="flex items-center gap-3 mb-4 group">
-              <Keyboard className="w-6 h-6 text-primary group-hover:text-white transition-colors" />
-              <span className="font-semibold text-lg tracking-widest uppercase">
-                Think <span className="text-primary">to</span> Type
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
+              <span className="w-8 h-8 rounded-lg bg-surface border border-border flex items-center justify-center group-hover:border-primary/60 transition-colors">
+                <Keyboard className="w-4 h-4 text-primary" />
+              </span>
+              <span className="font-semibold text-base tracking-tight text-foreground">
+                Think to Type
               </span>
             </Link>
-            <p className="text-muted text-xs leading-relaxed max-w-sm font-sans mb-4">
-              Tactical web typing terminal. Master touch typing through guided mechanical academies, compete in retro arcade games, and track granular telemetry.
+            <p className="text-muted text-sm leading-relaxed max-w-sm">
+              Practice touch typing with structured drills, live visual feedback, and five skill-building mini-games.
             </p>
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase text-primary">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span>System Online // Velocity Engine Active</span>
-            </div>
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <span className="font-mono text-xs uppercase tracking-widest text-foreground font-bold mb-1">
+            <span className="font-mono text-xs uppercase tracking-wider text-foreground font-semibold mb-1">
               Practice
             </span>
-            <Link to="/practice" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/practice" className="text-sm text-muted hover:text-foreground transition-colors">
               Speed Test
             </Link>
-            <Link to="/results" className="font-mono text-xs text-muted hover:text-primary transition-colors">
-              Diagnostic Debrief
+            <Link to="/results" className="text-sm text-muted hover:text-foreground transition-colors">
+              Last Results
             </Link>
-            <Link to="/practice?mode=custom" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/practice?mode=custom" className="text-sm text-muted hover:text-foreground transition-colors">
               Custom Timers
             </Link>
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <span className="font-mono text-xs uppercase tracking-widest text-foreground font-bold mb-1">
+            <span className="font-mono text-xs uppercase tracking-wider text-foreground font-semibold mb-1">
               Curriculum
             </span>
-            <Link to="/learn" className="font-mono text-xs text-muted hover:text-primary transition-colors">
-              All Tracks
+            <Link to="/learn" className="text-sm text-muted hover:text-foreground transition-colors">
+              All Lessons
             </Link>
-            <Link to="/learn/home-row-anchors" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/learn/home-row-anchors" className="text-sm text-muted hover:text-foreground transition-colors">
               Home Row Anchors
             </Link>
-            <Link to="/learn/developer-syntax" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/learn/developer-syntax" className="text-sm text-muted hover:text-foreground transition-colors">
               Developer Code
             </Link>
-            <Link to="/learn/story-enchanted-forest" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/learn/story-enchanted-forest" className="text-sm text-muted hover:text-foreground transition-colors">
               Interactive Stories
             </Link>
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <span className="font-mono text-xs uppercase tracking-widest text-foreground font-bold mb-1">
+            <span className="font-mono text-xs uppercase tracking-wider text-foreground font-semibold mb-1">
               Arcade
             </span>
-            <Link to="/games" className="font-mono text-xs text-muted hover:text-primary transition-colors">
-              Arcade Hub
+            <Link to="/games" className="text-sm text-muted hover:text-foreground transition-colors">
+              All Games
             </Link>
-            <Link to="/games/typing-ninja" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/games/typing-ninja" className="text-sm text-muted hover:text-foreground transition-colors">
               Typing Ninja
             </Link>
-            <Link to="/games/word-race" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/games/word-race" className="text-sm text-muted hover:text-foreground transition-colors">
               Word Race
             </Link>
-            <Link to="/games/asteroid-defense" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/games/asteroid-defense" className="text-sm text-muted hover:text-foreground transition-colors">
               Asteroid Defense
             </Link>
-            <Link to="/games/word-puzzle" className="font-mono text-xs text-muted hover:text-primary transition-colors">
+            <Link to="/games/word-puzzle" className="text-sm text-muted hover:text-foreground transition-colors">
               Word Puzzle
             </Link>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-border/80 flex flex-col md:flex-row justify-between items-center gap-4 font-mono text-[11px] text-muted">
+        <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted">
           <div>
-            &copy; {new Date().getFullYear()} Think to Type. All rights reserved.
+            &copy; {new Date().getFullYear()} Think to Type
           </div>
-          <div className="flex items-center gap-6 text-[10px] uppercase tracking-wider">
-            <Link to="/leaderboard" className="hover:text-primary transition-colors">Leaderboard</Link>
-            <Link to="/profile" className="hover:text-primary transition-colors">Profile</Link>
-            <Link to="/login" className="hover:text-primary transition-colors">Auth Terminal</Link>
+          <div className="flex items-center gap-6">
+            <Link to="/leaderboard" className="hover:text-foreground transition-colors">Leaderboard</Link>
+            <Link to="/profile" className="hover:text-foreground transition-colors">Profile</Link>
+            <Link to="/login" className="hover:text-foreground transition-colors">Sign in</Link>
           </div>
         </div>
       </div>

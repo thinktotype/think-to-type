@@ -45,7 +45,7 @@ export function GamesHubPage() {
       {/* Category header */}
       <div className="flex items-center gap-3 mb-8">
         <div className="w-8 h-[1px] bg-primary" />
-        <span className="font-mono text-[10px] tracking-widest text-muted uppercase">Arcade // Section 02</span>
+        <span className="font-mono text-[10px] tracking-widest text-muted uppercase">Typing Arcade</span>
       </div>
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -61,7 +61,7 @@ export function GamesHubPage() {
         {/* Quick Legend Info */}
         <div className="border border-border bg-background-2 p-4 font-mono text-[11px] text-muted flex flex-col gap-1.5 shrink-0">
           <div className="text-foreground font-bold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" /> ARCADE PROTOCOL
+            <span className="w-2 h-2 rounded-full bg-primary " /> ARCADE CONTROLS
           </div>
           <div>• Shift + Enter: Instant game restart</div>
           <div>• Zero latency synthesized audio FX</div>
@@ -71,15 +71,15 @@ export function GamesHubPage() {
       {/* Filter and Search Controls */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         {/* Difficulty Tabs */}
-        <div className="flex items-center gap-1 bg-background-2 border border-border p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-background-2 border border-border p-1">
           {(["ALL", "EASY", "MEDIUM", "HARD"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
                 activeTab === tab
-                  ? "bg-primary text-background font-bold shadow-sm"
-                  : "text-muted hover:text-foreground hover:bg-background"
+                  ? "rounded-lg bg-primary text-[#0E0F12] font-semibold"
+                  : "text-muted rounded-lg hover:text-foreground hover:bg-surface"
               }`}
             >
               {tab === "ALL" ? "All Levels" : tab}
@@ -96,7 +96,7 @@ export function GamesHubPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter games..."
-              className="w-full pl-9 pr-4 py-2 bg-background-2 border border-border text-foreground font-mono text-xs placeholder:text-muted/60 focus:outline-none focus:border-primary transition-colors"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-background-2 border border-border text-foreground font-mono text-xs placeholder:text-muted/60 focus:outline-none focus:border-primary transition-colors"
             />
           </div>
 
@@ -104,7 +104,7 @@ export function GamesHubPage() {
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Filter games by category"
-            className="px-3 py-2 bg-background-2 border border-border text-foreground font-mono text-xs uppercase tracking-wider focus:outline-none focus:border-primary cursor-pointer"
+            className="rounded-xl px-3 py-2 bg-background-2 border border-border text-foreground font-mono text-xs uppercase tracking-wider focus:outline-none focus:border-primary cursor-pointer"
           >
             <option value="ALL">All Categories</option>
             <option value="REFLEX">Reflex</option>
@@ -136,7 +136,7 @@ export function GamesHubPage() {
           {filteredGames.map((game) => (
             <div
               key={game.slug}
-              className="flex flex-col justify-between p-6 sm:p-8 border border-border bg-background-2 group hover:border-primary transition-all duration-200 relative overflow-hidden"
+              className="rounded-2xl flex flex-col justify-between p-6 sm:p-7 border border-border bg-background-2 group hover:border-primary/50 transition-all duration-200 relative overflow-hidden"
             >
               {/* Neon highlight top bar on hover */}
               <div className="absolute top-0 left-0 w-full h-0.5 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -153,7 +153,7 @@ export function GamesHubPage() {
                 </div>
 
                 {/* Icon & Title */}
-                <div className="w-12 h-12 rounded-none border border-border bg-background flex items-center justify-center mb-5 group-hover:border-primary/60 transition-colors">
+                <div className="w-11 h-11 rounded-xl border border-border bg-surface flex items-center justify-center mb-5 group-hover:border-primary/60 transition-colors">
                   <GameIcon name={game.iconName} />
                 </div>
 
@@ -188,7 +188,7 @@ export function GamesHubPage() {
               {/* Action Button */}
               <Link
                 to={`/games/${game.slug}`}
-                className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 border border-border bg-background text-foreground hover:bg-primary hover:text-background hover:border-primary transition-all duration-150 font-bold group-hover:shadow-[0_0_15px_rgba(216,255,62,0.2)]"
+                className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 rounded-xl border border-border bg-surface text-foreground hover:bg-primary hover:text-[#0E0F12] hover:border-primary transition-all duration-150 font-bold "
               >
                 <Play className="w-3.5 h-3.5 fill-current" /> Play Now
               </Link>
@@ -198,7 +198,7 @@ export function GamesHubPage() {
       )}
 
       {/* Footer Info Banner */}
-      <div className="mt-16 p-8 border border-border bg-background-2/60 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="mt-16 rounded-2xl p-8 border border-border bg-background-2 flex flex-col md:flex-row items-center justify-between gap-6">
         <div>
           <h4 className="font-mono text-sm uppercase tracking-widest text-primary mb-1">Arcade High Scores</h4>
           <p className="text-muted text-xs leading-relaxed max-w-xl">

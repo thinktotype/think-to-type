@@ -205,7 +205,7 @@ export function ProfileClient({
       <div className="flex items-center gap-3 mb-12">
         <div className="w-8 h-[1px] bg-primary" />
         <span className="font-mono text-[10px] tracking-widest text-muted uppercase">
-          Operative Data // 04
+          Account & Progress
         </span>
       </div>
 
@@ -228,14 +228,14 @@ export function ProfileClient({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Left Column: User Identity */}
-        <div className="md:col-span-1 border border-border bg-background-2 p-8 flex flex-col items-center text-center">
+        <div className="md:col-span-1 border border-border rounded-2xl bg-background-2 p-8 flex flex-col items-center text-center">
           <div className="w-24 h-24 border border-primary rounded-full flex items-center justify-center mb-6 bg-background relative overflow-hidden">
             {user?.image ? (
                             <img src={user.image} alt={user.name || "Profile"} className="w-full h-full object-cover" />
             ) : (
               <User className="w-10 h-10 text-primary" />
             )}
-            <div className="absolute inset-0 rounded-full border border-primary animate-ping opacity-20" />
+            <div className="absolute inset-0 rounded-full border border-primary opacity-0" />
           </div>
 
           <h2 className="text-2xl font-medium tracking-tight uppercase mb-1">
@@ -248,7 +248,7 @@ export function ProfileClient({
 
           {/* Username Editor */}
           {user && (
-            <div className="w-full mb-6 text-left border border-border/50 p-4 bg-background">
+            <div className="w-full mb-6 text-left border rounded-xl border-border bg-background/70 p-4">
               <div className="flex justify-between items-center mb-2">
                 <span className="font-mono text-[10px] uppercase text-muted tracking-widest">
                   Public Username
@@ -294,7 +294,7 @@ export function ProfileClient({
                         setUsernameInput(event.target.value.replace(/[^a-zA-Z0-9_]/g, ""))
                       }
                       placeholder="Enter username..."
-                      className="flex-1 bg-background-2 border border-border px-2 py-1.5 font-mono text-xs focus:outline-none focus:border-primary text-foreground"
+                      className="flex-1 rounded-lg bg-surface border border-border px-3 py-1.5 font-mono text-xs focus:outline-none focus:border-primary text-foreground"
                       maxLength={20}
                     />
                     <button
@@ -324,7 +324,7 @@ export function ProfileClient({
 
           {/* Connected accounts */}
           {user && (
-            <div className="w-full mb-6 text-left border border-border/50 p-4 bg-background">
+            <div className="w-full mb-6 text-left border rounded-xl border-border bg-background/70 p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Link2 className="w-3.5 h-3.5 text-primary" />
                 <span className="font-mono text-[10px] uppercase text-muted tracking-widest">
@@ -413,13 +413,13 @@ export function ProfileClient({
               user ? "text-success" : "text-amber-500"
             }`}
           >
-            Status: {user ? "Online & Authenticated" : "Offline / Guest"}
+            Status: {user ? "Signed In" : "Guest Mode"}
           </span>
 
           {!user ? (
             <Link
               to="/login?redirect=%2Fprofile"
-              className="w-full block font-mono text-xs tracking-widest text-center px-6 py-3 border border-border text-foreground hover:bg-primary hover:text-background hover:border-primary transition-colors uppercase"
+              className="w-full block font-mono text-xs tracking-widest text-center px-6 py-3 border border-border text-foreground rounded-xl hover:bg-primary hover:text-[#0E0F12] hover:border-primary transition-colors uppercase"
             >
               Login to Save Data
             </Link>
@@ -430,7 +430,7 @@ export function ProfileClient({
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="w-full flex items-center justify-center gap-2 font-mono text-xs tracking-widest px-6 py-3 border border-border text-foreground hover:bg-red-500 hover:text-background hover:border-red-500 transition-colors uppercase disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 font-mono text-xs tracking-widest px-6 py-3 border border-border text-foreground rounded-xl hover:bg-destructive hover:text-[#0E0F12] hover:border-destructive transition-colors uppercase disabled:opacity-50"
             >
               <LogOut className="w-3.5 h-3.5" />
               {loggingOut ? "Signing out…" : "Sign out"}
@@ -442,7 +442,7 @@ export function ProfileClient({
         {/* Right Column: Telemetry Data */}
         <div className="md:col-span-2 flex flex-col gap-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="border border-border bg-background-2 p-6 flex flex-col">
+            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
               <div className="flex items-center gap-3 mb-4 text-muted">
                 <Activity className="w-4 h-4" />
                 <span className="font-mono text-[10px] tracking-widest uppercase">Avg Speed</span>
@@ -451,7 +451,7 @@ export function ProfileClient({
                 {stats?.avgWpm ?? "--"} <span className="text-sm text-muted">WPM</span>
               </div>
             </div>
-            <div className="border border-border bg-background-2 p-6 flex flex-col">
+            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
               <div className="flex items-center gap-3 mb-4 text-muted">
                 <Target className="w-4 h-4" />
                 <span className="font-mono text-[10px] tracking-widest uppercase">Avg Accuracy</span>
@@ -460,14 +460,14 @@ export function ProfileClient({
                 {stats?.avgAcc ?? "--"} <span className="text-sm text-muted">%</span>
               </div>
             </div>
-            <div className="border border-border bg-background-2 p-6 flex flex-col">
+            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
               <div className="flex items-center gap-3 mb-4 text-muted">
                 <Award className="w-4 h-4" />
                 <span className="font-mono text-[10px] tracking-widest uppercase">Tests Taken</span>
               </div>
               <div className="text-4xl font-mono text-primary">{stats?.tests ?? 0}</div>
             </div>
-            <div className="border border-border bg-background-2 p-6 flex flex-col">
+            <div className="border border-border rounded-2xl bg-background-2 p-6 flex flex-col">
               <div className="flex items-center gap-3 mb-4 text-muted">
                 <Trophy className="w-4 h-4" />
                 <span className="font-mono text-[10px] tracking-widest uppercase">Badges Unlocked</span>
@@ -479,7 +479,7 @@ export function ProfileClient({
           </div>
 
           {/* Keyboard Heatmap */}
-          <div className="border border-border bg-background-2 p-8">
+          <div className="border border-border rounded-2xl bg-background-2 p-8">
             <div className="flex items-center gap-3 mb-6">
               <Flame className="w-5 h-5 text-red-500" />
               <h3 className="text-xl font-medium tracking-tight uppercase">Keyboard Heatmap</h3>
@@ -533,7 +533,7 @@ export function ProfileClient({
           ) : null}
 
           {/* Trophy Case */}
-          <div className="border border-border bg-background-2 p-8">
+          <div className="border border-border rounded-2xl bg-background-2 p-8">
             <h3 className="text-xl font-medium tracking-tight uppercase mb-6 flex items-center gap-3">
               <Trophy className="w-5 h-5 text-amber-400" /> Trophy Case
             </h3>

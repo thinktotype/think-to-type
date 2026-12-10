@@ -1,9 +1,20 @@
 import { Link } from "react-router-dom";
-import { 
-  BookOpen, Target, Gamepad2, Activity, Trophy, Zap, Keyboard,
-  Swords, Gauge, Rocket, Brain, Binary, ArrowRight, 
-  CheckCircle2, Flame, Play
+import {
+  Activity,
+  ArrowRight,
+  Binary,
+  BookOpen,
+  Brain,
+  Gauge,
+  Keyboard,
+  Play,
+  Rocket,
+  Swords,
+  Target,
+  Trophy,
+  Zap,
 } from "lucide-react";
+import { HeroKeyboardStage } from "@/components/HeroKeyboardStage";
 
 export function HomePage() {
   const gamesShowcase = [
@@ -11,52 +22,42 @@ export function HomePage() {
       title: "Typing Ninja",
       slug: "typing-ninja",
       icon: Swords,
-      category: "Reflex Action",
-      badge: "HOT",
-      badgeColor: "text-red-400 border-red-500/40 bg-red-500/10",
-      desc: "Slice descending words with razor-sharp katana speed. Chain unbroken combos for 5x multiplier frenzy.",
-      tag: "Reflexes • Katana Slices • Combos"
+      category: "Reflexes",
+      desc: "Clear falling words cleanly before they reach the bottom. Keep streaks alive for score multipliers.",
+      tag: "Word Reflexes • Combos",
     },
     {
       title: "Word Race",
       slug: "word-race",
       icon: Gauge,
-      category: "Live Racing",
-      badge: "POPULAR",
-      badgeColor: "text-blue-400 border-blue-500/40 bg-blue-500/10",
-      desc: "Go head-to-head in a 4-lane circuit race against Nova, Cipher, and Apex AI speedsters with live telemetry.",
-      tag: "WPM Pacing • AI Opponents • Speed"
+      category: "Pacing",
+      desc: "Race four parallel lanes against steady computer pacers with live speed readouts.",
+      tag: "Cadence • WPM Pacing",
     },
     {
       title: "Asteroid Defense",
       slug: "asteroid-defense",
       icon: Rocket,
-      category: "Space Defense",
-      badge: "ARCADE",
-      badgeColor: "text-amber-400 border-amber-500/40 bg-amber-500/10",
-      desc: "Lock onto falling meteors and swivel your planetary laser turret to disintegrate threats before shield breach.",
-      tag: "Target Acquisition • Laser Turret"
+      category: "Targeting",
+      desc: "Lock on to incoming targets and finish each sequence before your shield perimeter drops.",
+      tag: "Accuracy • Priority Switching",
     },
     {
       title: "Word Puzzle",
       slug: "word-puzzle",
       icon: Brain,
-      category: "Anagram Deciphering",
-      badge: "IQ",
-      badgeColor: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
-      desc: "Unscramble scrambled cybernetic letter tiles with tactical intelligence hints before the 60s timer expires.",
-      tag: "Anagrams • Vocabulary • Speed"
+      category: "Recall",
+      desc: "Unscramble shuffled vocabulary tiles with optional hints inside a focused sixty-second round.",
+      tag: "Pattern Recognition",
     },
     {
       title: "Number Matrix",
       slug: "number-game",
       icon: Binary,
-      category: "Numpad Mastery",
-      badge: "TRAINING",
-      badgeColor: "text-cyan-400 border-cyan-500/40 bg-cyan-500/10",
-      desc: "Descend into numerical matrix streams to master your right-hand numpad and top-row number touch typing.",
-      tag: "Numpad Velocity • Numerical Accuracy"
-    }
+      category: "Numpad",
+      desc: "Build speed across the top number row and right-hand keypad without glancing down.",
+      tag: "Top Row • Numpad",
+    },
   ];
 
   const curriculumTracks = [
@@ -64,421 +65,333 @@ export function HomePage() {
       icon: Keyboard,
       title: "Foundations & Home Row",
       tag: "Beginner",
-      desc: "Tactile anchor bumps on F & J, full home row reach (ASDF JKL;), and index/middle finger extensions.",
-      slug: "home-row-anchors"
+      desc: "Anchor index fingers on F and J, cover ASDF and JKL;, and reach adjacent keys cleanly.",
+      slug: "home-row-anchors",
     },
     {
       icon: Zap,
-      title: "High-Velocity N-Grams",
-      tag: "Speed Boost",
-      desc: "Automate muscle memory for high-frequency English sequences (TH, HE, IN, ER, AN) and dual-hand Shift harmony.",
-      slug: "common-ngrams"
+      title: "High-Frequency N-Grams",
+      tag: "Rhythm",
+      desc: "Turn common letter pairs like TH, HE, IN, ER, and AN into automatic two-finger fluid motion.",
+      slug: "common-ngrams",
     },
     {
       icon: BookOpen,
-      title: "Interactive Stories & Lore",
+      title: "Interactive Stories",
       tag: "Endurance",
-      desc: "Type through immersive sci-fi, cyberpunk, and fantasy chapters designed to build relaxed reading cadence.",
-      slug: "story-enchanted-forest"
+      desc: "Type full short chapters to train relaxed pacing and sustain accuracy over longer stretches.",
+      slug: "story-enchanted-forest",
     },
     {
       icon: Target,
       title: "Developer Code Syntax",
-      tag: "Syntax Master",
-      desc: "Special brackets { }, arrow functions =>, boolean operators && ||, and symbol sequences for programmers.",
-      slug: "developer-syntax"
-    }
+      tag: "Code",
+      desc: "Drill curly braces, arrow functions, boolean operators, and bracket pairs used in real code.",
+      slug: "developer-syntax",
+    },
   ];
 
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <section 
-        className="relative min-h-[92vh] flex flex-col justify-center px-6 md:px-12 py-20 border-b border-border overflow-hidden bg-cover bg-center"
-        style={{ 
-          backgroundImage: `linear-gradient(to bottom, rgba(18, 17, 14, 0.88), rgba(18, 17, 14, 0.98)), url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')` 
-        }}
-      >
-        {/* Background Grid Pattern */}
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-[0.04]" 
-          style={{ 
-            backgroundImage: 'linear-gradient(rgba(216,255,62,1) 1px, transparent 1px), linear-gradient(90deg, rgba(216,255,62,1) 1px, transparent 1px)', 
-            backgroundSize: '40px 40px' 
-          }} 
-        />
-        
-        <div className="relative z-10 max-w-5xl">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-[1px] bg-primary" />
-            <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-primary font-bold">
-              SYSTEM ARCHITECTURE // V2.0 ACTIVE
-            </span>
+      <section className="px-6 md:px-12 pt-10 pb-16 md:pt-16 md:pb-24 border-b border-border">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Editorial Copy & Primary Actions */}
+          <div className="lg:col-span-6">
+            <p className="inline-flex items-center gap-2 font-mono text-xs text-primary mb-5 tracking-wide">
+              <span className="w-5 h-px bg-primary" />
+              Touch typing, structured drills, and live feedback
+            </p>
+
+            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-semibold leading-[1.04] tracking-tight text-foreground mb-6">
+              Build steady speed.
+              <br />
+              <span className="text-muted font-normal">Type without looking down.</span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-muted max-w-xl mb-8 leading-relaxed">
+              Practice timed tests across prose and code, learn proper finger reach on an interactive visual keyboard, and test your reflexes in five arcade modes.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3.5 mb-10">
+              <Link
+                to="/practice"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-primary text-[#0E0F12] font-semibold text-sm hover:bg-burn transition-colors"
+              >
+                <Target className="w-4 h-4" />
+                Start Typing Test
+              </Link>
+
+              <Link
+                to="/learn"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-surface border border-border text-foreground text-sm font-medium hover:bg-surface-2 hover:border-foreground/20 transition-colors"
+              >
+                <BookOpen className="w-4 h-4 text-primary" />
+                Browse Lessons
+              </Link>
+
+              <Link
+                to="/games"
+                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl text-sm font-medium text-muted hover:text-foreground transition-colors"
+              >
+                Play Arcade
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* Clean Typographic Pillars (Zero Nested Boxes) */}
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-border max-w-lg">
+              <div>
+                <div className="font-mono text-lg font-semibold text-foreground">4 Modes</div>
+                <div className="text-xs text-muted mt-0.5">English, JS, Python, HTML</div>
+              </div>
+              <div>
+                <div className="font-mono text-lg font-semibold text-foreground">5 Games</div>
+                <div className="text-xs text-muted mt-0.5">Built-in synth sound FX</div>
+              </div>
+              <div>
+                <div className="font-mono text-lg font-semibold text-foreground">No Paywall</div>
+                <div className="text-xs text-muted mt-0.5">Practice locally or signed in</div>
+              </div>
+            </div>
           </div>
-          
-          <h1 className="text-4xl sm:text-6xl md:text-8xl font-medium leading-[0.9] tracking-tight uppercase mb-6">
-            Master Your<br />
-            <span className="text-primary font-semibold">Typing Velocity</span>
-          </h1>
-          
-          <p className="text-base sm:text-lg md:text-xl text-muted max-w-2xl mb-10 leading-relaxed font-sans">
-            The next-generation typing terminal. Master touch typing through guided interactive academies, compete in retro arcade mini-games, and analyze your velocity with granular second-by-second telemetry.
-          </p>
 
-          {/* 3 Core Action Gateways */}
-          <div className="flex flex-wrap gap-4 items-center mb-12">
-            <Link 
-              to="/practice" 
-              className="flex items-center gap-3 px-7 py-4 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_25px_rgba(216,255,62,0.25)]"
-            >
-              <Target className="w-4 h-4" /> Open Practice Mode
-            </Link>
-
-            <Link 
-              to="/learn" 
-              className="flex items-center gap-3 px-6 py-4 border border-border bg-background-2 hover:border-primary text-foreground font-mono text-xs uppercase tracking-widest transition-colors font-bold group"
-            >
-              <BookOpen className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-              <span>Learn Academy</span>
-              <span className="text-[9px] px-1.5 py-0.5 border border-border text-muted">12+ Tracks</span>
-            </Link>
-
-            <Link 
-              to="/games" 
-              className="flex items-center gap-3 px-6 py-4 border border-border bg-background-2 hover:border-primary text-foreground font-mono text-xs uppercase tracking-widest transition-colors font-bold group"
-            >
-              <Gamepad2 className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-              <span>Arcade Games</span>
-              <span className="text-[9px] px-1.5 py-0.5 border border-primary/40 bg-primary/10 text-primary animate-pulse">5 Games</span>
-            </Link>
-          </div>
-
-          {/* Platform Pillars Quick Highlights */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl pt-6 border-t border-border/60">
-            <div className="flex items-center gap-2.5 font-mono text-xs text-muted">
-              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-              <span>Zero-Lag Audio Synthesizer</span>
-            </div>
-            <div className="flex items-center gap-2.5 font-mono text-xs text-muted">
-              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-              <span>Visual Mechanical Keyboard</span>
-            </div>
-            <div className="flex items-center gap-2.5 font-mono text-xs text-muted">
-              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-              <span>Live AI Bot Racing</span>
-            </div>
-            <div className="flex items-center gap-2.5 font-mono text-xs text-muted">
-              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-              <span>Granular Speed Telemetry</span>
-            </div>
+          {/* Interactive Animated Keyboard Showcase */}
+          <div className="lg:col-span-6">
+            <HeroKeyboardStage />
           </div>
         </div>
       </section>
 
-      {/* SECTION 1: ARCADE SHOWCASE (Advertise the games!) */}
-      <section className="py-20 md:py-28 px-6 md:px-12 border-b border-border bg-[#0C0C09] relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
-                Typing Arcade // Play & Train
-              </span>
-            </div>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight uppercase">
-              Playable Mini-Games
-            </h2>
-            <p className="text-muted text-base max-w-xl mt-3 leading-relaxed">
-              Tired of traditional typing tests? Build lightning-fast reflexes with retro-synthesized action games. Slash words, race AI drivers, and blast meteors.
-            </p>
-          </div>
-
-          <Link
-            to="/games"
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary hover:underline font-bold shrink-0"
-          >
-            Explore All 5 Arcade Games <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {/* 5 Games Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {gamesShowcase.map((game) => {
-            const Icon = game.icon;
-            return (
-              <div 
-                key={game.slug}
-                className="flex flex-col justify-between p-6 sm:p-7 border border-border bg-background-2 group hover:border-primary transition-all duration-200 relative overflow-hidden"
-              >
-                <div className="absolute top-0 left-0 w-full h-0.5 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-5">
-                    <span className="font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 border border-border bg-background text-muted">
-                      {game.category}
-                    </span>
-                    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border font-bold ${game.badgeColor}`}>
-                      {game.badge}
-                    </span>
-                  </div>
-
-                  <div className="w-12 h-12 border border-border bg-background flex items-center justify-center mb-5 group-hover:border-primary/60 transition-colors">
-                    <Icon className="w-6 h-6 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-
-                  <h3 className="text-2xl font-medium tracking-tight uppercase mb-2 text-foreground group-hover:text-primary transition-colors">
-                    {game.title}
-                  </h3>
-
-                  <p className="text-muted text-sm leading-relaxed mb-6 line-clamp-2">
-                    {game.desc}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="font-mono text-[10px] uppercase text-muted tracking-wider mb-4 border-t border-border/60 pt-3">
-                    {game.tag}
-                  </div>
-
-                  <Link
-                    to={`/games/${game.slug}`}
-                    className="flex items-center justify-center gap-2 w-full font-mono text-xs tracking-widest uppercase px-5 py-3 border border-border bg-background text-foreground hover:bg-primary hover:text-background hover:border-primary transition-all font-bold"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" /> Play Now
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Bonus Arcade Teaser Card */}
-          <div className="p-7 border border-dashed border-border bg-background/50 flex flex-col justify-between items-center text-center">
-            <div className="my-auto">
-              <div className="w-14 h-14 rounded-full border border-primary/30 bg-primary/10 flex items-center justify-center mx-auto mb-4 text-primary">
-                <Flame className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-medium uppercase tracking-tight mb-2">
-                Arcade High Scores
-              </h3>
-              <p className="text-muted text-xs leading-relaxed max-w-xs mb-6">
-                All mini-games track personal records and combo chains. Test your endurance on desktop and rise to the top.
+      {/* Guided Curriculum Tracks */}
+      <section className="py-18 md:py-24 px-6 md:px-12 border-b border-border bg-background-2">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <p className="font-mono text-xs text-primary mb-2 tracking-wide">
+                Curriculum & Stories
+              </p>
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">
+                Guided Touch Typing
+              </h2>
+              <p className="text-muted text-base max-w-xl mt-2.5 leading-relaxed">
+                Short progressive lessons pair every keystroke with an on-screen keyboard and F/J tactile anchors so good form comes first.
               </p>
             </div>
+
             <Link
-              to="/games"
-              className="w-full py-3 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90"
+              to="/learn"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline shrink-0"
             >
-              Enter Arcade Hub
+              View all lessons <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
-      </section>
 
-      {/* SECTION 2: LEARN ACADEMY SHOWCASE (Advertise the curriculum!) */}
-      <section className="py-20 md:py-28 px-6 md:px-12 border-b border-border bg-background relative">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-8 h-[1px] bg-primary" />
-              <span className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
-                Academy // Curriculum & Stories
-              </span>
-            </div>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight uppercase">
-              Guided Touch Typing
-            </h2>
-            <p className="text-muted text-base max-w-xl mt-3 leading-relaxed">
-              Step-by-step muscle memory building with an interactive on-screen mechanical keyboard. Never look down at your hands again.
-            </p>
-          </div>
-
-          <Link
-            to="/learn"
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary hover:underline font-bold shrink-0"
-          >
-            View All Curriculum Tracks <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        {/* 4 Curriculum Pathways */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {curriculumTracks.map((track) => {
-            const Icon = track.icon;
-            return (
-              <div 
-                key={track.slug} 
-                className="p-6 border border-border bg-background-2 flex flex-col justify-between hover:border-primary transition-colors group"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 border border-border bg-background flex items-center justify-center group-hover:border-primary transition-colors">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {curriculumTracks.map((track) => {
+              const Icon = track.icon;
+              return (
+                <Link
+                  key={track.slug}
+                  to={`/learn/${track.slug}`}
+                  className="rounded-2xl bg-surface border border-border p-6 flex flex-col justify-between hover:bg-surface-2 hover:border-primary/40 transition-colors group"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-5">
                       <Icon className="w-5 h-5 text-primary" />
+                      <span className="font-mono text-[11px] text-muted">{track.tag}</span>
                     </div>
-                    <span className="font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border border-border text-muted">
-                      {track.tag}
-                    </span>
+
+                    <h3 className="text-lg font-semibold tracking-tight mb-2 group-hover:text-primary transition-colors">
+                      {track.title}
+                    </h3>
+                    <p className="text-muted text-sm leading-relaxed">
+                      {track.desc}
+                    </p>
                   </div>
 
-                  <h3 className="text-xl font-medium tracking-tight uppercase mb-2 group-hover:text-primary transition-colors">
-                    {track.title}
-                  </h3>
-
-                  <p className="text-muted text-xs leading-relaxed mb-6">
-                    {track.desc}
-                  </p>
-                </div>
-
-                <Link
-                  to={`/learn/${track.slug}`}
-                  className="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-primary hover:text-white pt-4 border-t border-border/60 transition-colors font-bold"
-                >
-                  <span>Start Module</span>
-                  <span>→</span>
+                  <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-xs font-medium text-muted group-hover:text-foreground transition-colors">
+                    <span>Start lesson</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-primary transition-transform group-hover:translate-x-0.5" />
+                  </div>
                 </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Arcade Mini-Games */}
+      <section className="py-18 md:py-24 px-6 md:px-12 border-b border-border">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <p className="font-mono text-xs text-primary mb-2 tracking-wide">
+                Skill Games
+              </p>
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">
+                Five Playable Arcade Modes
+              </h2>
+              <p className="text-muted text-base max-w-xl mt-2.5 leading-relaxed">
+                Train reaction time, key-row transitions, and steady pacing outside standard word drills.
+              </p>
+            </div>
+
+            <Link
+              to="/games"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline shrink-0"
+            >
+              Open Arcade Hub <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {gamesShowcase.map((game, index) => {
+              const Icon = game.icon;
+              return (
+                <div
+                  key={game.slug}
+                  className={`rounded-2xl bg-background-2 border border-border p-6 flex flex-col justify-between hover:border-primary/40 hover:bg-surface transition-colors group ${
+                    index === 0 ? "md:col-span-2 lg:col-span-1" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-5">
+                      <span className="font-mono text-[11px] text-muted uppercase tracking-wider">
+                        {game.category}
+                      </span>
+                      <Icon className="w-5 h-5 text-primary" />
+                    </div>
+
+                    <h3 className="text-xl font-semibold tracking-tight mb-2 group-hover:text-primary transition-colors">
+                      {game.title}
+                    </h3>
+
+                    <p className="text-muted text-sm leading-relaxed mb-6">
+                      {game.desc}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-border flex items-center justify-between gap-4">
+                    <span className="font-mono text-[11px] text-muted">{game.tag}</span>
+                    <Link
+                      to={`/games/${game.slug}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-2 text-foreground text-xs font-semibold hover:bg-primary hover:text-[#0E0F12] transition-colors shrink-0"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      Play
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Diagnostics & Analytics */}
+      <section className="py-18 md:py-24 px-6 md:px-12 border-b border-border bg-background-2">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+            <div>
+              <p className="font-mono text-xs text-primary mb-2 tracking-wide">
+                Speed Telemetry
+              </p>
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">
+                Clear Metrics After Every Round
+              </h2>
+            </div>
+
+            <Link
+              to="/practice"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-surface border border-border text-sm font-medium hover:border-primary/40 hover:bg-surface-2 transition-colors shrink-0"
+            >
+              Launch Speed Test
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="rounded-2xl bg-surface border border-border p-6">
+              <Activity className="w-5 h-5 text-primary mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Second-by-Second WPM</h3>
+              <p className="text-muted text-sm leading-relaxed">
+                See where your pace spikes, slows down, or slips with an interactive net vs. raw velocity chart.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-surface border border-border p-6">
+              <Trophy className="w-5 h-5 text-primary mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Verified Leaderboard</h3>
+              <p className="text-muted text-sm leading-relaxed">
+                Sign in with Google or GitHub and claim a handle to record verified scores and unlock milestones.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-surface border border-border p-6">
+              <Target className="w-5 h-5 text-primary mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Key Error Heatmap</h3>
+              <p className="text-muted text-sm leading-relaxed">
+                Identify which exact characters cause the most misses so you can drill weak reaches directly.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-18 md:py-24 px-6 md:px-12">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mb-8">
+            Common Questions
+          </h2>
+
+          <div className="divide-y divide-border border-t border-b border-border">
+            {[
+              {
+                q: "Do I need an account to practice?",
+                a: "No. Practice tests, lessons, stories, and all five mini-games work straight away in your browser with local progress storage.",
+              },
+              {
+                q: "What makes Think to Type different from a plain speed test?",
+                a: "Alongside customizable English and code speed tests, it gives you structured finger-placement drills with a live visual keyboard, story chapters for endurance, and arcade games for reflexes.",
+              },
+              {
+                q: "How do verified leaderboard scores work?",
+                a: "When signed in with a claimed username, completed practice rounds are checked server-side for timing bounds and content accuracy before updating standings.",
+              },
+            ].map((faq, i) => (
+              <div key={i} className="py-6">
+                <h3 className="text-base font-semibold text-foreground mb-2">{faq.q}</h3>
+                <p className="text-muted text-sm leading-relaxed">{faq.a}</p>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Interactive Keyboard Visualizer Teaser */}
-        <div className="p-8 border border-border bg-background-2 flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="max-w-xl">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold block mb-2">
-              PROPRIETARY ENGINE FEATURE
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-medium uppercase tracking-tight mb-3">
-              Real-Time Visual Mechanical Keyboard
-            </h3>
-            <p className="text-muted text-sm leading-relaxed mb-4">
-              Every lesson features a live virtual mechanical keyboard that highlights upcoming target keys in neon lime and marks finger placement anchors (F & J bumps). As you type on your physical keyboard, visual keys depress in real-time.
-            </p>
-            <div className="flex items-center gap-4 font-mono text-xs text-muted">
-              <span>• Tactile Anchors</span>
-              <span>• Reach Trajectories</span>
-              <span>• Dual-Shift Technique</span>
-            </div>
+            ))}
           </div>
 
-          <Link
-            to="/learn/home-row-anchors"
-            className="px-8 py-4 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shrink-0 whitespace-nowrap"
-          >
-            Launch Lesson 1: Home Row
-          </Link>
-        </div>
-      </section>
-
-      {/* SECTION 3: PRACTICE & TELEMETRY */}
-      <section className="py-20 md:py-28 px-6 md:px-12 border-b border-border bg-[#0C0C09]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-2 h-2 rounded-full bg-primary" />
-              <span className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
-                Diagnostics // Telemetry Engine
-              </span>
-            </div>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight uppercase">
-              Freeform Practice & Analytics
-            </h2>
-          </div>
-
-          <Link
-            to="/practice"
-            className="px-6 py-3 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 shrink-0"
-          >
-            Launch Speed Test
-          </Link>
-        </div>
-
-        {/* Feature Highlights Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 border border-border bg-background-2">
-            <Activity className="w-8 h-8 text-primary mb-4" />
-            <h3 className="text-xl font-medium uppercase tracking-tight mb-2">
-              Second-by-Second WPM Curve
-            </h3>
-            <p className="text-muted text-sm leading-relaxed">
-              View your velocity trajectory on an interactive SVG area chart mapping acceleration, flatlines, and typing consistency across the session.
-            </p>
-          </div>
-
-          <div className="p-6 border border-border bg-background-2">
-            <Trophy className="w-8 h-8 text-primary mb-4" />
-            <h3 className="text-xl font-medium uppercase tracking-tight mb-2">
-              Operative Ranks & Badging
-            </h3>
-            <p className="text-muted text-sm leading-relaxed">
-              Earn rank classifications from Trainee (D) to Operative (A), Cyber Elite (S), and Godspeed (S+ at 120+ WPM).
-            </p>
-          </div>
-
-          <div className="p-6 border border-border bg-background-2">
-            <Target className="w-8 h-8 text-primary mb-4" />
-            <h3 className="text-xl font-medium uppercase tracking-tight mb-2">
-              Custom Timers & Punctuation
-            </h3>
-            <p className="text-muted text-sm leading-relaxed">
-              Configure 15s bursts, 30s sprints, 60s endurance, or custom times with optional numbers, punctuation, and capital letters.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: FAQ */}
-      <section className="py-20 md:py-28 px-6 md:px-12">
-        <div className="flex items-center gap-3 mb-12">
-          <div className="w-8 h-[1px] bg-primary" />
-          <h2 className="text-3xl md:text-4xl font-medium tracking-tight uppercase">System Queries</h2>
-        </div>
-
-        <div className="max-w-4xl border-t border-border">
-          {[
-            { 
-              q: "How does Think to Type differ from traditional typing tutors?", 
-              a: "Think to Type fuses tactical touch-typing academies with an interactive mechanical visualizer, 5 retro arcade games with zero-lag Web Audio synthesis, and advanced second-by-second velocity analytics." 
-            },
-            { 
-              q: "Are the arcade mini-games completely free to play?", 
-              a: "Yes! All 5 arcade mini-games (Typing Ninja, Word Race, Asteroid Defense, Word Puzzle, Number Matrix) are 100% free with no paywalls or timers." 
-            },
-            { 
-              q: "Can I save my high scores and curriculum progress?", 
-              a: "Yes! All lesson completions, best WPM scores, and diagnostic reports are instantly recorded to your local operative profile, and can be synced globally with OAuth login." 
-            },
-          ].map((faq, i) => (
-            <div key={i} className="border-b border-border py-6 group hover:bg-background-2/40 transition-colors px-4 -mx-4 cursor-pointer">
-              <h3 className="text-lg font-medium tracking-tight mb-2 group-hover:text-primary transition-colors flex justify-between items-center">
-                {faq.q}
-                <span className="font-mono text-primary opacity-0 group-hover:opacity-100 transition-opacity">_</span>
+          {/* Closing Call to Action */}
+          <div className="mt-16 rounded-2xl bg-background-2 border border-border p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <h3 className="text-2xl font-semibold tracking-tight mb-2">
+                Ready for a sixty-second warm-up?
               </h3>
-              <p className="text-muted text-sm leading-relaxed max-w-3xl">{faq.a}</p>
+              <p className="text-muted text-sm">
+                Start typing immediately or pick up from Lesson 1 on the home row.
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Final Call to Action Banner */}
-      <section className="p-12 border-t border-border bg-gradient-to-b from-background-2 to-background text-center flex flex-col items-center">
-        <span className="font-mono text-xs uppercase tracking-widest text-primary font-bold mb-3">
-          READY TO ELEVATE YOUR REACTION TIME?
-        </span>
-        <h2 className="text-3xl sm:text-5xl font-medium uppercase tracking-tight mb-6 max-w-2xl">
-          Accelerate Your Keystrokes Today
-        </h2>
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <Link
-            to="/practice"
-            className="px-8 py-4 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95"
-          >
-            Start Typing Diagnostic
-          </Link>
-          <Link
-            to="/games"
-            className="px-8 py-4 border border-border bg-background-2 font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors font-bold"
-          >
-            Enter Arcade (5 Games)
-          </Link>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                to="/practice"
+                className="px-6 py-3 rounded-xl bg-primary text-[#0E0F12] text-sm font-semibold hover:bg-burn transition-colors"
+              >
+                Open Practice
+              </Link>
+              <Link
+                to="/learn/home-row-anchors"
+                className="px-5 py-3 rounded-xl bg-surface border border-border text-sm font-medium hover:bg-surface-2 transition-colors"
+              >
+                Lesson 1
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </div>

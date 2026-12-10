@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #12110E;
-  --bg-2: #181612;
-  --surf: #211F19;
-  --surf-2: #29261F;
-  --sig: #D8FF3E;
-  --burn: #FF6534;
-  --water: #59C7C9;
-  --safe: #96E6B3;
-  --warn: #F4CA52;
-  --crit: #F04438;
-  --text: #EEECE4;
-  --muted: #98968E;
-  --line: rgba(238, 236, 228, 0.11);
-  --line-2: rgba(238, 236, 228, 0.05);
+  --bg: #0E0F12;
+  --bg-2: #14161B;
+  --surf: #1B1E25;
+  --surf-2: #242832;
+  --sig: #F26430;
+  --burn: #FF7A45;
+  --water: #4ECDC4;
+  --safe: #4ADE80;
+  --warn: #FBBF24;
+  --crit: #F87171;
+  --text: #F2EFE9;
+  --muted: #9196A1;
+  --line: rgba(242, 239, 233, 0.09);
+  --line-2: rgba(242, 239, 233, 0.05);
   --font-space-grotesk: "Space Grotesk";
   --font-ibm-plex-mono: "IBM Plex Mono";
 }
@@ -42,4 +42,5 @@ html, body {
   color: var(--text);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }

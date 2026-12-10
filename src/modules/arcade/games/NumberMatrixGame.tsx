@@ -283,8 +283,8 @@ export default function NumberMatrixGame() {
         className="relative w-full h-[520px] border border-border bg-[#090B09] overflow-hidden select-none cursor-crosshair shadow-2xl"
         style={{
           backgroundImage: `
-            linear-gradient(rgba(216, 255, 62, 0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(216, 255, 62, 0.03) 1px, transparent 1px)
+            linear-gradient(rgba(242, 100, 48, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(242, 100, 48, 0.03) 1px, transparent 1px)
           `,
           backgroundSize: "30px 30px"
         }}
@@ -299,7 +299,7 @@ export default function NumberMatrixGame() {
                 n.popped
                   ? "scale-150 opacity-0 bg-primary text-background border-primary duration-200"
                   : isTargeted
-                  ? "border-primary bg-black/90 text-primary shadow-[0_0_15px_rgba(216,255,62,0.5)]"
+                  ? "border-primary bg-black/90 text-primary shadow-[0_0_15px_rgba(242, 100, 48,0.5)]"
                   : "border-border/80 bg-background-2 text-foreground shadow"
               }`}
               style={{
@@ -331,7 +331,7 @@ export default function NumberMatrixGame() {
             </p>
             <button
               onClick={startGame}
-              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(216,255,62,0.3)]"
+              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(242, 100, 48,0.3)]"
             >
               Initialize Stream (Press Enter)
             </button>

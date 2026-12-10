@@ -154,7 +154,7 @@ export default function TypingNinjaGame() {
     }, 300);
 
     // Particles
-    const colors = ["#D8FF3E", "#FFFFFF", "#FF5555", "#F59E0B"];
+    const colors = ["#F26430", "#FFFFFF", "#FF5555", "#F59E0B"];
     const newParticles: Particle[] = [];
     for (let i = 0; i < 10; i++) {
       newParticles.push({
@@ -371,10 +371,10 @@ export default function TypingNinjaGame() {
       <div
         ref={containerRef}
         onClick={() => inputRef.current?.focus()}
-        className="relative w-full h-[520px] border border-border bg-[#0D0D0B] overflow-hidden select-none cursor-crosshair shadow-2xl"
+        className="relative w-full h-[520px] rounded-2xl border border-border bg-background-2 overflow-hidden select-none cursor-crosshair shadow-2xl"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse at 50% 100%, rgba(216, 255, 62, 0.05) 0%, transparent 60%),
+            radial-gradient(ellipse at 50% 100%, rgba(242, 100, 48, 0.05) 0%, transparent 60%),
             linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
             linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px)
           `,
@@ -383,7 +383,7 @@ export default function TypingNinjaGame() {
       >
         {/* Combo Alert Overlay */}
         {comboAlert && (
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 pointer-events-none animate-bounce font-mono text-3xl font-extrabold text-[#D8FF3E] drop-shadow-[0_0_20px_rgba(216,255,62,0.8)] z-30">
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 pointer-events-none animate-bounce font-mono text-3xl font-extrabold text-[#F26430] drop-shadow-[0_0_20px_rgba(242, 100, 48,0.8)] z-30">
             {comboAlert}
           </div>
         )}
@@ -392,7 +392,7 @@ export default function TypingNinjaGame() {
         {slashes.map(s => (
           <div
             key={s.id}
-            className="absolute pointer-events-none z-20 h-0.5 bg-gradient-to-r from-transparent via-[#D8FF3E] to-white shadow-[0_0_15px_#D8FF3E]"
+            className="absolute pointer-events-none z-20 h-0.5 bg-gradient-to-r from-transparent via-[#F26430] to-white shadow-[0_0_15px_#F26430]"
             style={{
               left: `${s.x - 80}px`,
               top: `${s.y}px`,
@@ -428,9 +428,9 @@ export default function TypingNinjaGame() {
               key={w.id}
               className={`absolute font-mono text-sm tracking-wider px-3 py-1.5 rounded border transition-all ${
                 w.sliced
-                  ? "scale-125 opacity-0 text-[#D8FF3E] border-[#D8FF3E] bg-[#D8FF3E]/20 duration-300"
+                  ? "scale-125 opacity-0 text-[#F26430] border-[#F26430] bg-[#F26430]/20 duration-300"
                   : isTargeted
-                  ? "border-[#D8FF3E] text-[#D8FF3E] bg-black/80 shadow-[0_0_15px_rgba(216,255,62,0.4)]"
+                  ? "border-[#F26430] text-[#F26430] bg-black/80 shadow-[0_0_15px_rgba(242, 100, 48,0.4)]"
                   : "border-border/80 text-foreground bg-background-2/90 shadow-md"
               }`}
               style={{
@@ -440,7 +440,7 @@ export default function TypingNinjaGame() {
             >
               {isTargeted ? (
                 <>
-                  <span className="text-[#D8FF3E] underline font-bold">
+                  <span className="text-[#F26430] underline font-bold">
                     {w.word.substring(0, inputVal.length)}
                   </span>
                   <span className="text-foreground">{w.word.substring(inputVal.length)}</span>
@@ -469,7 +469,7 @@ export default function TypingNinjaGame() {
             </p>
             <button
               onClick={startGame}
-              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(216,255,62,0.3)]"
+              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(242, 100, 48,0.3)]"
             >
               Enter Dojo (Press Enter)
             </button>

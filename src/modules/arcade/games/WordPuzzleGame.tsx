@@ -209,7 +209,7 @@ export default function WordPuzzleGame() {
             </p>
             <button
               onClick={startGame}
-              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(216,255,62,0.3)]"
+              className="px-8 py-3.5 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold hover:bg-primary/90 transition-transform active:scale-95 shadow-[0_0_20px_rgba(242, 100, 48,0.3)]"
             >
               Start Deciphering (Press Enter)
             </button>
@@ -261,7 +261,7 @@ export default function WordPuzzleGame() {
               {scrambled.split("").map((letter, i) => (
                 <div
                   key={i}
-                  className="w-12 h-14 sm:w-14 sm:h-16 border border-primary/60 bg-background flex items-center justify-center font-mono text-2xl sm:text-3xl font-bold text-primary shadow-[0_0_15px_rgba(216,255,62,0.15)] animate-in zoom-in-50 duration-200"
+                  className="w-12 h-14 sm:w-14 sm:h-16 border border-primary/60 bg-background flex items-center justify-center font-mono text-2xl sm:text-3xl font-bold text-primary shadow-[0_0_15px_rgba(242, 100, 48,0.15)] animate-in zoom-in-50 duration-200"
                 >
                   {letter}
                 </div>

@@ -18,39 +18,30 @@ export function NotFoundPage() {
 
   return (
     <section className="relative grid min-h-[70svh] place-items-center overflow-hidden px-6 py-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.035]">
-        <div className="h-full w-full bg-[linear-gradient(rgba(216,255,62,1)_1px,transparent_1px),linear-gradient(90deg,rgba(216,255,62,1)_1px,transparent_1px)] bg-[size:40px_40px]" />
-      </div>
-
-      <div className="relative w-full max-w-3xl border border-border bg-background-2 p-7 shadow-2xl sm:p-12">
-        <div className="mb-8 flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-primary">
-          <span className="h-px w-8 bg-primary" />
-          Route not found // 404
+      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-background-2 p-8 sm:p-12">
+        <div className="mb-6 flex items-center gap-3 font-mono text-xs text-primary">
+          <Keyboard aria-hidden="true" className="h-5 w-5" />
+          <span>404 — Page not found</span>
         </div>
 
-        <div className="mb-5 flex items-center gap-4 text-primary">
-          <Keyboard aria-hidden="true" className="h-8 w-8" />
-          <span aria-hidden="true" className="font-mono text-5xl font-semibold tracking-tight sm:text-7xl">404</span>
-        </div>
-
-        <h1 className="max-w-xl text-3xl font-semibold uppercase leading-tight tracking-tight sm:text-5xl">
+        <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           This key didn’t open a page.
         </h1>
-        <p className="mt-5 max-w-xl leading-relaxed text-muted">
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
           The address may be outdated or mistyped. Choose a safe route back into your practice.
         </p>
 
-        <div className="mt-9 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/"
-            className="inline-flex min-h-12 items-center gap-2 bg-primary px-5 font-mono text-xs font-bold uppercase tracking-widest text-background transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-[#0E0F12] transition-colors hover:bg-burn"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             Back to home
           </Link>
           <Link
             to="/practice"
-            className="inline-flex min-h-12 items-center border border-border px-5 font-mono text-xs font-bold uppercase tracking-widest transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="inline-flex items-center rounded-xl bg-surface border border-border px-5 py-3 text-sm font-medium transition-colors hover:border-primary/50 hover:bg-surface-2"
           >
             Start practicing
           </Link>

@@ -34,7 +34,7 @@ export default function WordRaceGame() {
   const [errors, setErrors] = useState(0);
 
   const [racers, setRacers] = useState<Racer[]>([
-    { id: "player", name: "You (Operative)", color: "#D8FF3E", progress: 0, wpm: 0, isPlayer: true, avatar: "🏎️" },
+    { id: "player", name: "You", color: "#F26430", progress: 0, wpm: 0, isPlayer: true, avatar: "🏎️" },
     { id: "bot1", name: "Nova-01", color: "#60A5FA", progress: 0, wpm: 45, isPlayer: false, avatar: "🚙" },
     { id: "bot2", name: "Cipher-X", color: "#C084FC", progress: 0, wpm: 65, isPlayer: false, avatar: "🚀" },
     { id: "bot3", name: "Apex-9", color: "#F87171", progress: 0, wpm: 85, isPlayer: false, avatar: "⚡" },
@@ -75,7 +75,7 @@ export default function WordRaceGame() {
     }
 
     setRacers([
-      { id: "player", name: "You (Operative)", color: "#D8FF3E", progress: 0, wpm: 0, isPlayer: true, avatar: "🏎️" },
+      { id: "player", name: "You", color: "#F26430", progress: 0, wpm: 0, isPlayer: true, avatar: "🏎️" },
       { id: "bot1", name: "Nova-01", color: "#60A5FA", progress: 0, wpm: bot1Speed, isPlayer: false, avatar: "🚙" },
       { id: "bot2", name: "Cipher-X", color: "#C084FC", progress: 0, wpm: bot2Speed, isPlayer: false, avatar: "🚀" },
       { id: "bot3", name: "Apex-9", color: "#F87171", progress: 0, wpm: bot3Speed, isPlayer: false, avatar: "⚡" },
@@ -260,7 +260,7 @@ export default function WordRaceGame() {
       </div>
 
       {/* Race Track Canvas Container */}
-      <div className="border border-border bg-[#0D0D0B] p-6 mb-6 relative overflow-hidden">
+      <div className="rounded-2xl border border-border bg-background-2 p-6 mb-6 relative overflow-hidden">
         {/* Track header lines */}
         <div className="flex justify-between items-center pb-4 mb-4 border-b border-border/40 font-mono text-[10px] tracking-widest uppercase text-muted">
           <span>START LINE // 0m</span>
@@ -306,7 +306,7 @@ export default function WordRaceGame() {
                     left: `calc(${Math.min(96, racer.progress)}% - 10px)`,
                   }}
                 >
-                  <span className="filter drop-shadow-[0_0_8px_rgba(216,255,62,0.6)]">
+                  <span className="filter drop-shadow-[0_0_8px_rgba(242, 100, 48,0.6)]">
                     {racer.avatar}
                   </span>
                 </div>
