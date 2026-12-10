@@ -1,5 +1,5 @@
 // Live production destination URL (can also be overridden via VITE_LIVE_SITE_URL in Vercel).
-export const DEFAULT_LIVE_SITE_URL = "https://think-to-type.pages.dev";
+export const DEFAULT_LIVE_SITE_URL = "https://thinktotype.pages.dev";
 
 export const VERCEL_REDIRECT_DELAY_MS = 0;
 

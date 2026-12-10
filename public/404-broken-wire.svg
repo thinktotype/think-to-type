@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420" role="img" aria-labelledby="title-404 desc-404">
+  <title id="title-404">404 Broken Wire Illustration</title>
+  <desc id="desc-404">Stylized open-source keycap mascot holding two frayed ends of a snapped keyboard cable with electric sparks between its hands.</desc>
+
+  <!-- Warm Ceramic Cream Backdrop -->
+  <rect width="560" height="420" rx="28" fill="#F6EDD6" />
+
+  <!-- Subtle Technical Grid Lines -->
+  <g stroke="#171510" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="84" x2="560" y2="84" />
+    <line x1="0" y1="168" x2="560" y2="168" />
+    <line x1="0" y1="252" x2="560" y2="252" />
+    <line x1="0" y1="336" x2="560" y2="336" />
+    <line x1="112" y1="0" x2="112" y2="420" />
+    <line x1="224" y1="0" x2="224" y2="420" />
+    <line x1="336" y1="0" x2="336" y2="420" />
+    <line x1="448" y1="0" x2="448" y2="420" />
+  </g>
+
+  <!-- Watermark 404 Depth Text -->
+  <text x="280" y="135" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="800" font-size="112" letter-spacing="8" fill="#171510" fill-opacity="0.06">
+    404
+  </text>
+
+  <!-- Ground Cast Shadow -->
+  <ellipse cx="280" cy="348" rx="158" ry="16" fill="#171510" fill-opacity="0.14" />
+
+  <!-- Left Broken Braided Keyboard Cable -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 42 362 C 84 366, 98 310, 128 314 C 156 318, 152 274, 224 266 L 258 258" stroke="#171510" stroke-width="18" />
+    <path d="M 42 362 C 84 366, 98 310, 128 314 C 156 318, 152 274, 224 266 L 258 258" stroke="#FF6B2B" stroke-width="11" />
+    <path d="M 42 362 C 84 366, 98 310, 128 314 C 156 318, 152 274, 224 266 L 258 258" stroke="#FFFDF7" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="8 10" />
+    <!-- Exposed Left Copper Wire Strands -->
+    <path d="M 258 258 L 270 250 M 259 259 L 273 259 M 257 261 L 268 269" stroke="#F4D35E" stroke-width="3.2" />
+  </g>
+
+  <!-- Right Broken Braided Keyboard Cable + Unplugged USB-C Connector -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 302 258 L 336 266 C 402 274, 404 326, 444 336 C 464 341, 474 346, 484 352" stroke="#171510" stroke-width="18" />
+    <path d="M 302 258 L 336 266 C 402 274, 404 326, 444 336 C 464 341, 474 346, 484 352" stroke="#FF6B2B" stroke-width="11" />
+    <path d="M 302 258 L 336 266 C 402 274, 404 326, 444 336 C 464 341, 474 346, 484 352" stroke="#FFFDF7" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="8 10" />
+    <!-- Exposed Right Copper Wire Strands -->
+    <path d="M 302 258 L 290 251 M 301 260 L 288 260 M 303 262 L 292 269" stroke="#F4D35E" stroke-width="3.2" />
+  </g>
+
+  <!-- Unplugged USB-C Plug End -->
+  <g transform="translate(474, 336) rotate(24)">
+    <rect x="0" y="0" width="34" height="22" rx="6" fill="#171510" />
+    <rect x="32" y="5" width="14" height="12" rx="3" fill="#9196A1" stroke="#171510" stroke-width="2" />
+    <rect x="7" y="6" width="14" height="4" rx="2" fill="#FF6B2B" />
+  </g>
+
+  <!-- Keycap Mascot Legs & Sneakers -->
+  <g>
+    <rect x="242" y="264" width="22" height="66" rx="10" fill="#171510" />
+    <rect x="296" y="264" width="22" height="66" rx="10" fill="#171510" />
+    <path d="M 226 334 Q 226 322 246 322 L 266 322 L 266 342 L 228 342 Z" fill="#FF6B2B" stroke="#171510" stroke-width="3" />
+    <path d="M 294 322 L 314 322 Q 334 322 334 334 L 332 342 L 294 342 Z" fill="#FF6B2B" stroke="#171510" stroke-width="3" />
+  </g>
+
+  <!-- Mascot Torso -->
+  <rect x="224" y="182" width="112" height="90" rx="24" fill="#171510" />
+  <rect x="242" y="198" width="76" height="32" rx="10" fill="#25221B" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5" />
+  <circle cx="258" cy="214" r="5" fill="#FF6B2B" />
+  <rect x="271" y="210" width="36" height="8" rx="4" fill="#F4D35E" />
+
+  <!-- Antenna -->
+  <path d="M 280 54 L 280 34" stroke="#171510" stroke-width="5" stroke-linecap="round" />
+  <circle cx="280" cy="28" r="8" fill="#FF6B2B" stroke="#171510" stroke-width="3" />
+
+  <!-- Sculpted Keycap Head -->
+  <path d="M 192 170 L 204 68 Q 206 54 220 54 L 340 54 Q 354 54 356 68 L 368 170 Q 369 184 354 184 L 206 184 Q 191 184 192 170 Z" fill="#171510" />
+  <path d="M 206 164 L 215 74 Q 217 65 226 65 L 334 65 Q 343 65 345 74 L 354 164 Q 355 172 345 172 L 215 172 Q 205 172 206 164 Z" fill="#2A261E" />
+
+  <!-- Face Screen -->
+  <rect x="220" y="84" width="120" height="72" rx="16" fill="#0E0F12" stroke="#FF6B2B" stroke-width="3" />
+  <!-- Left Puzzled X Eye -->
+  <g stroke="#F4D35E" stroke-width="4.5" stroke-linecap="round">
+    <line x1="244" y1="108" x2="260" y2="124" />
+    <line x1="260" y1="108" x2="244" y2="124" />
+  </g>
+  <!-- Right Surprised Eye Looking Down at Wire -->
+  <circle cx="308" cy="116" r="11" fill="#F6EDD6" />
+  <circle cx="304" cy="120" r="5" fill="#171510" />
+  <!-- Wavy Mouth -->
+  <path d="M 264 139 Q 272 133 280 139 T 296 139" fill="none" stroke="#FF6B2B" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- Left & Right Arms Reaching to Hold Broken Wire Ends -->
+  <path d="M 226 198 C 176 206, 174 252, 222 266" fill="none" stroke="#171510" stroke-width="18" stroke-linecap="round" />
+  <path d="M 334 198 C 384 206, 386 252, 338 266" fill="none" stroke="#171510" stroke-width="18" stroke-linecap="round" />
+
+  <!-- Tactile Cream Gloves Holding Each Broken End -->
+  <g>
+    <rect x="210" y="250" width="28" height="28" rx="10" fill="#FFFDF7" stroke="#171510" stroke-width="3.5" />
+    <line x1="220" y1="258" x2="228" y2="258" stroke="#FF6B2B" stroke-width="3" stroke-linecap="round" />
+    <rect x="322" y="250" width="28" height="28" rx="10" fill="#FFFDF7" stroke="#171510" stroke-width="3.5" />
+    <line x1="332" y1="258" x2="340" y2="258" stroke="#FF6B2B" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <!-- Crackling Electric Sparks Between Broken Ends -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 278 228 L 286 244 L 275 250 L 284 270" stroke="#F4D35E" stroke-width="4" />
+    <path d="M 268 238 L 262 230 M 292 238 L 298 230 M 280 282 L 280 292" stroke="#FF6B2B" stroke-width="3.5" />
+  </g>
+</svg>

@@ -6,6 +6,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { HeroKeyboardStage } from "@/components/HeroKeyboardStage";
 import { GamesHubPage } from "@/pages/GamesHubPage";
 import { HomePage } from "@/pages/HomePage";
+import { NotFoundPage } from "@/pages/NotFoundPage";
 
 describe("HomePage and interactive 3D HeroKeyboardStage", () => {
   it("renders the 3D mechanical keyboard deck with sculpted keys and telemetry without a glowing preview dot", () => {
@@ -57,5 +58,18 @@ describe("HomePage and interactive 3D HeroKeyboardStage", () => {
     expect(html).toContain('type="image/webp"');
     expect(html).toContain('srcSet="/fav_icon.webp"');
     expect(html).toContain('src="/fav_icon.png"');
+  });
+
+  it("renders NotFoundPage with HTTP 404 details and broken wire open-source image", () => {
+    const html = renderToStaticMarkup(
+      createElement(MemoryRouter, { initialEntries: ["/missing-route"] }, createElement(NotFoundPage)),
+    );
+
+    expect(html).toContain("HTTP 404");
+    expect(html).toContain("Broken Wire.");
+    expect(html).toContain("/404-broken-wire.svg");
+    expect(html).toContain("/missing-route");
+    expect(html).toContain("Back to home");
+    expect(html).toContain("Start practicing");
   });
 });

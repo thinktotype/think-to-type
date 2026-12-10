@@ -1,16 +1,14 @@
 # Cloudflare Pages & D1 Operations (v2)
 
-Think to Type v2 runs as a **static React + Vite Single Page Application** on **Cloudflare Pages**, paired with **Cloudflare Pages Functions** (`/api/*`) and a zero-WASM direct **D1** SQL repository.
+Think to Type v2 runs as a **static React + Vite Single Page Application** on **Cloudflare Pages**, paired with **Cloudflare Pages Functions** (`/api/*`) and a direct **D1** SQL repository.
 
 ## 1. Environment model
 
 | Environment | Wrangler config | Pages project | D1 database | Secrets source |
 |---|---|---|---|---|
 | Local | `wrangler.dev.jsonc` | `think-to-type-local` | `think-to-type-staging-local` (local emulation) | `.dev.vars` |
-| Staging | `wrangler.staging.jsonc` (gitignored) | `think-to-type-staging` | `think-to-type-staging` | `wrangler pages secret put <KEY> --project-name think-to-type-staging` |
-| Production | `wrangler.production.jsonc` (gitignored) | `think-to-type` | `think-to-type-production` | `wrangler pages secret put <KEY> --project-name think-to-type` |
-
-Staging and production **must never share a D1 database**. The committed `.example` files contain `REPLACE_WITH_*` values; `scripts/preflight.mjs` blocks deployment while any placeholder remains.
+| Production | `wrangler.production.jsonc` (gitignored) | `thinktotype` (`https://thinktotype.pages.dev`) | `think-to-type-production` | `wrangler pages secret put <KEY> --project-name thinktotype` |
+| Alias Redirectors | Edge `_redirects` | `think-to-type`, `think2type` | — | Redirect-only (`/* https://thinktotype.pages.dev/:splat 301`) |
 
 ## 2. Routing & Static-Asset Separation (`public/_routes.json`)
 
@@ -22,74 +20,54 @@ Staging and production **must never share a D1 database**. The committed `.examp
 - Node.js 22+ and npm.
 - Wrangler authenticated: `npx wrangler login`.
 - Google & GitHub OAuth apps.
-- Cloudflare Turnstile widget (Site Key + Secret Key).
+- Cloudflare Turnstile widget (`thinktotype.pages.dev`).
 
 ## 4. Setting Pages Secrets
 
-Run once per Cloudflare Pages project:
+Run once on `thinktotype`:
 
 ```bash
-npx wrangler pages secret put AUTH_SECRET --project-name think-to-type-staging
-npx wrangler pages secret put GOOGLE_CLIENT_ID --project-name think-to-type-staging
-npx wrangler pages secret put GOOGLE_CLIENT_SECRET --project-name think-to-type-staging
-npx wrangler pages secret put GITHUB_CLIENT_ID --project-name think-to-type-staging
-npx wrangler pages secret put GITHUB_CLIENT_SECRET --project-name think-to-type-staging
-npx wrangler pages secret put TURNSTILE_SECRET_KEY --project-name think-to-type-staging
-```
-
-Generate `AUTH_SECRET` with at least 32 random bytes:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+npx wrangler pages secret put AUTH_SECRET --project-name thinktotype
+npx wrangler pages secret put GOOGLE_CLIENT_ID --project-name thinktotype
+npx wrangler pages secret put GOOGLE_CLIENT_SECRET --project-name thinktotype
+npx wrangler pages secret put GITHUB_CLIENT_ID --project-name thinktotype
+npx wrangler pages secret put GITHUB_CLIENT_SECRET --project-name thinktotype
+npx wrangler pages secret put TURNSTILE_SECRET_KEY --project-name thinktotype
 ```
 
 ## 5. OAuth Callbacks & Same-Origin Architecture
 
-Because both the React SPA and `/api/*` Pages Functions live on the **same Pages origin**:
+Both the React SPA and `/api/*` Pages Functions live on **`https://thinktotype.pages.dev`**:
 
 - **Google Authorized JavaScript origins:**
-  - `https://<your-pages-domain>` (e.g. `https://think-to-type.pages.dev`)
-  - `http://localhost:8788` (local `wrangler pages dev`)
+  - `https://thinktotype.pages.dev`
+  - `http://localhost:8788`
+  - `http://localhost:3000`
 - **Google Authorized redirect URIs:**
-  - `https://<your-pages-domain>/api/auth/google/callback`
+  - `https://thinktotype.pages.dev/api/auth/google/callback`
   - `http://localhost:8788/api/auth/google/callback`
-- **GitHub Homepage URL:** `https://<your-pages-domain>`
-- **GitHub Authorization callback URL:** `https://<your-pages-domain>/api/auth/github/callback`
+  - `http://localhost:3000/api/auth/google/callback`
+- **GitHub Homepage URL:** `https://thinktotype.pages.dev`
+- **GitHub Authorization callback URL:** `https://thinktotype.pages.dev/api/auth/github/callback`
 
 Scopes are minimal: Google `openid email profile`; GitHub `read:user user:email`.
 
 ## 6. Turnstile Bot Protection
 
-- `TURNSTILE_SITE_KEY` is bound on the Pages project (`vars.TURNSTILE_SITE_KEY`) and exposed to the client via `GET /api/auth/session` (or `VITE_TURNSTILE_SITE_KEY`).
-- `TURNSTILE_SECRET_KEY` stays strictly server-side as a Cloudflare Pages secret and is verified on `/api/auth/start`, `/api/auth/link`, and `/api/user/username` via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
+- `TURNSTILE_SITE_KEY` is bound in `wrangler.production.jsonc` (`vars.TURNSTILE_SITE_KEY`) and exposed to the client via `GET /api/auth/session`.
+- `TURNSTILE_SECRET_KEY` stays strictly server-side as a Cloudflare Pages secret and is verified via `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
 
-## 7. Migrations (`migrations/`)
-
-D1 migrations live in `migrations/*.sql` (preserved 1:1 from v1):
+## 7. Migrations & Deployment
 
 ```bash
-npm run d1:apply:local
-npm run d1:apply:staging
-npm run d1:apply:production
-```
-
-## 8. Local Full-Stack Verification & Deploy
-
-```bash
+# Local
 npm run d1:apply:local
 npm run build
 npm run dev:pages
-# In a second terminal:
-npm run test:pages
-```
 
-To deploy:
-
-```bash
-# Staging
-npm run deploy:staging
-
-# Production
-$env:CONFIRM_PRODUCTION = "think-to-type-production"
+# Production + Redirect Aliases
+npm run d1:apply:production
+$env:CONFIRM_PRODUCTION = "thinktotype-production"
 npm run deploy:production
+npm run deploy:redirects
 ```

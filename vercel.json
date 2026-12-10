@@ -7,7 +7,7 @@
   "redirects": [
     {
       "source": "/:path*",
-      "destination": "https://think-to-type.pages.dev/:path*",
+      "destination": "https://thinktotype.pages.dev/:path*",
       "statusCode": 307
     }
   ]

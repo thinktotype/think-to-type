@@ -4,7 +4,6 @@
  *
  * Usage:
  *   node scripts/preflight.mjs --env dev
- *   node scripts/preflight.mjs --env staging
  *   node scripts/preflight.mjs --env production
  *
  * Optional flags (never used by CI deploy steps):
@@ -23,12 +22,10 @@ import path from "node:path";
 const ROOT = process.cwd();
 const CONFIGS = {
   dev: "wrangler.dev.jsonc",
-  staging: "wrangler.staging.jsonc",
   production: "wrangler.production.jsonc",
 };
 const PAGES_PROJECTS = {
-  staging: "think-to-type-staging",
-  production: "think-to-type",
+  production: "thinktotype",
 };
 const REQUIRED_SECRETS = [
   "AUTH_SECRET",
@@ -396,7 +393,7 @@ function checkLocalFixtureFlagsDisabled(config) {
 
 function main() {
   if (!env || !(env in CONFIGS)) {
-    console.error("Usage: node scripts/preflight.mjs --env dev|staging|production [--skip-build] [--skip-secrets] [--first-deploy]");
+    console.error("Usage: node scripts/preflight.mjs --env dev|production [--skip-build] [--skip-secrets] [--first-deploy]");
     process.exit(2);
   }
 
@@ -431,26 +428,12 @@ function main() {
     else warn("build artifact check skipped");
   }
 
-  if (env === "staging") {
-    if (config.name !== "think-to-type-staging") fail("staging project name must be think-to-type-staging");
-    if (config.vars?.APP_ENV !== "staging") fail("staging vars.APP_ENV must be 'staging'");
-    if (!String(config.vars?.APP_ORIGIN ?? "").startsWith("https://")) fail("staging vars.APP_ORIGIN must be https");
-    checkD1(config, "think-to-type-staging");
-    checkPagesRoutes(path.join(ROOT, "public", "_routes.json"), "public/_routes.json");
-    checkRateLimits(config, "staging");
-    checkLocalFixtureFlagsDisabled(config);
-    checkVars(config, REQUIRED_VARS);
-    if (!skipBuild) checkBuildArtifacts(config.pages_build_output_dir);
-    else warn("build artifact check skipped");
-    checkSecrets(PAGES_PROJECTS.staging);
-  }
-
   if (env === "production") {
-    if (config.name !== "think-to-type") fail("production project name must be think-to-type");
+    if (config.name !== "thinktotype") fail("production project name must be thinktotype");
     if (config.vars?.APP_ENV !== "production") fail("production vars.APP_ENV must be 'production'");
     if (!String(config.vars?.APP_ORIGIN ?? "").startsWith("https://")) fail("production vars.APP_ORIGIN must be https");
-    if (process.env.CONFIRM_PRODUCTION !== "think-to-type-production") {
-      fail("set CONFIRM_PRODUCTION=think-to-type-production to authorize a production preflight");
+    if (process.env.CONFIRM_PRODUCTION !== "thinktotype-production") {
+      fail("set CONFIRM_PRODUCTION=thinktotype-production to authorize a production preflight");
     }
     checkD1(config, "think-to-type-production");
     checkPagesRoutes(path.join(ROOT, "public", "_routes.json"), "public/_routes.json");

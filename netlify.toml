@@ -9,6 +9,6 @@
 
 [[redirects]]
   from = "/*"
-  to = "https://think-to-type.pages.dev/:splat"
+  to = "https://thinktotype.pages.dev/:splat"
   status = 301
   force = true

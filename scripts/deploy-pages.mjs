@@ -4,21 +4,17 @@ import path from "node:path";
 
 const ROOT = process.cwd();
 const TARGETS = {
-  staging: {
-    config: "wrangler.staging.jsonc",
-    project: "think-to-type-staging",
-  },
   production: {
     config: "wrangler.production.jsonc",
-    project: "think-to-type",
+    project: "thinktotype",
   },
 };
 
 const envFlagIndex = process.argv.indexOf("--env");
-const envName = envFlagIndex >= 0 ? process.argv[envFlagIndex + 1] : undefined;
+const envName = envFlagIndex >= 0 ? process.argv[envFlagIndex + 1] : "production";
 
 if (!envName || !(envName in TARGETS)) {
-  console.error("Usage: node scripts/deploy-pages.mjs --env staging|production");
+  console.error("Usage: node scripts/deploy-pages.mjs --env production");
   process.exit(2);
 }
 
@@ -44,7 +40,7 @@ runCommand("npm", ["run", "build"]);
 runCommand("node", ["scripts/preflight.mjs", "--env", envName]);
 
 // Wrangler Pages deploy reads root wrangler.jsonc (not --config), so materialize
-// the validated environment config only for the upload and always remove it cleanly.
+// the validated production config only for the upload and always remove it cleanly.
 if (fs.existsSync(activeRootConfig)) {
   console.error("Refusing to overwrite an existing root wrangler.jsonc.");
   process.exit(1);

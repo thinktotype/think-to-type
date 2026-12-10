@@ -2,7 +2,7 @@
 // wrangler.production.jsonc is gitignored and must never be committed.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "think-to-type",
+  "name": "thinktotype",
   "compatibility_date": "2026-09-29",
   "pages_build_output_dir": "dist",
   "d1_databases": [
@@ -22,7 +22,7 @@
   ],
   "vars": {
     "APP_ENV": "production",
-    "APP_ORIGIN": "https://think-to-type.pages.dev",
+    "APP_ORIGIN": "https://thinktotype.pages.dev",
     "TURNSTILE_SITE_KEY": "REPLACE_WITH_TURNSTILE_SITE_KEY"
   }
 }

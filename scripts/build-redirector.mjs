@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DEFAULT_DESTINATION = "https://think-to-type.pages.dev";
+const DEFAULT_DESTINATION = "https://thinktotype.pages.dev";
 
 function getArg(flag, fallback) {
   const index = process.argv.indexOf(flag);
@@ -13,6 +13,7 @@ function getArg(flag, fallback) {
 
 function resolveTargetOrigin() {
   const raw =
+    getArg("--target", undefined) ||
     process.env.VITE_LIVE_SITE_URL ||
     process.env.LIVE_SITE_URL ||
     DEFAULT_DESTINATION;
@@ -33,10 +34,22 @@ function resolveTargetOrigin() {
 }
 
 const outDir = path.resolve(process.cwd(), getArg("--out", ".redirect-dist"));
+const isCloudflare = process.argv.includes("--cloudflare");
 const targetOrigin = resolveTargetOrigin();
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
+
+if (isCloudflare) {
+  // Omitting index.html ensures Cloudflare Pages edge _redirects intercepts `/` as well as deep paths at zero latency.
+  fs.writeFileSync(
+    path.join(outDir, "_redirects"),
+    `/* ${targetOrigin}/:splat 301\n`,
+    "utf8",
+  );
+  console.log(`Built Cloudflare edge redirector at ${path.relative(process.cwd(), outDir)} -> ${targetOrigin}`);
+  process.exit(0);
+}
 
 const redirectJs = `(() => {
   var target = ${JSON.stringify(targetOrigin)};

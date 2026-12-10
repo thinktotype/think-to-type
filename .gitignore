@@ -9,9 +9,8 @@
 /.wrangler/
 /.wrangler-config/
 
-# Environment-specific Wrangler configs (keep .example templates tracked)
+# Environment-specific Wrangler configs (keep .example template tracked)
 /wrangler.jsonc
-/wrangler.staging.jsonc
 /wrangler.production.jsonc
 
 # Local databases
@@ -40,6 +39,7 @@ yarn-error.log*
 .netlify-redirect
 .vercel
 .vercel-redirect
+.cf-redirect
 
 # TypeScript incremental cache
 *.tsbuildinfo

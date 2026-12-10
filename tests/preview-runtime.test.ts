@@ -82,17 +82,17 @@ describe("Vercel live redirector target validation and instant edge redirect", (
     process.env = { ...originalEnv };
   });
 
-  it("defaults to https://think-to-type.pages.dev with zero delay", () => {
-    expect(DEFAULT_LIVE_SITE_URL).toBe("https://think-to-type.pages.dev");
+  it("defaults to https://thinktotype.pages.dev with zero delay", () => {
+    expect(DEFAULT_LIVE_SITE_URL).toBe("https://thinktotype.pages.dev");
     expect(VERCEL_REDIRECT_DELAY_MS).toBe(0);
-    expect(getLiveSiteOrigin()).toBe("https://think-to-type.pages.dev");
+    expect(getLiveSiteOrigin()).toBe("https://thinktotype.pages.dev");
   });
 
   it("accepts explicit https non-placeholder destinations and preserves paths", () => {
-    const origin = getLiveSiteOrigin("https://think-to-type.pages.dev/practice");
-    expect(origin).toBe("https://think-to-type.pages.dev");
+    const origin = getLiveSiteOrigin("https://thinktotype.pages.dev/practice");
+    expect(origin).toBe("https://thinktotype.pages.dev");
     expect(buildRedirectDestination(origin!, "/learn/home-row-anchors", "?mode=focus")).toBe(
-      "https://think-to-type.pages.dev/learn/home-row-anchors?mode=focus",
+      "https://thinktotype.pages.dev/learn/home-row-anchors?mode=focus",
     );
   });
 
@@ -116,26 +116,26 @@ describe("Vercel live redirector target validation and instant edge redirect", (
     expect(vercelConfig.outputDirectory).toBe(".vercel-redirect");
     expect(vercelConfig.redirects).toContainEqual({
       source: "/:path*",
-      destination: "https://think-to-type.pages.dev/:path*",
+      destination: "https://thinktotype.pages.dev/:path*",
       statusCode: 307,
     });
 
     const netlifyConfig = fs.readFileSync("netlify.toml", "utf8");
     expect(netlifyConfig).toContain("build-redirector.mjs");
     expect(netlifyConfig).toContain('publish = ".netlify-redirect"');
-    expect(netlifyConfig).toContain('to = "https://think-to-type.pages.dev/:splat"');
+    expect(netlifyConfig).toContain('to = "https://thinktotype.pages.dev/:splat"');
     expect(netlifyConfig).toContain("force = true");
     expect(netlifyConfig).not.toContain("npm run build");
     expect(netlifyConfig).not.toContain('to = "/index.html"');
 
     const html = renderToStaticMarkup(
-      createElement(VercelRedirect, { targetOrigin: "https://think-to-type.pages.dev" }),
+      createElement(VercelRedirect, { targetOrigin: "https://thinktotype.pages.dev" }),
     );
     expect(html).toContain("Redirecting...");
-    expect(html).toContain('href="https://think-to-type.pages.dev"');
+    expect(html).toContain('href="https://thinktotype.pages.dev"');
 
     const sensitiveResponse = await handleSensitiveMiddlewareRequest(
-      new Request("https://think-to-type.pages.dev/.env.local"),
+      new Request("https://thinktotype.pages.dev/.env.local"),
       async () => new Response("ok"),
     );
     expect(sensitiveResponse.status).toBe(404);
