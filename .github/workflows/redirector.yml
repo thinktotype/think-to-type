@@ -1,0 +1,111 @@
+name: Validate Redirectors
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - vercel.json
+      - netlify.toml
+      - scripts/build-redirector.mjs
+      - scripts/v1-glance.html
+      - package.json
+  pull_request:
+    branches: [main]
+    paths:
+      - vercel.json
+      - netlify.toml
+      - scripts/build-redirector.mjs
+      - scripts/v1-glance.html
+      - package.json
+
+concurrency:
+  group: redirector-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-redirectors:
+    name: Validate Vercel & Netlify Redirectors
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout canonical repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Vercel redirector output (with /v1 archive)
+        run: node scripts/build-redirector.mjs --out .vercel-redirect --with-v1
+
+      - name: Build Netlify redirector output
+        run: node scripts/build-redirector.mjs --out .netlify-redirect
+
+      - name: Validate generated redirector outputs & 301 rules
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const assert = require("node:assert/strict");
+
+            assert.ok(fs.existsSync(".vercel-redirect/v1/index.html"), "Missing .vercel-redirect/v1/index.html");
+            assert.ok(!fs.existsSync(".netlify-redirect/v1/index.html"), ".netlify-redirect must not include v1 archive");
+
+            const redirectsFile = fs.readFileSync(".netlify-redirect/_redirects", "utf8");
+            assert.ok(
+              redirectsFile.includes("/* https://thinktotype.pages.dev/:splat 301"),
+              "Missing canonical wildcard 301 rule in .netlify-redirect/_redirects"
+            );
+
+            const vercel = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+            assert.equal(vercel.framework, null, "vercel.json framework must be null");
+            assert.equal(vercel.outputDirectory, ".vercel-redirect");
+            assert.ok(
+              Array.isArray(vercel.redirects) &&
+              vercel.redirects.some(
+                (r) => r.source === "/" && r.destination === "https://thinktotype.pages.dev/" && r.statusCode === 301
+              ),
+              "Missing root 301 redirect in vercel.json"
+            );
+            assert.ok(
+              vercel.redirects.some(
+                (r) =>
+                  r.source === "/((?!v1(?:/|$)).+)" &&
+                  r.destination === "https://thinktotype.pages.dev/$1" &&
+                  r.statusCode === 301
+              ),
+              "Missing non-v1 wildcard 301 redirect in vercel.json"
+            );
+            assert.ok(
+              Array.isArray(vercel.rewrites) &&
+              vercel.rewrites.some((r) => r.source === "/v1" && r.destination === "/v1/index.html"),
+              "Missing /v1 rewrite in vercel.json"
+            );
+            console.log("All redirector assertions passed.");
+          '
+
+  mirror-archive:
+    name: Mirror main to SudiptaSanki/think-to-type
+    needs: validate-redirectors
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror main branch to SudiptaSanki/think-to-type
+        env:
+          MIRROR_PAT: ${{ secrets.MIRROR_PAT }}
+        run: |
+          if [ -z "${MIRROR_PAT:-}" ]; then
+            echo "MIRROR_PAT secret is not configured; skipping automatic mirror push."
+            echo "Create repository secret MIRROR_PAT with write access to SudiptaSanki/think-to-type to enable auto-mirroring."
+            exit 0
+          fi
+          git push --force "https://x-access-token:${MIRROR_PAT}@github.com/SudiptaSanki/think-to-type.git" HEAD:refs/heads/main

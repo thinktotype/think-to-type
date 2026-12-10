@@ -92,7 +92,7 @@ if (includeV1) {
 if (path.basename(outDir).includes("netlify")) {
   fs.writeFileSync(
     path.join(outDir, "_redirects"),
-    `/*  ${targetOrigin}/:splat  301!\n`,
+    `/* ${targetOrigin}/:splat 301!\n`,
     "utf8",
   );
 }

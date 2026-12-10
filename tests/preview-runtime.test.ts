@@ -121,12 +121,12 @@ describe("Vercel live redirector target validation and instant edge redirect", (
     expect(vercelConfig.redirects).toContainEqual({
       source: "/",
       destination: "https://thinktotype.pages.dev/",
-      statusCode: 307,
+      statusCode: 301,
     });
     expect(vercelConfig.redirects).toContainEqual({
       source: "/((?!v1(?:/|$)).+)",
       destination: "https://thinktotype.pages.dev/$1",
-      statusCode: 307,
+      statusCode: 301,
     });
     expect(vercelConfig.rewrites).toContainEqual({
       source: "/v1",
@@ -142,6 +142,11 @@ describe("Vercel live redirector target validation and instant edge redirect", (
     expect(netlifyConfig).not.toContain("npm run build");
     expect(netlifyConfig).not.toContain('to = "/index.html"');
     expect(fs.existsSync("scripts/v1-glance.html")).toBe(true);
+
+    const redirectorWorkflow = fs.readFileSync(".github/workflows/redirector.yml", "utf8");
+    expect(redirectorWorkflow).toContain("node scripts/build-redirector.mjs --out .vercel-redirect --with-v1");
+    expect(redirectorWorkflow).toContain("node scripts/build-redirector.mjs --out .netlify-redirect");
+    expect(redirectorWorkflow).not.toContain("npm run build");
 
     const html = renderToStaticMarkup(
       createElement(VercelRedirect, { targetOrigin: "https://thinktotype.pages.dev" }),

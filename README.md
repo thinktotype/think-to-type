@@ -67,7 +67,7 @@ npm run build
 
 ## Versioning
 
-- **v2 (`main`, tag `v2.0.0`):** Fast static React + Vite SPA paired with thin serverless API endpoints and direct SQL persistence.
+- **v2 (`main`, tag `v2.0.0`):** Fast static React + Vite SPA paired with thin serverless API endpoints and direct SQL persistence. Canonical repository: `thinktotype/think-to-type` (`SudiptaSanki/think-to-type` is archived / mirror-only).
 - **v1 (`v1-nextjs`, tag `v1.0.0`):** Archived Next.js 16 edition preserved in Git history for reference.
 
 ## Contributing & Security

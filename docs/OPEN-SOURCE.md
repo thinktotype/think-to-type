@@ -35,18 +35,18 @@ Required Environment variables/secrets (only needed once Cloudflare deploy autom
 
 ---
 
-## 2. Netlify Redirect Integration (`thinktotype/think-to-type`)
+## 2. Netlify Redirect Integration (`thinktotype/think-to-type`, branch `main`)
 
-1. In Netlify Dashboard, click **Add new site -> Import an existing project -> GitHub** and select **`thinktotype/think-to-type`**.
+1. Connect **both** Netlify redirector sites (`think-to-type` and `thinktotype`) directly to **`thinktotype/think-to-type`** (`main`).
 2. `netlify.toml` runs `node scripts/build-redirector.mjs --out .netlify-redirect` into `.netlify-redirect` and forces a `301` edge redirect (`/* -> https://thinktotype.pages.dev/:splat`).
-3. Keep **Base directory** and **Package directory** blank, **Runtime** removed/unset (`NETLIFY_NEXT_PLUGIN_SKIP = "true"`), and **Production branch** set to `main`.
+3. Leave **Base directory**, **Package directory**, **Build command**, **Publish directory**, and **Functions directory** blank in Netlify UI, and remove `@netlify/plugin-nextjs` / Runtime (`NETLIFY_NEXT_PLUGIN_SKIP = "true"` is also set).
 4. Leave Cloudflare/OAuth/D1 secrets unset on Netlify.
 
 ---
 
-## 3. Vercel Redirector & `/v1` Archive Glance (`SudiptaSanki/think-to-type`)
+## 3. Vercel Redirector & `/v1` Archive Glance (`thinktotype/think-to-type`, branch `main`)
 
-If you link your GitHub repository to **Vercel**:
-1. `vercel.json` builds the lightweight redirector into `.vercel-redirect` (`framework: null`, install skipped) and issues an instant edge `307` redirect for `/` and every path except `/v1` to `https://thinktotype.pages.dev`.
-2. Manually navigating to `/v1` on Vercel serves a self-contained static **v1.0 Archive Glance** (`scripts/v1-glance.html`) without affecting `dist/` on Cloudflare Pages.
-3. Keep **Root Directory** blank in Vercel Project Settings with **Framework Preset** = `Other` (no UI overrides).
+Connect Vercel (`thinktotype.vercel.app`) to the single canonical repo **`thinktotype/think-to-type`** (`main`):
+1. `vercel.json` builds `.vercel-redirect` (`framework: null`, install skipped) and issues an instant edge `301` redirect for `/` and every path except `/v1` (`/(?!v1(?:/|$)).+`) to `https://thinktotype.pages.dev`.
+2. Navigating manually to `/v1` on Vercel rewrites to `/v1/index.html` and serves the self-contained static **v1.0 Archive Glance** (`scripts/v1-glance.html`) without running `npm run build` or touching Cloudflare Pages `dist/`.
+3. Keep **Root Directory** blank in Vercel Project Settings with **Framework Preset** = `Other` (no UI overrides). `SudiptaSanki/think-to-type` is archived/mirror-only.

@@ -8,12 +8,12 @@
     {
       "source": "/",
       "destination": "https://thinktotype.pages.dev/",
-      "statusCode": 307
+      "statusCode": 301
     },
     {
       "source": "/((?!v1(?:/|$)).+)",
       "destination": "https://thinktotype.pages.dev/$1",
-      "statusCode": 307
+      "statusCode": 301
     }
   ],
   "rewrites": [
