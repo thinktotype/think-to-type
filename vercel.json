@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "installCommand": "echo Skipping install for redirect-only deploy",
   "buildCommand": "node scripts/build-redirector.mjs --out .vercel-redirect",
   "outputDirectory": ".vercel-redirect",
   "redirects": [

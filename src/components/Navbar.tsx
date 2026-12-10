@@ -22,6 +22,7 @@ export function Navbar() {
     !scrolled &&
     !mobileMenuOpen;
   const isAcademyRoute = pathname === "/learn" || pathname.startsWith("/learn/");
+  const isGamesRoute = pathname === "/games" || pathname.startsWith("/games/");
 
   const links = [
     { name: "Practice", href: "/practice", desc: "Speed tests & metrics", icon: Target },
@@ -77,7 +78,13 @@ export function Navbar() {
                   <motion.div
                     layoutId="nav-underline"
                     className={`absolute left-0 right-0 -bottom-[15px] h-[2px] ${
-                      isAcademyRoute ? "bg-[#D8FF3E]" : isPosterHeroTop ? "bg-[#F6EDD6]" : "bg-primary"
+                      isAcademyRoute
+                        ? "bg-[#D8FF3E]"
+                        : isGamesRoute
+                          ? "bg-[#60A5FA]"
+                          : isPosterHeroTop
+                            ? "bg-[#F6EDD6]"
+                            : "bg-primary"
                     }`}
                   />
                 )}

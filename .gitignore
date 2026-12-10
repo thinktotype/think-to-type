@@ -10,6 +10,7 @@
 /.wrangler-config/
 
 # Environment-specific Wrangler configs (keep .example templates tracked)
+/wrangler.jsonc
 /wrangler.staging.jsonc
 /wrangler.production.jsonc
 

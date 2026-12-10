@@ -6,7 +6,7 @@ import { ARCADE_GAMES, type ArcadeGameInfo } from "@/modules/arcade/registry";
 import { ContourPattern, StarburstMark } from "@/components/TactileMotifs";
 
 function GameIcon({ name }: { name: ArcadeGameInfo["iconName"] }) {
-  const className = "w-6 h-6 text-[#171510] group-hover:scale-110 transition-transform";
+  const className = "w-6 h-6 text-[#FFFDF7] group-hover:scale-110 transition-transform";
   switch (name) {
     case "Swords":
       return <Swords className={className} />;
@@ -44,17 +44,12 @@ export function GamesHubPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Vermilion Poster Arcade Hero */}
-      <section className="-mt-[61px] pt-24 pb-16 px-6 md:px-12 bg-[#FF6B2B] text-[#FFFDF7] relative overflow-hidden">
+      {/* Cobalt Blue Poster Arcade Hero */}
+      <section className="-mt-[61px] pt-24 pb-16 px-6 md:px-12 bg-[#2563EB] text-[#FFFDF7] relative overflow-hidden">
         <ContourPattern stroke="#171510" opacity={0.14} className="absolute inset-0 w-full h-full" />
 
         <div className="relative z-10 max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-10">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#171510] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F6EDD6] mb-6">
-              <Gamepad2 className="w-3.5 h-3.5 text-[#FF6B2B]" />
-              Skill Games
-            </div>
-
             <div className="flex items-start gap-4 mb-4">
               <StarburstMark className="w-10 h-10 text-[#F6EDD6] shrink-0 mt-1" />
               <h1 className="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight uppercase leading-[0.94]">
@@ -99,14 +94,14 @@ export function GamesHubPage() {
                     type="button"
                     onClick={() => setActiveTab(tab)}
                     className={`relative px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors cursor-pointer ${
-                      active ? "text-[#171510] font-bold" : "text-[#EAE0C4]/80 rounded-xl hover:text-white"
+                      active ? "text-[#FFFDF7] font-bold" : "text-[#EAE0C4]/80 rounded-xl hover:text-white"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="arcade-difficulty-pill"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[#FF6B2B]"
+                        className="absolute inset-0 rounded-xl bg-[#2563EB]"
                       />
                     )}
                     <span className="relative z-10">{tab === "ALL" ? "All Levels" : tab}</span>
@@ -155,7 +150,7 @@ export function GamesHubPage() {
                   setSelectedCategory("ALL");
                   setSearchQuery("");
                 }}
-                className="rounded-full px-6 py-2.5 bg-[#FF6B2B] text-[#171510] font-mono text-xs uppercase tracking-widest font-bold"
+                className="rounded-full px-6 py-2.5 bg-[#2563EB] text-[#FFFDF7] font-mono text-xs uppercase tracking-widest font-bold"
               >
                 Reset Filters
               </button>
@@ -172,25 +167,25 @@ export function GamesHubPage() {
                     opacity: { duration: 0.25, delay: idx * 0.05 },
                     y: { type: "spring", stiffness: 360, damping: 24 },
                   }}
-                  className="rounded-3xl flex flex-col justify-between p-6 sm:p-7 border border-[#171510]/15 bg-[#171510] text-[#F6EDD6] group hover:border-[#FF6B2B] hover:shadow-[0_24px_50px_-20px_rgba(23,21,16,0.7)] transition-colors duration-200 relative overflow-hidden"
+                  className="rounded-3xl flex flex-col justify-between p-6 sm:p-7 border border-[#171510]/15 bg-[#171510] text-[#F6EDD6] group hover:border-[#3B82F6] hover:shadow-[0_24px_50px_-20px_rgba(37,99,235,0.45)] transition-colors duration-200 relative overflow-hidden"
                 >
-                  <div className="absolute top-0 left-0 w-full h-1 bg-[#FF6B2B] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
+                  <div className="absolute top-0 left-0 w-full h-1 bg-[#3B82F6] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
 
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-6">
                       <span className="rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-white/15 bg-white/5 text-[#EAE0C4]">
                         {game.category}
                       </span>
-                      <span className="rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 bg-[#FF6B2B]/20 border border-[#FF6B2B]/40 text-[#FF844D]">
+                      <span className="rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 bg-[#3B82F6]/20 border border-[#3B82F6]/45 text-[#93C5FD]">
                         {game.difficulty}
                       </span>
                     </div>
 
-                    <div className="w-12 h-12 rounded-2xl bg-[#FF6B2B] flex items-center justify-center mb-5 group-hover:rotate-6 transition-transform duration-200">
+                    <div className="w-12 h-12 rounded-2xl bg-[#2563EB] flex items-center justify-center mb-5 group-hover:rotate-6 transition-transform duration-200">
                       <GameIcon name={game.iconName} />
                     </div>
 
-                    <h3 className="text-2xl font-bold tracking-tight uppercase mb-3 text-[#FFFDF7] group-hover:text-[#FF6B2B] transition-colors">
+                    <h3 className="text-2xl font-bold tracking-tight uppercase mb-3 text-[#FFFDF7] group-hover:text-[#60A5FA] transition-colors">
                       {game.title}
                     </h3>
 
@@ -219,7 +214,7 @@ export function GamesHubPage() {
 
                   <Link
                     to={`/games/${game.slug}`}
-                    className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 rounded-full bg-[#FF6B2B] text-[#171510] hover:bg-[#FF844D] transition-all duration-150 font-bold"
+                    className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 rounded-full bg-[#2563EB] text-[#FFFDF7] hover:bg-[#3B82F6] transition-all duration-150 font-bold"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" /> Play Now
                   </Link>
@@ -232,7 +227,7 @@ export function GamesHubPage() {
           <div className="mt-16 rounded-3xl p-8 bg-[#171510] text-[#F6EDD6] flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
             <ContourPattern stroke="#F6EDD6" opacity={0.07} className="absolute inset-0 w-full h-full" />
             <div className="relative z-10">
-              <h4 className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF6B2B] mb-1">
+              <h4 className="font-mono text-sm font-bold uppercase tracking-widest text-[#60A5FA] mb-1">
                 Arcade High Scores
               </h4>
               <p className="text-[#EAE0C4]/80 text-xs sm:text-sm leading-relaxed max-w-xl">

@@ -116,11 +116,6 @@ export function LearnPage() {
 
         <div className="relative z-10 max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-10">
           <div className="flex-1">
-            <div className="inline-flex items-center gap-2.5 rounded-full bg-[#D8FF3E]/15 border border-[#D8FF3E]/40 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#D8FF3E] mb-6">
-              <Sparkles className="w-3.5 h-3.5" />
-              Curriculum &amp; Stories
-            </div>
-
             <div className="flex items-start gap-4 mb-4">
               <StarburstMark className="w-10 h-10 text-[#D8FF3E] shrink-0 mt-1" />
               <h1 className="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight uppercase leading-[0.94] text-[#FFFDF7]">

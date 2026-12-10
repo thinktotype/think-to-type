@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Gauge,
-  Keyboard,
   Minus,
   Play,
   Plus,
@@ -265,11 +264,6 @@ export function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
             {/* Hero Left Copy & CTAs */}
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#171510]/85 border border-white/15 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F6EDD6] mb-6 backdrop-blur-sm">
-                <Keyboard className="w-3.5 h-3.5 text-[#FF6B2B]" />
-                Interactive 3D Practice Studio
-              </div>
-
               <h1 className="text-4xl sm:text-5xl xl:text-[3.85rem] font-bold uppercase tracking-tight leading-[0.95] text-[#FFFDF7] mb-5 drop-shadow-[0_4px_24px_rgba(23,21,16,0.35)]">
                 Build steady speed.
                 <br />

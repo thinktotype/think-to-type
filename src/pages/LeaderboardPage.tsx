@@ -98,10 +98,6 @@ export function LeaderboardPage() {
         <ContourPattern stroke="#171510" opacity={0.14} className="absolute inset-0 w-full h-full" />
         <div className="relative z-10 max-w-5xl mx-auto flex items-start justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#171510] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F6EDD6] mb-5">
-              <Trophy className="w-3.5 h-3.5 text-[#F4D35E]" />
-              Global Rankings
-            </div>
             <h1 className="text-4xl sm:text-5xl xl:text-6xl font-bold uppercase tracking-tight leading-[0.94] mb-3">
               Verified
               <br />

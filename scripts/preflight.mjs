@@ -346,13 +346,17 @@ function checkVars(config, required) {
 
 function listPagesSecrets(projectName) {
   const commandArgs = ["wrangler", "pages", "secret", "list", "--project-name", projectName];
+  const localWranglerAuth = path.join(ROOT, ".wrangler-config", ".wrangler", "config", "default.toml");
+  const childEnv = fs.existsSync(localWranglerAuth)
+    ? { ...process.env, XDG_CONFIG_HOME: path.join(ROOT, ".wrangler-config") }
+    : process.env;
   try {
     const output = execFileSync("npx", commandArgs, {
       cwd: ROOT,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       shell: process.platform === "win32",
-      env: { ...process.env, XDG_CONFIG_HOME: path.join(ROOT, ".wrangler-config") },
+      env: childEnv,
       timeout: 120_000,
     });
     const names = new Set();
