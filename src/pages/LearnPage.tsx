@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { 
   CheckCircle2, Sparkles, Search, ArrowRight
 } from "lucide-react";
@@ -138,10 +139,12 @@ export function LearnPage() {
             <span className="text-primary font-bold">{completionPercentage}%</span>
           </div>
 
-          <div className="w-full h-2 bg-background border border-border/80 overflow-hidden">
-            <div
-              className="h-full bg-primary transition-all duration-700 ease-out"
-              style={{ width: `${completionPercentage}%` }}
+          <div className="w-full h-2.5 rounded-full bg-background border border-border/80 overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${completionPercentage}%` }}
+              transition={{ type: "spring", stiffness: 120, damping: 20 }}
+              className="h-full bg-primary rounded-full"
             />
           </div>
 
@@ -173,19 +176,27 @@ export function LearnPage() {
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         {/* Track Filter Pills */}
         <div className="flex flex-wrap items-center gap-1 rounded-xl bg-background-2 border border-border p-1">
-          {tracks.map(t => (
-            <button
-              key={t.id}
-              onClick={() => setSelectedTrack(t.id)}
-              className={`px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
-                selectedTrack === t.id
-                  ? "rounded-lg bg-primary text-[#0E0F12] font-semibold"
-                  : "text-muted rounded-lg hover:text-foreground hover:bg-surface"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+          {tracks.map(t => {
+            const active = selectedTrack === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setSelectedTrack(t.id)}
+                className={`relative px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors cursor-pointer ${
+                  active ? "text-[#0E0F12] font-semibold" : "text-muted rounded-lg hover:text-foreground"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="learn-track-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-primary"
+                  />
+                )}
+                <span className="relative z-10">{t.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Search */}
@@ -203,32 +214,39 @@ export function LearnPage() {
 
       {/* Lessons Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredLessons.map(lesson => {
+        {filteredLessons.map((lesson, idx) => {
           const isDone = completedSlugs.includes(lesson.slug);
 
           return (
-            <div
+            <motion.div
               key={lesson.slug}
-              className="rounded-2xl flex flex-col justify-between p-6 border border-border bg-background-2 group hover:border-primary/50 transition-all duration-200 relative overflow-hidden"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -6 }}
+              transition={{
+                opacity: { duration: 0.25, delay: Math.min(idx * 0.03, 0.25) },
+                y: { type: "spring", stiffness: 360, damping: 24 },
+              }}
+              className="rounded-2xl flex flex-col justify-between p-6 border border-border bg-background-2 group hover:border-primary/60 hover:shadow-[0_22px_45px_-22px_rgba(242,100,48,0.35)] transition-colors duration-200 relative overflow-hidden"
             >
               {/* Highlight top bar on hover */}
-              <div className="absolute top-0 left-0 w-full h-0.5 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute top-0 left-0 w-full h-1 bg-primary scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
 
               <div>
                 {/* Top Badges */}
                 <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-border bg-background text-muted">
+                  <span className="rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-border bg-background text-muted">
                     {lesson.track}
                   </span>
 
                   <div className="flex items-center gap-2">
                     {isDone && (
-                      <span className="flex items-center gap-1 font-mono text-[10px] uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5">
+                      <span className="rounded-lg flex items-center gap-1 font-mono text-[10px] uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5">
                         <CheckCircle2 className="w-3 h-3" /> Mastered
                       </span>
                     )}
                     <span
-                      className={`font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 border ${
+                      className={`rounded-lg font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 border ${
                         lesson.difficulty === "Easy"
                           ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
                           : lesson.difficulty === "Medium"
@@ -250,7 +268,7 @@ export function LearnPage() {
                   {lesson.desc}
                 </p>
 
-                {/* Key anchors if present */}
+                {/* Key anchors if present (sculpted mini 3D caps) */}
                 {lesson.targetKeys && lesson.targetKeys.length > 0 && (
                   <div className="mb-6">
                     <span className="font-mono text-[10px] uppercase text-muted tracking-widest block mb-2">
@@ -260,7 +278,7 @@ export function LearnPage() {
                       {lesson.targetKeys.map(k => (
                         <span
                           key={k}
-                          className="font-mono text-xs px-2 py-0.5 border border-border/80 bg-background text-foreground"
+                          className="rounded-md font-mono text-xs px-2.5 py-1 border border-border/90 border-b-[3px] bg-surface text-foreground group-hover:border-primary/50 transition-colors"
                         >
                           {k}
                         </span>
@@ -283,10 +301,10 @@ export function LearnPage() {
                   className="flex items-center justify-center gap-2 w-full rounded-xl font-mono text-xs tracking-wider uppercase px-6 py-3 border border-border bg-surface text-foreground hover:bg-primary hover:text-[#0E0F12] hover:border-primary transition-all font-bold"
                 >
                   {isDone ? "Review Module" : lesson.isStory ? "Read & Type Story" : "Start Lesson"}{" "}
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

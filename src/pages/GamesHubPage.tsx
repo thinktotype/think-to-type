@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Swords, Gauge, Rocket, Brain, Binary, Gamepad2, Star, Play, Search } from "lucide-react";
 import { ARCADE_GAMES, type ArcadeGameInfo } from "@/modules/arcade/registry";
 
@@ -59,9 +60,9 @@ export function GamesHubPage() {
         </div>
 
         {/* Quick Legend Info */}
-        <div className="border border-border bg-background-2 p-4 font-mono text-[11px] text-muted flex flex-col gap-1.5 shrink-0">
+        <div className="rounded-2xl border border-border bg-background-2 p-4 font-mono text-[11px] text-muted flex flex-col gap-1.5 shrink-0">
           <div className="text-foreground font-bold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary " /> ARCADE CONTROLS
+            <span className="w-2 h-2 rounded-full bg-primary" /> ARCADE CONTROLS
           </div>
           <div>• Shift + Enter: Instant game restart</div>
           <div>• Zero latency synthesized audio FX</div>
@@ -72,19 +73,27 @@ export function GamesHubPage() {
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8 pb-6 border-b border-border">
         {/* Difficulty Tabs */}
         <div className="flex flex-wrap items-center gap-1 rounded-xl bg-background-2 border border-border p-1">
-          {(["ALL", "EASY", "MEDIUM", "HARD"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
-                activeTab === tab
-                  ? "rounded-lg bg-primary text-[#0E0F12] font-semibold"
-                  : "text-muted rounded-lg hover:text-foreground hover:bg-surface"
-              }`}
-            >
-              {tab === "ALL" ? "All Levels" : tab}
-            </button>
-          ))}
+          {(["ALL", "EASY", "MEDIUM", "HARD"] as const).map((tab) => {
+            const active = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`relative px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors cursor-pointer ${
+                  active ? "text-[#0E0F12] font-semibold" : "text-muted rounded-lg hover:text-foreground"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="arcade-difficulty-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-primary"
+                  />
+                )}
+                <span className="relative z-10">{tab === "ALL" ? "All Levels" : tab}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Search & Category Filter */}
@@ -118,7 +127,7 @@ export function GamesHubPage() {
 
       {/* Games Cards Grid */}
       {filteredGames.length === 0 ? (
-        <div className="text-center py-16 border border-border bg-background-2">
+        <div className="rounded-2xl text-center py-16 border border-border bg-background-2">
           <p className="font-mono text-muted text-sm uppercase tracking-widest mb-4">No arcade games found matching filters.</p>
           <button
             onClick={() => {
@@ -126,38 +135,45 @@ export function GamesHubPage() {
               setSelectedCategory("ALL");
               setSearchQuery("");
             }}
-            className="px-4 py-2 bg-primary text-background font-mono text-xs uppercase tracking-widest font-bold"
+            className="rounded-xl px-4 py-2 bg-primary text-[#0E0F12] font-mono text-xs uppercase tracking-widest font-bold"
           >
             Reset Filters
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredGames.map((game) => (
-            <div
+          {filteredGames.map((game, idx) => (
+            <motion.div
               key={game.slug}
-              className="rounded-2xl flex flex-col justify-between p-6 sm:p-7 border border-border bg-background-2 group hover:border-primary/50 transition-all duration-200 relative overflow-hidden"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -7 }}
+              transition={{
+                opacity: { duration: 0.25, delay: idx * 0.05 },
+                y: { type: "spring", stiffness: 360, damping: 24 },
+              }}
+              className="rounded-2xl flex flex-col justify-between p-6 sm:p-7 border border-border bg-background-2 group hover:border-primary/60 hover:shadow-[0_22px_45px_-22px_rgba(242,100,48,0.4)] transition-colors duration-200 relative overflow-hidden"
             >
-              {/* Neon highlight top bar on hover */}
-              <div className="absolute top-0 left-0 w-full h-0.5 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+              {/* Animated top highlight bar on hover */}
+              <div className="absolute top-0 left-0 w-full h-1 bg-primary scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
 
               <div>
                 {/* Top Badges */}
                 <div className="flex items-center justify-between gap-2 mb-6">
-                  <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-border bg-background text-muted">
+                  <span className="rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border border-border bg-background text-muted">
                     {game.category}
                   </span>
-                  <span className={`font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border ${game.badgeColor}`}>
+                  <span className={`rounded-lg font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 border ${game.badgeColor}`}>
                     {game.difficulty}
                   </span>
                 </div>
 
                 {/* Icon & Title */}
-                <div className="w-11 h-11 rounded-xl border border-border bg-surface flex items-center justify-center mb-5 group-hover:border-primary/60 transition-colors">
+                <div className="w-11 h-11 rounded-xl border border-border bg-surface flex items-center justify-center mb-5 group-hover:border-primary/60 group-hover:rotate-6 transition-all duration-200">
                   <GameIcon name={game.iconName} />
                 </div>
 
-                <h3 className="text-2xl font-medium tracking-tight uppercase mb-3 flex items-center justify-between">
+                <h3 className="text-2xl font-medium tracking-tight uppercase mb-3 flex items-center justify-between group-hover:text-primary transition-colors">
                   <span>{game.title}</span>
                 </h3>
 
@@ -188,11 +204,11 @@ export function GamesHubPage() {
               {/* Action Button */}
               <Link
                 to={`/games/${game.slug}`}
-                className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 rounded-xl border border-border bg-surface text-foreground hover:bg-primary hover:text-[#0E0F12] hover:border-primary transition-all duration-150 font-bold "
+                className="flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-6 py-3.5 rounded-xl border border-border bg-surface text-foreground hover:bg-primary hover:text-[#0E0F12] hover:border-primary transition-all duration-150 font-bold"
               >
                 <Play className="w-3.5 h-3.5 fill-current" /> Play Now
               </Link>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}
@@ -207,7 +223,7 @@ export function GamesHubPage() {
         </div>
         <Link
           to="/leaderboard"
-          className="px-6 py-3 border border-border bg-background font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors whitespace-nowrap"
+          className="rounded-xl px-6 py-3 border border-border bg-background font-mono text-xs uppercase tracking-widest text-foreground hover:border-primary transition-colors whitespace-nowrap"
         >
           View Global Leaderboard
         </Link>

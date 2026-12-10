@@ -5,6 +5,12 @@
   --bg-2: #14161B;
   --surf: #1B1E25;
   --surf-2: #242832;
+  --cream: #F6EDD6;
+  --cream-2: #EAE0C4;
+  --obsidian: #171510;
+  --obsidian-2: #221F17;
+  --poster-orange: #FF6B2B;
+  --gold-ticket: #F4D35E;
   --sig: #F26430;
   --burn: #FF7A45;
   --water: #4ECDC4;
@@ -43,4 +49,12 @@ html, body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+.perspective-keyboard {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
 }
